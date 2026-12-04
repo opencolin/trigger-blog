@@ -52,11 +52,13 @@ code { font-family: var(--f-mono); font-size: .88em; }
 .status { display: inline-block; font: 500 .7rem var(--f-mono); letter-spacing: .06em; text-transform: uppercase; padding: .15rem .45rem; border-radius: 3px; }
 .status.live { background: var(--accent-soft); color: var(--accent); }
 .status.part { background: var(--warn-soft); color: var(--warn); }
-.project .actions { margin-top: auto; padding-top: .8rem; display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.2rem; }
+.project .actions { margin-top: auto; padding-top: .8rem; display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
 .project .visit { background: var(--accent); color: var(--bg); text-decoration: none; font-weight: 500; padding: .45rem .85rem; border-radius: 5px; }
 .project .visit:hover { filter: brightness(1.1); }
 .project .visit:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
-.project .read { font-weight: 500; }
+.project .read { color: var(--accent); text-decoration: none; font-weight: 500; padding: calc(.45rem - 1.5px) calc(.85rem - 1.5px); border: 1.5px solid var(--accent); border-radius: 5px; }
+.project .read:hover { background: var(--accent-soft); }
+.project .read:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
 
 .tablewrap { overflow-x: auto; margin: 1rem 0; }
 table { border-collapse: collapse; width: 100%; font-size: .92rem; }

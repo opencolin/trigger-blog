@@ -2,8 +2,8 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>OpenInstinct on Trigger.dev</title>
-<meta name="description" content="Rebuilding OpenInstinct, an iMessage agent with a cloud browser and approvals, on Trigger.dev: every prompt, every error and mistake, product feedback, and a reusable migration prompt.">
+<title>wassup.dog: OpenInstinct rebuilt on Trigger.dev</title>
+<meta name="description" content="wassup.dog: rebuilding OpenInstinct, an iMessage agent with a cloud browser and approvals, on Trigger.dev, then giving it a name and a landing page: every prompt, every error and mistake, product feedback, and a reusable migration prompt.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,600&display=swap">
 <style>
 /* Layout: one reading column, a run log down the margin of the steps, feedback set apart as tickets. */
@@ -117,14 +117,14 @@ details.prompt pre { margin: 0; border-radius: 0 0 6px 6px; }
 <main>
   <nav class="topnav" aria-label="Site"><a href="../">← All projects</a><span><a href="https://wassup.dog">Visit wassup.dog ↗</a></span></nav>
   <div class="kicker">Build log · December 4, 2026</div>
-  <h1>OpenInstinct on Trigger.dev: an iMessage agent that waits for your OK</h1>
-  <p class="lede">OpenInstinct is an open source assistant that lives in your iMessage thread and does chores on real websites in a cloud browser, asking before it buys anything. It runs on Vercel's Eve agent framework and a once-a-minute cron. I asked Claude Code to rebuild it on Trigger.dev, wire it up to real services and deploy it. That took about 45 minutes and 14 prompts. Every prompt is below, word for word, with every error, wrong turn and mistake, written up as product feedback for the Trigger.dev team.</p>
+  <h1>wassup.dog: OpenInstinct, rebuilt on Trigger.dev</h1>
+  <p class="lede"><a href="https://wassup.dog">wassup.dog</a> is an assistant you text. It does chores on real websites in a cloud browser and waits for your OK before it buys anything. It's a rebuild of <a href="https://openinstinct.sh">OpenInstinct</a>, Merit Systems' open source iMessage agent, which runs on Vercel's Eve agent framework and a once-a-minute cron. I asked Claude Code to rebuild it on Trigger.dev, wire it up to real services and deploy it. That took about 45 minutes and 14 prompts. Then it got its own name and landing page, in another half hour and five prompts. Every prompt is below, word for word, with every error, wrong turn and mistake, written up as product feedback for the Trigger.dev team.</p>
 
   <div class="meta">
     <span>Colin Lowenberg</span>
     <span>Agent: Claude Code (Opus 5.5)</span>
     <span>Trigger.dev SDK 4.9.2</span>
-    <span>December 4, 2026, about 45 minutes</span>
+    <span>December 4, 2026, about 75 minutes</span>
   </div>
   <figure class="app">
     <a href="https://wassup.dog"><img src="../img/wassup-dog.jpg" alt="The wassup.dog home page: Text a dog. It does the chores. Beside it, a phone showing an iMessage thread where the agent finds two concert seats and waits for APPROVE before buying" width="1400" height="875"></a>
@@ -143,7 +143,7 @@ details.prompt pre { margin: 0; border-radius: 0 0 6px 6px; }
 <div class="callout"><p><strong>Where it stands:</strong> the tasks are deployed to Trigger.dev production (third version) and the webhook and vault server is on Vercel. Real model calls, a real cloud browser and a real database were tested end to end through a test task. The iMessage provider (Linq) isn't connected yet, so nobody can text it. It has its own landing page at <a href="https://wassup.dog">wassup.dog</a>. The GitHub repo is private while its history is cleaned of deployment details.</p></div>
 
 <h2>The project</h2>
-<p><a href="https://github.com/Merit-Systems/OpenInstinct">OpenInstinct</a> is an agent you text. Ask it to book tickets or order groceries and it opens a Kernel cloud browser, logs in with credentials from an encrypted vault the model never sees, and texts you a screenshot and an "APPROVE" request before paying. It remembers facts about you, keeps notes on ongoing chores, and runs jobs on a schedule you set by text.</p>
+<p>wassup.dog started as a straight rebuild of <a href="https://github.com/Merit-Systems/OpenInstinct">OpenInstinct</a>, so the steps below call it OpenInstinct until Step 8, where it gets its own name. OpenInstinct is an agent you text. Ask it to book tickets or order groceries and it opens a Kernel cloud browser, logs in with credentials from an encrypted vault the model never sees, and texts you a screenshot and an "APPROVE" request before paying. It remembers facts about you, keeps notes on ongoing chores, and runs jobs on a schedule you set by text.</p>
 <p>The original has three moving parts on Vercel: Eve (Vercel's durable agent framework) for the coordinator and browser sub-agent, a Next.js workspace, and a cron that runs every minute and claims due jobs from a lease table. The agent part, about 13,500 lines, is what moved. The web workspace didn't.</p>
 
 <h2>Before and after</h2>
@@ -178,6 +178,11 @@ details.prompt pre { margin: 0; border-radius: 0 0 6px 6px; }
   <li><time>13</time><q>can we make it public? do all those things you suggested</q></li>
   <li><time>14</time><q>we don't want to expose my deployment details, maybe we can hide them somehow?<span class="note">Sent just after the repo went public.</span></q></li>
   <li><time>15</time><q>let's write a blog post with a step-by-step instructions that we followed converting the site to trigger.dev, showing the improvements, and including every prompt i've said to you, and document all the pitfalls and confusion and errors and mistakes, that way we can have good product feedback for the trigger.dev founders let's update our blog post with a step-by-step including every prompt i've said to you, and document all the pitfalls and confusion and errors and mistakes, that way we can have good product feedback for the trigger.dev founders let's add a prompt to the blog post that will help other setup their migration to trigger. i'll use it on another project to test it / commit the blog post to this repo : https://github.com/opencolin/trigger-blog / and publish it as a github page<span class="note">Pasted, which is why the middle repeats. This post is the result.</span></q></li>
+  <li><time>16</time><q>OpenInstinct on Trigger needs it's own landing page explaining it. let's clone the openinstinct.sh page and rename it to our own (but give them credit). let's deploy it on wassup.dog / wasup.dog</q></li>
+  <li><time>17</time><q>the domains are on squarespace, give me the instructions to point them to vercel<span class="note">Sent while the agent was working.</span></q></li>
+  <li><time>18</time><q>$ dig +short wassup.dog wasup.dog www.wassup.dog<span class="note">After adding the DNS records in Squarespace. All three resolved to Vercel.</span></q></li>
+  <li><time>19</time><q>update the blog post so it links to our new page</q></li>
+  <li><time>20</time><q>let's update the blog post as it doesn't really mention the new name, wassup.dog<span class="note">Fair: the first edit only swapped links. This version is the result.</span></q></li>
 </ol>
 
 <h2>Step 1: Read the original and map it</h2>
@@ -276,6 +281,17 @@ await agentTurn.trigger(
 </ul>
 <p>The agent set the repo back to private and moved the ref into an environment variable (<code>process.env.TRIGGER_PROJECT_REF</code>, from a gitignored <code>.env</code>). It also prepared a fresh single-commit history with my GitHub noreply address. Force-pushing that and deleting the notes ref are waiting for my OK.</p>
 
+<h2>Step 8: A name and a landing page</h2>
+<p>A rebuild that differs this much (another runtime, another model provider, no web workspace) needed its own name rather than borrowing OpenInstinct's. Prompt 16 asked for a landing page that clones openinstinct.sh under our own name, with credit, on two domains I already owned: wassup.dog and wasup.dog.</p>
+<ul class="plain">
+  <li><strong>Not a copy, the same shape.</strong> The openinstinct.sh source isn't in the MIT repo, so the agent didn't copy its files. It read the page's sections (hero, features, setup, sample threads, trust, FAQ) and wrote a new page in that order with its own design. The copy describes what this version actually does: AISA instead of AI Gateway, cards fill only for the approved merchant, and no web workspace. It adds a "How it works" table mapping each thing you do to its Trigger.dev piece. It says plainly that the iMessage line isn't connected yet.</li>
+  <li><strong>Credit on the page.</strong> A "Credit where it's due" section and the footer name Merit Systems and link to OpenInstinct and its repo.</li>
+  <li><strong>One static file on Vercel.</strong> <code>vercel deploy --prod</code>, then <code>vercel domains add</code> for both domains and their <code>www</code> names.</li>
+  <li><strong>DNS by hand.</strong> The domains use Squarespace's DNS, which has no CLI, so the agent read the exact records from <code>vercel domains verify</code> (two A records for the apex, a CNAME for <code>www</code>) and wrote me step-by-step Squarespace instructions (prompt 17). I added them, and <code>dig</code> showed them working (prompt 18).</li>
+  <li><strong>Redirects.</strong> wasup.dog and both <code>www</code> names should land on wassup.dog. The agent first put host-based redirects in <code>vercel.json</code> and told me they worked without checking. They didn't: every name served the page with a 200. Setting the redirect on each domain in the project (<code>vercel api</code>, PATCH on the project's domain with <code>redirect</code> and a 308) did work.</li>
+</ul>
+<p>Then the blog: prompt 19 swapped the links and the screenshot, and prompt 20 pointed out that the post still didn't use the new name.</p>
+
 <h2 id="feedback">Pitfalls, confusion, errors and mistakes</h2>
 <h3>Feedback for Trigger.dev</h3>
 <div class="tickets">
@@ -306,6 +322,7 @@ await agentTurn.trigger(
   <li><strong>Dotfiles are hard to open.</strong> <code>.env.local</code> doesn't show in Finder (prompt 7). <code>open -e .env.local</code>, Cmd+Shift+. in Finder, or the app's file pane all work.</li>
   <li><strong><code>vercel env pull</code> overwrites <code>.env.local</code></strong>, which held the local keys. The agent pulled to <code>.env.vercel</code> instead.</li>
   <li><strong>AISA's model list needs a key</strong>, so the model id came from AISA's public docs.</li>
+  <li><strong>Squarespace DNS has no CLI.</strong> Pointing the domains at Vercel was the one step after provisioning that had to be done by hand in a dashboard.</li>
   <li><strong>pnpm 11 blocks build scripts by default</strong>, so esbuild didn't install until it was allowed in <code>pnpm-workspace.yaml</code>.</li>
 </ol>
 
@@ -316,6 +333,8 @@ await agentTurn.trigger(
   <li><strong>Published before checking what was in the history.</strong> The project ref and my email went public with the first push, and the repo had to go private again.</li>
   <li><strong>Shipped six security bugs in the first version</strong>, caught by the review in Step 6, not by its own tests.</li>
   <li><strong>Tried to wait with <code>sleep</code></strong>, which the app blocks, before switching to its Monitor tool.</li>
+  <li><strong>Said the redirects worked before testing them.</strong> The host rules in <code>vercel.json</code> never fired; the domain-level redirects did.</li>
+  <li><strong>Updated the links but not the story</strong> (prompt 19). The post kept calling the project OpenInstinct until prompt 20.</li>
 </ol>
 
 <h3>Confusion</h3>
@@ -330,6 +349,7 @@ await agentTurn.trigger(
   <li>Connect Linq: a webhook subscription to the server, and the two Linq keys in both environments.</li>
   <li>Text it from a real phone, including an approval and a one-time code.</li>
   <li>Port the web workspace, or decide the signed vault links are enough.</li>
+  <li>Add the <code>www</code> record for wasup.dog in Squarespace; the redirect for it is already set up.</li>
 </ul>
 
 <h2 id="prompt">A prompt you can reuse</h2>

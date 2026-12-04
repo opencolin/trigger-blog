@@ -7,7 +7,7 @@ Read them at https://trigger.blog/ (the old address, https://opencolin.github.io
 ## Posts
 
 - [What seven projects on Trigger.dev taught us](what-we-learned/): the launch post: what the site is, a line on each project, the migration prompt and how it grew, lessons learned, and the feedback table (December 4, 2026)
-- [OpenInstinct on Trigger.dev: an iMessage agent that waits for your OK](openinstinct-on-trigger/): rebuilding an open source iMessage agent with a cloud browser and approvals on waitpoint tokens, with a migration prompt for agents (December 4, 2026)
+- [wassup.dog: OpenInstinct, rebuilt on Trigger.dev](openinstinct-on-trigger/): rebuilding an open source iMessage agent (OpenInstinct) with a cloud browser and approvals on waitpoint tokens, with a migration prompt for agents (December 4, 2026)
 - [freecreditguy on Trigger.dev: the migration prompt on a site with no jobs](freecreditguy-on-trigger/): two tasks for a company intake form, a least-privilege database login, eight rounds of security review, and a revised migration prompt; built and tested, not yet deployed (December 4, 2026)
 - [trigger.community on Trigger.dev: rebuilding AgentCamp](agentcamp-on-trigger/): a browser-based Linux machine's boot, keep-alive and cleanup moved to Trigger.dev tasks that call back to the app, so no task holds a secret (December 4, 2026)
 - [colin.chat on Trigger.dev, and the database that reset on every deploy](colin-chat-on-trigger/): an AI connector's email jobs, a production database that reset on every deploy, and a reusable migration prompt (December 4, 2026)

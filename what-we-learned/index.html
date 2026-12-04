@@ -200,7 +200,7 @@ h3 { font: 600 1.15rem/1.3 var(--f-display); margin: 2rem 0 .4rem; }
     <li><strong>colin.chat:</strong> find where the live data really lives and prove it persists; jobs that send email never send from the copy; an alert threshold that can actually fire; screenshots before giving directions in a UI.</li>
     <li><strong>bob.chat:</strong> first check whether there are any jobs at all, and a second path for building a chat or Slack agent.</li>
     <li><strong>The Free Credit Guy:</strong> work that runs after a request, not just on a schedule; check which CLI commands the installed version has; rules for values from a public form; review the diff before the first push.</li>
-    <li><strong>OpenInstinct:</strong> agents and anything that waits on a person; keep the project ref out of source; a test task that stands in for the real channel; a security review and a history check before a repo goes public.</li>
+    <li><strong>wassup.dog (OpenInstinct):</strong> agents and anything that waits on a person; keep the project ref out of source; a test task that stands in for the real channel; a security review and a history check before a repo goes public.</li>
   </ul>
   <p>The version above is the general one. For a chat or Slack agent, use the one in the <a href="../bob-slack-agent-on-trigger/#prompt">bob.chat post</a>. For an agent or anything that waits on a person, use the one in the <a href="../openinstinct-on-trigger/#prompt">OpenInstinct post</a>. For a form or other work that runs after a request, use the one in the <a href="../freecreditguy-on-trigger/#prompt">freecreditguy post</a>.</p>
 
@@ -225,7 +225,7 @@ h3 { font: 600 1.15rem/1.3 var(--f-display); margin: 2rem 0 .4rem; }
     <li><strong><code>whoami</code>, <code>deploy --dry-run</code>, <code>runs list</code> and <code>runs get</code></strong> let the agent check its own work without touching my token.</li>
     <li><strong>Schedules in code</strong>: <code>schedules.task({ cron })</code> is about ten lines and went live on deploy.</li>
     <li><strong>Docs and skills shipped inside the SDK package</strong> let the agent read the installed version's API instead of guessing from memory.</li>
-    <li><strong>Waitpoint tokens</strong> replaced an agent framework's whole approval and question system in OpenInstinct: the run sleeps, for free, until the user texts back.</li>
+    <li><strong>Waitpoint tokens</strong> replaced an agent framework's whole approval and question system in wassup.dog (OpenInstinct, rebuilt): the run sleeps, for free, until the user texts back.</li>
     <li><strong>The chat agent test harness</strong> ran whole Slack conversations offline, with real Slack payloads through the real connector.</li>
   </ul>
 
@@ -237,7 +237,7 @@ h3 { font: 600 1.15rem/1.3 var(--f-display); margin: 2rem 0 .4rem; }
     <tbody>
       <tr>
         <td><span class="pill high">High</span> An agent can't close the loop from the CLI. It can't start a run, so every test waits for a human to click Test, and <code>runs get</code> doesn't print what a run returned.
-          <span class="src"><code>runs list</code> and <code>runs get</code> exist and help. Update: CLI 4.9.2 adds <code>tasks trigger &lt;id&gt; --env prod --wait</code>, which prints the run's output; the freecreditguy run found it in <code>--help</code>, and the OpenInstinct run used it for every test. A child run's output and any run's metadata still need the dashboard.</span></td>
+          <span class="src"><code>runs list</code> and <code>runs get</code> exist and help. Update: CLI 4.9.2 adds <code>tasks trigger &lt;id&gt; --env prod --wait</code>, which prints the run's output; the freecreditguy run found it in <code>--help</code>, and the wassup.dog run used it for every test. A child run's output and any run's metadata still need the dashboard.</span></td>
         <td class="hits"><span class="on"></span><span class="on"></span><span class="on"></span><span></span><span class="on"></span><span></span><span class="on"></span> 5 of 7</td>
         <td><code>trigger.dev trigger &lt;task&gt; --payload '{}' --env prod --wait</code>, authenticated by the existing CLI login, and <code>runs get --output</code>.</td>
       </tr>
@@ -324,11 +324,11 @@ h3 { font: 600 1.15rem/1.3 var(--f-display); margin: 2rem 0 .4rem; }
       </tr>
     </tbody>
   </table></div>
-  <p style="font-size:.85rem;color:var(--muted)">Squares, left to right: colinslist.org, buildweek.ai, colin.chat, bob.chat, AgentCamp, The Free Credit Guy, OpenInstinct.</p>
+  <p style="font-size:.85rem;color:var(--muted)">Squares, left to right: colinslist.org, buildweek.ai, colin.chat, bob.chat, AgentCamp, The Free Credit Guy, wassup.dog.</p>
 
 
   <h2 id="next">What's next</h2>
-  <p>colin.chat switches over when its pull request merges. The Free Credit Guy deploys once its dashboard steps are done. AgentCamp's chat and approvals are next, and OpenInstinct needs its iMessage line. New projects will get a build log and a card on the <a href="../">front page</a>, and the prompt will keep picking up what each one teaches.</p>
+  <p>colin.chat switches over when its pull request merges. The Free Credit Guy deploys once its dashboard steps are done. AgentCamp's chat and approvals are next, and wassup.dog needs its iMessage line. New projects will get a build log and a card on the <a href="../">front page</a>, and the prompt will keep picking up what each one teaches.</p>
 
   <script>
     document.getElementById("copy-prompt").addEventListener("click", async (e) => {
