@@ -65,6 +65,15 @@ th { font-weight: 600; color: var(--muted); font-size: .78rem; text-transform: u
 td.hits { white-space: nowrap; font-family: var(--f-mono); font-size: .85rem; }
 td.hits span { display: inline-block; width: .7rem; height: .7rem; border-radius: 2px; background: var(--rule); margin-right: 2px; vertical-align: -1px; }
 td.hits span.on { background: var(--accent); }
+@media (max-width: 640px) {
+  .tablewrap table, .tablewrap tbody, .tablewrap tr, .tablewrap td { display: block; width: auto; }
+  .tablewrap thead { display: none; }
+  .tablewrap tr { border-bottom: 1px solid var(--rule); padding: .7rem 0; }
+  .tablewrap td { border: 0; padding: .2rem 0; }
+  .tablewrap td.hits { padding-top: .45rem; }
+  .tablewrap td.hits::before { content: "Hit in "; font-family: var(--f-body, inherit); color: var(--muted); font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; margin-right: .4rem; }
+  .tablewrap td:last-child::before { content: "Ask: "; color: var(--muted); font-weight: 600; }
+}
 .pill { font: 500 .68rem var(--f-mono); letter-spacing: .06em; text-transform: uppercase; padding: .12rem .4rem; border-radius: 3px; white-space: nowrap; }
 .pill.high { background: var(--bad-soft); color: var(--bad); }
 .pill.mid { background: var(--warn-soft); color: var(--warn); }
