@@ -72,6 +72,15 @@ td.hits span.on { background: var(--accent); }
 td .src { display: block; color: var(--muted); font-size: .82rem; margin-top: .15rem; }
 ul.plain { padding-left: 1.2rem; max-width: 65ch; }
 ul.plain li { margin: .3rem 0; }
+.migrate { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1.2rem 1.3rem 1.3rem; margin: 2rem 0 0; }
+.migrate h2 { margin: 0 0 .4rem; }
+.migrate p { margin: .3rem 0; }
+.promptbox { position: relative; margin: .9rem 0 .5rem; }
+.promptbox pre { background: var(--bg); white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; padding: 2.8rem 1rem .9rem; max-height: 22rem; overflow-y: auto; border: 1px solid var(--rule); border-radius: 6px; font: .84rem/1.55 var(--f-mono); }
+.copy { position: absolute; top: .55rem; right: .55rem; font: 500 .85rem var(--f-body); background: var(--accent); color: var(--bg); border: 0; border-radius: 5px; padding: .4rem .85rem; cursor: pointer; }
+.copy:hover { filter: brightness(1.1); }
+.copy:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+.migrate .small { font-size: .88rem; color: var(--muted); }
 footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule); color: var(--muted); font-size: .88rem; }
 @media (max-width: 480px) { .project dl { grid-template-columns: 1fr; gap: 0 0; } .project dd { margin-bottom: .4rem; } }
 </style>
@@ -89,6 +98,70 @@ footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule
     <span><b>1</b>Slack agent</span>
     <span>Trigger.dev SDK <b>4.9.1–4.9.2</b></span>
   </div>
+
+  <section class="migrate" aria-labelledby="prompt">
+    <h2 id="prompt">The prompt we used to migrate</h2>
+    <p>Paste it into Claude Code, or another coding agent, at the root of your project. It plans first and waits for your go-ahead before changing anything. The new pipeline then runs beside your live app until you say to switch.</p>
+    <div class="promptbox">
+      <button type="button" id="copy-prompt" class="copy">Copy prompt</button>
+<pre id="migration-prompt">Migrate this project's background and scheduled jobs to Trigger.dev (v4 SDK), without risking the live site. Follow these steps in order, and stop where a step says to.
+
+1. **Plan first; change nothing yet.**
+   - List every job: cron functions (for example `crons` in `vercel.json`), GitHub Actions workflows that fetch or commit data, scripts run by hand (`scripts/`), and pages that fetch from slow sources when a visitor loads them.
+   - For each job: what it reads, what it writes, how often it runs, how long it runs, and what happens today when it fails.
+   - Say which ones Trigger.dev should run and which should stay where they are. Trigger.dev runs jobs, not the website.
+   - Check Trigger.dev's current docs and pricing, and say which plan the number of schedules needs.
+   - **Stop and show me the plan before building anything.**
+
+2. **Build the new version beside the old one, not instead of it.**
+   - Give the new pipeline its own copy of the data: a separate database schema or branch.
+   - Use a database login that can read the live data but gets "permission denied" if it writes to it. Prove that with a real query.
+   - Every task checks which login it connected as, and refuses to run as any other.
+   - Reuse the existing job code: call it from Trigger.dev tasks rather than rewriting it.
+   - Run existing Python with `@trigger.dev/python` (`python.runScript` plus the `pythonExtension` build extension).
+   - Data files that a job commits to git move into a database table, served by an API route that falls back to the old file.
+   - Find any job code that runs CREATE or ALTER on every run. That needs the table owner, so make it skip the setup when the tables already exist.
+
+3. **Prove it locally before Trigger.dev is involved.**
+   - Write a script that runs the same steps as the tasks, against the new copy.
+   - Add a compare step: counts per section and per source, rows found on one side only, and how fresh each data file is.
+   - Show me the comparison.
+
+4. **Set up Trigger.dev.**
+   - I create the account and project myself. First run `npx trigger.dev whoami` to see whether the CLI is already logged in, then ask me for the project ref.
+   - Use `syncEnvVars` only for the one database address the tasks need.
+   - For any other secret (API tokens), tell me to add it in the dashboard by hand, as a Secret, with the narrowest scope that works. Never upload a token from the shell.
+   - Deploy with `npx trigger.dev deploy`.
+
+5. **Test it.**
+   - The CLI can't start a run yet, so ask me to click Test on each task in the dashboard. Tell me exactly where it is: Tasks in the sidebar, or the Test page.
+   - Verify each run by reading what it wrote in the database. Don't trust the run status alone.
+   - Don't read the CLI's stored login token to call the API yourself.
+
+6. **Switch over only when I say so.**
+   - Then the new pipeline writes the live data, with a login that can change rows but can't drop or alter tables.
+   - The old jobs keep running, but against a copy, with a login that can't write to the live data.
+   - Each job refuses to run without its own login.
+   - Keep the daily comparison running. Make it fail when the live pipeline hasn't refreshed in 36 hours, or drifts more than 5% from the old one, so Trigger.dev's failure alert covers it.
+   - Explain how to undo the switch.
+
+7. **Alerts.** Walk me through creating an alert in the dashboard for failed task runs and failed deploys. That has to be done by hand.
+
+**Throughout:**
+- Never print or commit secrets or database addresses.
+- Quote values in `.env` files, because connection strings often contain `&amp;`.
+- At each step, say what you verified and what you didn't.</pre>
+    </div>
+    <p class="small">Also as <a href="migration-prompt.txt">plain text</a>. Each build log ends with the version tuned for that kind of project; see <a href="#try">Try it on your own project</a>.</p>
+  </section>
+  <script>
+    document.getElementById("copy-prompt").addEventListener("click", async (e) => {
+      const btn = e.currentTarget, pre = document.getElementById("migration-prompt");
+      try { await navigator.clipboard.writeText(pre.textContent); btn.textContent = "Copied"; }
+      catch { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = "Selected: press ⌘C"; }
+      setTimeout(() => { btn.textContent = "Copy prompt"; }, 2500);
+    });
+  </script>
 
   <h2>The projects</h2>
   <div class="projects">
@@ -308,8 +381,8 @@ footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule
     <li><strong>The chat agent test harness</strong> ran whole Slack conversations offline, with real Slack payloads through the real connector.</li>
   </ul>
 
-  <h2>Try it on your own project</h2>
-  <p>Each post ends with the migration prompt as it stood after that project. For an agent, or anything that waits on a person, use the prompt in the <a href="openinstinct-on-trigger/#prompt">OpenInstinct post</a> (also as <a href="openinstinct-on-trigger/migration-prompt.txt">plain text</a>). The newest is in the <a href="freecreditguy-on-trigger/#prompt">freecreditguy post</a> (also as <a href="freecreditguy-on-trigger/migration-prompt.txt">plain text</a>); it adds rules for values from a public form and for the newer CLI commands. For a chat or Slack agent, use the prompt in the <a href="bob-slack-agent-on-trigger/#prompt">bob.chat post</a>.</p>
+  <h2 id="try">Try it on your own project</h2>
+  <p>The prompt at the <a href="#prompt">top of this page</a> is the general one. Each post ends with the migration prompt as it stood after that project. For an agent, or anything that waits on a person, use the prompt in the <a href="openinstinct-on-trigger/#prompt">OpenInstinct post</a> (also as <a href="openinstinct-on-trigger/migration-prompt.txt">plain text</a>). The newest is in the <a href="freecreditguy-on-trigger/#prompt">freecreditguy post</a> (also as <a href="freecreditguy-on-trigger/migration-prompt.txt">plain text</a>); it adds rules for values from a public form and for the newer CLI commands. For a chat or Slack agent, use the prompt in the <a href="bob-slack-agent-on-trigger/#prompt">bob.chat post</a>.</p>
 
   <footer>By Colin Lowenberg · Unofficial personal site, not affiliated with Trigger.dev · Written with Claude Code from each session's own record · Screenshots taken December 4, 2026 · <a href="https://github.com/opencolin/trigger-blog">Source on GitHub</a></footer>
 </main>

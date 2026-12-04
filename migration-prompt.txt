@@ -1,0 +1,47 @@
+Migrate this project's background and scheduled jobs to Trigger.dev (v4 SDK), without risking the live site. Follow these steps in order, and stop where a step says to.
+
+1. **Plan first; change nothing yet.**
+   - List every job: cron functions (for example `crons` in `vercel.json`), GitHub Actions workflows that fetch or commit data, scripts run by hand (`scripts/`), and pages that fetch from slow sources when a visitor loads them.
+   - For each job: what it reads, what it writes, how often it runs, how long it runs, and what happens today when it fails.
+   - Say which ones Trigger.dev should run and which should stay where they are. Trigger.dev runs jobs, not the website.
+   - Check Trigger.dev's current docs and pricing, and say which plan the number of schedules needs.
+   - **Stop and show me the plan before building anything.**
+
+2. **Build the new version beside the old one, not instead of it.**
+   - Give the new pipeline its own copy of the data: a separate database schema or branch.
+   - Use a database login that can read the live data but gets "permission denied" if it writes to it. Prove that with a real query.
+   - Every task checks which login it connected as, and refuses to run as any other.
+   - Reuse the existing job code: call it from Trigger.dev tasks rather than rewriting it.
+   - Run existing Python with `@trigger.dev/python` (`python.runScript` plus the `pythonExtension` build extension).
+   - Data files that a job commits to git move into a database table, served by an API route that falls back to the old file.
+   - Find any job code that runs CREATE or ALTER on every run. That needs the table owner, so make it skip the setup when the tables already exist.
+
+3. **Prove it locally before Trigger.dev is involved.**
+   - Write a script that runs the same steps as the tasks, against the new copy.
+   - Add a compare step: counts per section and per source, rows found on one side only, and how fresh each data file is.
+   - Show me the comparison.
+
+4. **Set up Trigger.dev.**
+   - I create the account and project myself. First run `npx trigger.dev whoami` to see whether the CLI is already logged in, then ask me for the project ref.
+   - Use `syncEnvVars` only for the one database address the tasks need.
+   - For any other secret (API tokens), tell me to add it in the dashboard by hand, as a Secret, with the narrowest scope that works. Never upload a token from the shell.
+   - Deploy with `npx trigger.dev deploy`.
+
+5. **Test it.**
+   - The CLI can't start a run yet, so ask me to click Test on each task in the dashboard. Tell me exactly where it is: Tasks in the sidebar, or the Test page.
+   - Verify each run by reading what it wrote in the database. Don't trust the run status alone.
+   - Don't read the CLI's stored login token to call the API yourself.
+
+6. **Switch over only when I say so.**
+   - Then the new pipeline writes the live data, with a login that can change rows but can't drop or alter tables.
+   - The old jobs keep running, but against a copy, with a login that can't write to the live data.
+   - Each job refuses to run without its own login.
+   - Keep the daily comparison running. Make it fail when the live pipeline hasn't refreshed in 36 hours, or drifts more than 5% from the old one, so Trigger.dev's failure alert covers it.
+   - Explain how to undo the switch.
+
+7. **Alerts.** Walk me through creating an alert in the dashboard for failed task runs and failed deploys. That has to be done by hand.
+
+**Throughout:**
+- Never print or commit secrets or database addresses.
+- Quote values in `.env` files, because connection strings often contain `&`.
+- At each step, say what you verified and what you didn't.
