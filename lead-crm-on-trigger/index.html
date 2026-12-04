@@ -112,6 +112,7 @@ ol.steps .note { color: var(--muted); font-size: .9rem; }
   <div class="kicker">Build log · December 4, 2026</div>
   <h1>A private lead CRM on Trigger.dev: the code we thought was lost, and the caches that were</h1>
   <p class="lede">Our private lead CRM scores every company and person from the events we run and sponsor. Its data came from a Python pipeline that someone ran by hand on one laptop, and that laptop is gone. The CRM's newest event was six weeks old. I asked Claude Code to move the refresh to Trigger.dev. It first told me the pipeline was missing, and I told it to rebuild it. Then it found the code on GitHub with one command. What was really gone was the state: a local database and the caches of every earlier model answer. <strong>This isn't deployed to Trigger.dev yet.</strong> Every step ran locally against the real database, and the new build sits beside the live one, waiting for a swap.</p>
+  <p>The CRM isn't public, so there's no link or screenshot, no names from its data, and counts that describe its size are rounded.</p>
 
   <div class="meta">
     <span>Colin Lowenberg</span>
@@ -145,16 +146,11 @@ ol.steps .note { color: var(--muted); font-size: .9rem; }
   <p>Steps 2 and 3 ran when someone remembered, from one laptop. The last run was October 22; upstream had events through November 19.</p>
 
   <h2>Step by step</h2>
-  <p>Each step starts with what I typed. Two of my prompts were buttons the agent offered; I've quoted the button. One prompt named the CRM's address, which I've masked.</p>
+  <p>Each step starts with what I asked for, tidied into a clear instruction.</p>
   <ol class="steps">
     <li><div>
-      <h3>Pick the agent that already knows the app</h3>
-      <q class="said"><time>Prompt 1</time>aren't you also the right agent to work on [the CRM's address]?</q>
-      <p>This session had just moved the CRM to a new domain, so it knew the Vercel project. It said yes. In the same session, earlier, I had pasted a blog-post request that was meant for another project; the agent asked, and on my yes sent it to the right session instead of starting on it.</p>
-    </div></li>
-    <li><div>
       <h3>Plan first: list the jobs</h3>
-      <q class="said"><time>Prompt 2</time>ok so let's look for ways to migrate the leads app to trigger,</q>
+      <q class="said">Look for ways to move the leads app to Trigger.dev.</q>
       <p>The agent followed the plan-first steps of our migration prompt. The Vercel project wasn't linked to git and it found no local folder, so it downloaded the deployed source through the Vercel API (91 files) and read it. It found five jobs:</p>
       <div class="tablewrap"><table>
         <tr><th>Job</th><th>How it ran</th><th>Plan</th></tr>
@@ -168,7 +164,7 @@ ol.steps .note { color: var(--muted); font-size: .9rem; }
     </div></li>
     <li><div>
       <h3>"It's gone." It wasn't.</h3>
-      <q class="said"><time>Prompt 3</time>It's gone, rebuild it</q>
+      <q class="said">The pipeline is gone. Rebuild it.</q>
       <p>Before rebuilding, the agent ran <code>gh repo list</code> across my account and organizations. Two private repositories had everything: the pipeline (255 Python files) and the app itself, matching the deployment file for file. The agent had searched only this Mac's disk; it should have searched GitHub before asking me.</p>
       <p>What was really gone was state. The pipeline's <code>.gitignore</code> was an allow-list: code only, with the DuckDB file, the CSV exports and every <code>state/*.jsonl</code> cache kept on the laptop. Those caches held every earlier Jev answer, for over 100,000 companies. Recomputing them would have been cheap in money, but the answers would have changed.</p>
       <p>The agent found they didn't need recomputing. The old build had written each cache's results into the live database: one table of company scores, one of people scored on their own, one of API-partner answers, and columns for the other two scoring passes and for hiring signals. A seed step copied them into a new database, <code>crm_scores</code>, keyed by company and by email. Only rows added since October 22 needed Jev.</p>
@@ -191,7 +187,7 @@ people: scored 1,230 of 1,230 (0 errors) | $0.24 | 13s</code></pre>
       <h3>The comparison catches an upstream change</h3>
       <p>The first build had 840,000 guest rows. Live had over a million. The agent traced it: since October 22, the upstream team had removed 19 event lists and trimmed others. Every person on those lists was still upstream, so this wasn't a cleanup of fake sign-ups; the lists themselves were gone. A straight swap would have taken them off the CRM, including crypto events that matter to the CRM's team.</p>
       <p>The swap step already refused a build with fewer events than live. The agent asked me whether to keep the lists.</p>
-      <q class="said"><time>Prompt 4</time>Keep them</q>
+      <q class="said">Keep the lists.</q>
       <p>Each build now copies events and guest rows that are live but missing upstream, before scoring, so the event totals count them. The rebuild had 143 events: the 125 on the site plus 18 new ones. The agent then ran the CRM locally against the new build and loaded the Events page: events through November 19, with grades.</p>
       <p>That check found one more thing, which the new build doesn't change: four application and applicant lists from the upstream team appear on the CRM as events. The old pipeline published them too. I'll decide separately whether they belong.</p>
     </div></li>
@@ -207,11 +203,6 @@ people: scored 1,230 of 1,230 (0 errors) | $0.24 | 13s</code></pre>
         <tr><td><code>crm-refresh</code></td><td>Daily, 7:00 AM Pacific</td><td>Score, then build; swaps only if <code>AUTO_SWAP=1</code></td></tr>
       </table></div>
       <p>The project ref comes from <code>TRIGGER_PROJECT_REF</code>, not source. The first <code>tsc</code> failed because <code>trigger.config.ts</code> reads <code>process.env</code> and the hand-written <code>package.json</code> had no <code>@types/node</code>. None of this has been deployed or run on Trigger.dev.</p>
-    </div></li>
-    <li><div>
-      <h3>Write it up</h3>
-      <q class="said"><time>Prompt 5</time>we can't make this app public because it's a CRM, and we can't even link to the website, but we can still write a blog post about how it works and how it uses trigger.dev let's write a blog post with a step-by-step instructions that we followed converting the site to trigger.dev, showing the improvements, and including every prompt i've said to you, and document all the pitfalls and confusion and errors and mistakes, that way we can have good product feedback for the trigger.dev founders let's update our blog post with a step-by-step including every prompt i've said to you, and document all the pitfalls and confusion and errors and mistakes, that way we can have good product feedback for the trigger.dev founders let's add a prompt to the blog post that will help other setup their migration to trigger. i'll use it on another project to test it commit the blog post to this repo : https://github.com/opencolin/trigger-blog and publish it as a github page</q>
-      <p>This post. No address, no screenshot of the CRM, no names of people or teams from its data, and counts rounded where they describe the CRM's size.</p>
     </div></li>
   </ol>
 
@@ -393,7 +384,6 @@ Throughout:
     <li>Run each task once with <code>tasks trigger --wait</code>, then the first swap by hand, and load the CRM.</li>
     <li>Replace <code>AUTO_SWAP</code> with a waitpoint token that waits for approval.</li>
     <li>Create the failed-run alert in Production.</li>
-    <li>Update this post after the first runs.</li>
   </ul>
 
   <script>
