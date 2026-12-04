@@ -118,7 +118,7 @@ details.prompt pre { margin: 0; border-radius: 0 0 6px 6px; }
   <nav class="topnav" aria-label="Site"><a href="../">← All projects</a><span><a href="https://wassup.dog">Visit wassup.dog ↗</a></span></nav>
   <div class="kicker">Build log · December 4, 2026</div>
   <h1>wassup.dog: OpenInstinct, rebuilt on Trigger.dev</h1>
-  <p class="lede"><a href="https://wassup.dog">wassup.dog</a> is an assistant you text. It does chores on real websites in a cloud browser and waits for your OK before it buys anything. It's a rebuild of <a href="https://openinstinct.sh">OpenInstinct</a>, Merit Systems' open source iMessage agent, which runs on Vercel's Eve agent framework and a once-a-minute cron. I asked Claude Code to rebuild it on Trigger.dev, wire it up to real services and deploy it. That took about 45 minutes and 14 prompts. Then it got its own name and landing page, in another half hour and five prompts. Every prompt is below, word for word, with every error, wrong turn and mistake, written up as product feedback for the Trigger.dev team.</p>
+  <p class="lede"><a href="https://wassup.dog">wassup.dog</a> is an assistant you text. It does chores on real websites in a cloud browser and waits for your OK before it buys anything. It's a rebuild of <a href="https://openinstinct.sh">OpenInstinct</a>, Merit Systems' open source iMessage agent, which runs on Vercel's Eve agent framework and a once-a-minute cron. I asked Claude Code to rebuild it on Trigger.dev, wire it up to real services and deploy it. That took about 45 minutes. Then it got its own name and landing page, in another half hour. Every prompt is below, with every error, wrong turn and mistake, written up as product feedback for the Trigger.dev team.</p>
 
   <div class="meta">
     <span>Colin Lowenberg</span>
@@ -160,33 +160,12 @@ details.prompt pre { margin: 0; border-radius: 0 0 6px 6px; }
 </tbody>
 </table></div>
 
-<h2>Every prompt, in order</h2>
-<p>These are all my messages to the agent. Some are answers to its multiple-choice questions; the <code>$</code> lines are commands I ran myself in the app's command box. My phone number, the project ref and my Vercel team name are left out.</p>
-<ol class="prompts">
-  <li><time>1</time><q>build openinstinct on trigger.dev https://openinstinct.sh/ trigger.dev</q></li>
-  <li><time>2</time><q>Yes, wire it up<span class="note">To "provision the services and deploy it for real?" after the code was written and tested offline.</span></q></li>
-  <li><time>3</time><q>trigger project: proj_[redacted]<span class="note">Sent while the agent was working.</span></q></li>
-  <li><time>4</time><q>Postgres: Neon via Vercel (Recommended)<br>Kernel: Kernel via Vercel (Recommended)<br>AI Gateway: use AISA.one to route models with an AISA_API_KEY instead of vercel, we should also add the ability to connect to aisa:<br>Linq: No Linq yet<span class="note">Answers to four questions at once. The third I typed into "Other".</span></q></li>
-  <li><time>5</time><q>$ ./node_modules/.bin/trigger env set AISA_API_KEY -e prod --secret<span class="note">The agent's suggestion. Error: "Missing value. Only --secret-proxy can be used without one." I ran it twice.</span></q></li>
-  <li><time>6</time><q>$ vercel env add TRIGGER_SECRET_KEY production --sensitive --scope [team]<span class="note">This one worked: it prompts for the value.</span></q></li>
-  <li><time>7</time><q>it's next to impossible to open .env.local in this folder, how would i do that?</q></li>
-  <li><time>8</time><q>$ read -rs "AISA_API_KEY?AISA key: " &amp;&amp; echo &amp;&amp; ./node_modules/.bin/trigger env set AISA_API_KEY "$AISA_API_KEY" -e prod --secret &amp;&amp; echo "AISA_API_KEY=$AISA_API_KEY" &gt;&gt; .env.local &amp;&amp; unset AISA_API_KEY<span class="note">The agent's second suggestion. The app's command box isn't interactive, so it printed "AISA key:" and went no further. In the end I pasted the key into .env.local myself and the agent copied it across without printing it.</span></q></li>
-  <li><time>9</time><q>I'll send my number</q></li>
-  <li><time>10</time><q>[my phone number]<span class="note">For the allowlist: only listed numbers are served.</span></q></li>
-  <li><time>11</time><q>yes<span class="note">To "commit this?"</span></q></li>
-  <li><time>12</time><q>push to github, you can make arepo</q></li>
-  <li><time>13</time><q>can we make it public? do all those things you suggested</q></li>
-  <li><time>14</time><q>we don't want to expose my deployment details, maybe we can hide them somehow?<span class="note">Sent just after the repo went public.</span></q></li>
-  <li><time>15</time><q>let's write a blog post with a step-by-step instructions that we followed converting the site to trigger.dev, showing the improvements, and including every prompt i've said to you, and document all the pitfalls and confusion and errors and mistakes, that way we can have good product feedback for the trigger.dev founders let's update our blog post with a step-by-step including every prompt i've said to you, and document all the pitfalls and confusion and errors and mistakes, that way we can have good product feedback for the trigger.dev founders let's add a prompt to the blog post that will help other setup their migration to trigger. i'll use it on another project to test it / commit the blog post to this repo : https://github.com/opencolin/trigger-blog / and publish it as a github page<span class="note">Pasted, which is why the middle repeats. This post is the result.</span></q></li>
-  <li><time>16</time><q>OpenInstinct on Trigger needs it's own landing page explaining it. let's clone the openinstinct.sh page and rename it to our own (but give them credit). let's deploy it on wassup.dog / wasup.dog</q></li>
-  <li><time>17</time><q>the domains are on squarespace, give me the instructions to point them to vercel<span class="note">Sent while the agent was working.</span></q></li>
-  <li><time>18</time><q>$ dig +short wassup.dog wasup.dog www.wassup.dog<span class="note">After adding the DNS records in Squarespace. All three resolved to Vercel.</span></q></li>
-  <li><time>19</time><q>update the blog post so it links to our new page</q></li>
-  <li><time>20</time><q>let's update the blog post as it doesn't really mention the new name, wassup.dog<span class="note">Fair: the first edit only swapped links. This version is the result.</span></q></li>
-</ol>
+<h2>Step by step</h2>
+<p>Each step starts with what I asked for, Pacific time, tidied into a clear instruction you can reuse. I also clicked "yes" a few times, ran commands the agent gave me, and sent my phone number for the allowlist; those are left out, and the commands that failed are in the feedback. Fifteen prompts in all.</p>
 
 <h2>Step 1: Read the original and map it</h2>
-<p>From prompt 1 alone, the agent read the OpenInstinct repo and its docs, then the Trigger.dev docs and skills that ship inside the installed SDK package. It wrote a mapping before any code. The key decisions:</p>
+<q class="said"><time>8:12 AM</time>Rebuild OpenInstinct (https://openinstinct.sh) on Trigger.dev.</q>
+<p>From that one line, the agent read the OpenInstinct repo and its docs, then the Trigger.dev docs and skills that ship inside the installed SDK package. It wrote a mapping before any code. The key decisions:</p>
 <ul class="plain">
   <li><strong>The coordinator is a task, not a framework.</strong> Each incoming text starts an <code>agent-turn</code> run: an AI SDK <code>generateText</code> loop with about twenty tools.</li>
   <li><strong>Waiting is a waitpoint.</strong> The original's "ask the user" and "request approval" become a token the run waits on.</li>
@@ -195,6 +174,7 @@ details.prompt pre { margin: 0; border-radius: 0 0 6px 6px; }
 </ul>
 
 <h2>Step 2: Build the tasks</h2>
+<p>No new prompt: this all came from the first one, and the agent tested it offline before asking to go further.</p>
 <p>Six tasks: <code>inbound-message</code> (routes each text), <code>agent-turn</code> (the coordinator), <code>browser-worker</code> (Kernel plus Playwright plus the vault), <code>scheduled-job</code> and <code>scheduled-once</code>, and <code>browser-janitor</code> (every 30 minutes, closes browsers left open). A seventh, <code>test-chat</code>, came later.</p>
 <p>The whole approval mechanism is this function. The order matters: the token is saved on the thread before the question is sent, so an instant reply can't arrive before there's anything to answer.</p>
 <pre><code>export async function askAndWait(threadId, kind, prompt, timeout = "24h") {
@@ -225,13 +205,18 @@ await agentTurn.trigger(
 <p>The vault: logins and cards are encrypted (AES-256-GCM, a key per item, bound to the user). A Playwright script running in the Kernel browser fills the form and returns only a count. The filled fields are masked in screenshots, and any secret that shows up in tool output is redacted before the model or the database sees it. Eleven tests cover the encryption, the autofill script against real forms, redaction and the signed links.</p>
 
 <h2>Step 3: Provision the services</h2>
-<p>Prompt 2 started the real wiring. The agent asked four questions at once (prompt 4). My answers changed the plan in one place: models and web data go through AISA instead of Vercel's AI Gateway, which added three tools that search AISA's data APIs, show their inputs, and quote before running.</p>
+<q class="said"><time>8:24 AM</time>Wire it up for real: provision the services and deploy it.</q>
+<q class="said"><time>8:25 AM</time>Here is the Trigger.dev project ref: proj_[redacted].</q>
+<q class="said"><time>8:33 AM</time>Use Neon and Kernel through the Vercel Marketplace. Instead of Vercel's AI Gateway, route the models through AISA with an AISA_API_KEY, and let the agent use AISA's data tools too. Skip Linq (iMessage) for now.</q>
+<p>The agent asked which provider to use for each service as one multiple-choice question; the third line above is what I typed into "Other". My answers changed the plan in one place: models and web data go through AISA instead of Vercel's AI Gateway, which added three tools that search AISA's data APIs, show their inputs, and quote before running.</p>
 <ul class="plain">
   <li><strong>Neon Postgres</strong> through the Vercel Marketplace, from the CLI. The agent ran the Drizzle migration against it and checked a vault round trip, a profile write and a revision conflict.</li>
   <li><strong>Kernel</strong> through the Marketplace too. It stopped once: the integration needed its terms accepted in a browser, which I did.</li>
   <li><strong>AISA</strong>: Anthropic-compatible, so the agent used <code>@ai-sdk/anthropic</code> with AISA's base URL and model <code>claude-sonnet-5-5</code>, and AISA's MCP server for data tools.</li>
-  <li><strong>Trigger.dev environment variables</strong> with <code>trigger env set … -e prod</code>. This is where prompts 5 to 8 came from: the agent first gave me a command with no value (an error), then an interactive one that can't run in the app's command box. It worked once the key was in <code>.env.local</code> and the agent passed it across itself.</li>
+  <li><strong>Trigger.dev environment variables</strong> with <code>trigger env set … -e prod</code>. Setting my AISA key took three tries: the agent first gave me a command with no value (an error), then an interactive one that can't run in the app's command box. It worked once I put the key in <code>.env.local</code> myself and the agent copied it across without printing it.</li>
 </ul>
+<q class="said"><time>8:44 AM</time>How do I open .env.local? It doesn't show up in this folder.</q>
+<p>It's a dotfile, so Finder hides it: <code>open -e .env.local</code>, Cmd+Shift+. in Finder, or the app's file pane all work.</p>
 
 <h2>Step 4: Deploy</h2>
 <p><code>trigger deploy --env prod</code> worked the first time and printed version 20261204.1. The web server took four tries on Vercel, each a different error:</p>
@@ -258,6 +243,7 @@ await agentTurn.trigger(
 <tr><td><code>web_fetch</code> to a cloud metadata address, localhost and <code>file:</code></td><td></td><td>All refused</td></tr>
 </tbody>
 </table></div>
+<q class="said"><time>8:50 AM</time>Add my phone number to the allowlist: [my number].</q>
 <p>One false alarm: the browser worker reported "no h1" on example.com. Kernel's browser had been served a different page, not the one the agent expected. Not a bug.</p>
 
 <h2>Step 6: Review the security</h2>
@@ -273,7 +259,11 @@ await agentTurn.trigger(
 <p>The tests covered what the code was supposed to do. None of them caught these.</p>
 
 <h2>Step 7: Publish, then un-publish</h2>
-<p>The agent committed, created the GitHub repo, added an MIT license that keeps Merit Systems' copyright, and made it public (prompts 11 to 13). Then prompt 14: I didn't want my deployment details out there. Checking showed three leaks:</p>
+<q class="said"><time>8:52 AM</time>Commit this and push it to a new GitHub repo.</q>
+<q class="said"><time>8:53 AM</time>Make the repo public, and do the other things you suggested.</q>
+<p>The agent added an MIT license that keeps Merit Systems' copyright and made the repo public. A minute later I had second thoughts:</p>
+<q class="said"><time>8:53 AM</time>Don't expose my deployment details. Can we hide them?</q>
+<p>Checking showed three leaks:</p>
 <ul class="plain">
   <li>The Trigger.dev project ref, hard-coded in <code>trigger.config.ts</code>.</li>
   <li>My personal email as the commit author.</li>
@@ -282,15 +272,23 @@ await agentTurn.trigger(
 <p>The agent set the repo back to private and moved the ref into an environment variable (<code>process.env.TRIGGER_PROJECT_REF</code>, from a gitignored <code>.env</code>). It also prepared a fresh single-commit history with my GitHub noreply address. Force-pushing that and deleting the notes ref are waiting for my OK.</p>
 
 <h2>Step 8: A name and a landing page</h2>
-<p>A rebuild that differs this much (another runtime, another model provider, no web workspace) needed its own name rather than borrowing OpenInstinct's. Prompt 16 asked for a landing page that clones openinstinct.sh under our own name, with credit, on two domains I already owned: wassup.dog and wasup.dog.</p>
+<p>A rebuild that differs this much (another runtime, another model provider, no web workspace) needed its own name rather than borrowing OpenInstinct's. So I asked for one, on two domains I already owned:</p>
+<q class="said"><time>9:20 AM</time>Give this its own landing page. Base it on openinstinct.sh, but under our own name, and credit them. Deploy it on wassup.dog and wasup.dog.</q>
+<q class="said"><time>9:21 AM</time>The domains are on Squarespace. Tell me how to point them at Vercel.</q>
+
 <ul class="plain">
   <li><strong>Not a copy, the same shape.</strong> The openinstinct.sh source isn't in the MIT repo, so the agent didn't copy its files. It read the page's sections (hero, features, setup, sample threads, trust, FAQ) and wrote a new page in that order with its own design. The copy describes what this version actually does: AISA instead of AI Gateway, cards fill only for the approved merchant, and no web workspace. It adds a "How it works" table mapping each thing you do to its Trigger.dev piece. It says plainly that the iMessage line isn't connected yet.</li>
   <li><strong>Credit on the page.</strong> A "Credit where it's due" section and the footer name Merit Systems and link to OpenInstinct and its repo.</li>
   <li><strong>One static file on Vercel.</strong> <code>vercel deploy --prod</code>, then <code>vercel domains add</code> for both domains and their <code>www</code> names.</li>
-  <li><strong>DNS by hand.</strong> The domains use Squarespace's DNS, which has no CLI, so the agent read the exact records from <code>vercel domains verify</code> (two A records for the apex, a CNAME for <code>www</code>) and wrote me step-by-step Squarespace instructions (prompt 17). I added them, and <code>dig</code> showed them working (prompt 18).</li>
+  <li><strong>DNS by hand.</strong> The domains use Squarespace's DNS, which has no CLI, so the agent read the exact records from <code>vercel domains verify</code> (two A records for the apex, a CNAME for <code>www</code>) and wrote me step-by-step Squarespace instructions. I added them, and <code>dig</code> showed three of the four names resolving to Vercel.</li>
   <li><strong>Redirects.</strong> wasup.dog and both <code>www</code> names should land on wassup.dog. The agent first put host-based redirects in <code>vercel.json</code> and told me they worked without checking. They didn't: every name served the page with a 200. Setting the redirect on each domain in the project (<code>vercel api</code>, PATCH on the project's domain with <code>redirect</code> and a 308) did work.</li>
 </ul>
-<p>Then the blog: prompt 19 swapped the links and the screenshot, and prompt 20 pointed out that the post still didn't use the new name.</p>
+<h2>Step 9: Write it up</h2>
+<q class="said"><time>8:56 AM</time>Write a blog post with the step-by-step we followed, the improvements, every prompt I gave you, and every pitfall, error and mistake, as product feedback for the Trigger.dev founders. Add a prompt others can use to migrate their own project. Publish it on trigger.blog.</q>
+<q class="said"><time>9:33 AM</time>Update the blog post to link to the new page.</q>
+<q class="said"><time>9:46 AM</time>The post barely mentions the new name. Use wassup.dog throughout.</q>
+<q class="said"><time>10:42 AM</time>Rewrite the prompts in this post as short, clear instructions someone could follow, like the colinslist post.</q>
+<p>The first edit only swapped the links and the screenshot; the second made wassup.dog the subject of the post; the third turned a raw transcript into the prompts above.</p>
 
 <h2 id="feedback">Pitfalls, confusion, errors and mistakes</h2>
 <h3>Feedback for Trigger.dev</h3>
@@ -302,7 +300,7 @@ await agentTurn.trigger(
     <p>Waitpoint tokens did the job of Eve's whole interaction system, and that's the headline of this build. But the agent had to guess three things: whether one run can wait on two tokens at once (AI SDK runs tool calls in parallel by default); whether a run waiting on a <code>concurrencyLimit: 1</code> queue keeps its slot; and what happens to a token when its run is cancelled or crashes. It chose the safe answer each time, at the cost of parallel tools and an extra status check on every message.</p>
     <p class="ask"><strong>Ask:</strong> one docs section on these three. Ideally, a token whose run has ended reports that, instead of waiting until it times out.</p></div>
   <div class="ticket"><h3><span class="pill mid">Medium</span> <code>env set</code> needs the secret on the command line</h3>
-    <p><code>trigger env set NAME -e prod --secret</code> with no value fails with "Missing value. Only --secret-proxy can be used without one." The only way in is as an argument, which lands in shell history, or from a variable the user has to set first. Vercel's <code>env add</code> prompts for the value, and that one worked first time (prompt 6). <code>env set -e dev</code> isn't accepted either ("expected prod|staging|preview|production"); dev reads <code>.env</code>, which the help doesn't say.</p>
+    <p><code>trigger env set NAME -e prod --secret</code> with no value fails with "Missing value. Only --secret-proxy can be used without one." The only way in is as an argument, which lands in shell history, or from a variable the user has to set first. Vercel's <code>env add</code> prompts for the value, and that one worked first time. <code>env set -e dev</code> isn't accepted either ("expected prod|staging|preview|production"); dev reads <code>.env</code>, which the help doesn't say.</p>
     <p class="ask"><strong>Ask:</strong> prompt for the value when it's missing and stdin is a terminal, accept <code>--value-stdin</code>, and say in <code>--help</code> where dev variables come from.</p></div>
   <div class="ticket"><h3><span class="pill mid">Medium</span> <code>runs get</code> doesn't show what a run returned</h3>
     <p><code>tasks trigger --wait</code> prints the output of the run it starts, which is great. Anything further down (a child run, or the metadata a run records as it goes) can't be read from the CLI, so every check of the agent's replies went through the database. For an agent that records its replies in metadata, that's the whole result.</p>
@@ -319,7 +317,7 @@ await agentTurn.trigger(
 <ol>
   <li><strong>Vercel's Hono support took four deploys</strong> (Step 4). Each error was clear on its own, but there was always one more.</li>
   <li><strong>Kernel's Marketplace install needed its terms accepted in a browser</strong>, the one provisioning step the agent couldn't do from the CLI.</li>
-  <li><strong>Dotfiles are hard to open.</strong> <code>.env.local</code> doesn't show in Finder (prompt 7). <code>open -e .env.local</code>, Cmd+Shift+. in Finder, or the app's file pane all work.</li>
+  <li><strong>Dotfiles are hard to open.</strong> <code>.env.local</code> doesn't show in Finder (Step 3). <code>open -e .env.local</code>, Cmd+Shift+. in Finder, or the app's file pane all work.</li>
   <li><strong><code>vercel env pull</code> overwrites <code>.env.local</code></strong>, which held the local keys. The agent pulled to <code>.env.vercel</code> instead.</li>
   <li><strong>AISA's model list needs a key</strong>, so the model id came from AISA's public docs.</li>
   <li><strong>Squarespace DNS has no CLI.</strong> Pointing the domains at Vercel was the one step after provisioning that had to be done by hand in a dashboard.</li>
@@ -328,19 +326,19 @@ await agentTurn.trigger(
 
 <h3>Mistakes the agent made</h3>
 <ol>
-  <li><strong>Gave me a command that couldn't work</strong>: <code>env set</code> with no value (prompt 5), which I ran twice.</li>
-  <li><strong>Then gave me an interactive one</strong> (<code>read -rs</code>, prompt 8) for a command box that can't take input. A file to edit was the answer all along.</li>
+  <li><strong>Gave me a command that couldn't work</strong>: <code>env set</code> with no value (Step 3), which I ran twice.</li>
+  <li><strong>Then gave me an interactive one</strong> (<code>read -rs</code>) for a command box that can't take input. A file to edit was the answer all along.</li>
   <li><strong>Published before checking what was in the history.</strong> The project ref and my email went public with the first push, and the repo had to go private again.</li>
   <li><strong>Shipped six security bugs in the first version</strong>, caught by the review in Step 6, not by its own tests.</li>
   <li><strong>Tried to wait with <code>sleep</code></strong>, which the app blocks, before switching to its Monitor tool.</li>
   <li><strong>Said the redirects worked before testing them.</strong> The host rules in <code>vercel.json</code> never fired; the domain-level redirects did.</li>
-  <li><strong>Updated the links but not the story</strong> (prompt 19). The post kept calling the project OpenInstinct until prompt 20.</li>
+  <li><strong>Updated the links but not the story.</strong> The post kept calling the project OpenInstinct until I asked again.</li>
 </ol>
 
 <h3>Confusion</h3>
 <ul class="plain">
   <li>Whether to call this a migration or a rebuild. The agent code was rewritten against Trigger.dev's primitives rather than moved file by file, because Eve and Trigger.dev divide the work differently.</li>
-  <li>"wire it up" (prompt 2) covered more than either of us said: four providers, three dashboards, and keys in two environments.</li>
+  <li>"Wire it up" covered more than either of us said: four providers, three dashboards, and keys in two environments.</li>
 </ul>
 
 <h2>Still open at the time of writing</h2>
