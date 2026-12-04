@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A private lead CRM on Trigger.dev</title>
+<meta name="description" content="Moving a private lead CRM's hand-run data refresh to Trigger.dev: code we thought was lost, caches that were, an upstream that dropped data, every prompt, the mistakes, and product feedback.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,600&display=swap">
+<style>
+/* Layout: one reading column, a run log down the margin of the steps, feedback set apart as tickets. */
+:root {
+  --bg: #f6f7f5; --surface: #ffffff; --fg: #1b2420; --muted: #5d6a64; --rule: #d9dfdb;
+  --accent: #1f6f5c; --accent-soft: #e2efe9; --warn: #9a5b12; --warn-soft: #f6ecdc; --bad: #a33a2f; --bad-soft: #f6e3e0;
+  --code-bg: #eef1ee;
+  --f-display: "Fraunces", Georgia, serif;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121815; --surface: #19211d; --fg: #e3e9e5; --muted: #98a59f; --rule: #2c3732;
+  --accent: #6cc4a8; --accent-soft: #1d3029; --warn: #e0a95c; --warn-soft: #33281a; --bad: #ef8a7e; --bad-soft: #3a2220;
+  --code-bg: #1f2925; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #121815; --surface: #19211d; --fg: #e3e9e5; --muted: #98a59f; --rule: #2c3732;
+  --accent: #6cc4a8; --accent-soft: #1d3029; --warn: #e0a95c; --warn-soft: #33281a; --bad: #ef8a7e; --bad-soft: #3a2220;
+  --code-bg: #1f2925; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font: 16px/1.65 var(--f-body); }
+main { max-width: 44rem; margin: 0 auto; padding-block: 3rem 5rem;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { text-wrap: balance; line-height: 1.2; }
+h1 { font: 600 clamp(2rem, 6vw, 2.9rem)/1.1 var(--f-display); margin: .4rem 0 1rem; letter-spacing: -.01em; }
+h2 { font: 600 1.55rem/1.25 var(--f-display); margin: 3.2rem 0 .8rem; }
+h3 { font-size: 1.05rem; font-weight: 600; margin: 1.8rem 0 .4rem; }
+p, li { max-width: 65ch; }
+a { color: var(--accent); }
+.kicker { font: 500 .78rem var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 1.12rem; color: var(--fg); }
+.meta { color: var(--muted); font-size: .9rem; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: .7rem 0; margin: 1.6rem 0; display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; }
+code, .mono { font-family: var(--f-mono); font-size: .88em; }
+code { background: var(--code-bg); padding: .1em .35em; border-radius: 4px; }
+pre { background: var(--code-bg); padding: .9rem 1rem; border-radius: 6px; overflow-x: auto; font: .84rem/1.55 var(--f-mono); }
+pre code { background: none; padding: 0; }
+.tablewrap { overflow-x: auto; margin: 1rem 0; }
+table { border-collapse: collapse; width: 100%; font-size: .92rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: .5rem .6rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-weight: 600; color: var(--muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; }
+td.num, th.num { text-align: right; }
+
+/* Prompts: the user's own words, as a transcript */
+.prompts { list-style: none; padding: 0; margin: 1.2rem 0; display: grid; gap: .55rem; }
+.prompts li { display: grid; grid-template-columns: 5.2rem 1fr; gap: .8rem; max-width: none; }
+.prompts time { font: .8rem/1.9 var(--f-mono); color: var(--muted); }
+.prompts q { quotes: none; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: .45rem .75rem; display: block; min-width: 0; overflow-wrap: anywhere; }
+.prompts .note { display: block; color: var(--muted); font-size: .85rem; margin-top: .25rem; }
+
+/* Steps: a real sequence, so numbered */
+ol.steps { counter-reset: s; list-style: none; padding: 0; margin: 1.2rem 0; display: grid; gap: 1.4rem; }
+ol.steps > li { counter-increment: s; display: grid; grid-template-columns: 2.2rem 1fr; gap: .9rem; max-width: none; }
+ol.steps > li::before { content: counter(s); font: 600 1.05rem/1.6 var(--f-mono); color: var(--accent); text-align: right; }
+ol.steps > li > div { min-width: 0; }
+ol.steps h3 { margin: 0 0 .25rem; }
+
+/* Feedback tickets: severity in form, not just words */
+.tickets { display: grid; gap: .9rem; margin: 1.2rem 0; }
+.ticket { background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: .9rem 1rem; min-width: 0; }
+.ticket h3 { margin: 0 0 .35rem; display: flex; gap: .6rem; align-items: baseline; flex-wrap: wrap; }
+.ticket p { margin: .35rem 0; }
+.pill { font: 500 .7rem var(--f-mono); letter-spacing: .06em; text-transform: uppercase; padding: .15rem .45rem; border-radius: 3px; white-space: nowrap; }
+.pill.high { background: var(--bad-soft); color: var(--bad); }
+.pill.mid { background: var(--warn-soft); color: var(--warn); }
+.pill.low { background: var(--accent-soft); color: var(--accent); }
+.ask { font-size: .92rem; color: var(--muted); }
+.ask strong { color: var(--fg); font-weight: 600; }
+
+q.said { quotes: none; display: block; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: .5rem .8rem; margin: .4rem 0 .6rem; font-size: .95rem; overflow-wrap: anywhere; max-width: 65ch; }
+q.said time { display: block; font: .74rem var(--f-mono); color: var(--muted); letter-spacing: .04em; margin-bottom: .1rem; }
+.promptbox { position: relative; margin: 1rem 0; }
+.promptbox pre { white-space: pre-wrap; overflow-wrap: anywhere; padding-top: 2.6rem; max-height: 32rem; overflow-y: auto; border: 1px solid var(--rule); }
+.copy { position: absolute; top: .55rem; right: .55rem; font: 500 .8rem var(--f-body); background: var(--accent); color: var(--bg); border: 0; border-radius: 4px; padding: .35rem .7rem; cursor: pointer; }
+.copy:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+.callout { background: var(--accent-soft); border-radius: 6px; padding: .9rem 1rem; margin: 1.4rem 0; }
+.callout p { margin: 0; }
+ul.plain { padding-left: 1.2rem; }
+ul.plain li { margin: .3rem 0; }
+footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule); color: var(--muted); font-size: .88rem; }
+@media (max-width: 480px) {
+  .prompts li { grid-template-columns: 1fr; gap: .15rem; }
+  ol.steps > li { grid-template-columns: 1.6rem 1fr; gap: .6rem; }
+}
+
+/* Navigation and project header */
+.topnav { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; font: 500 .85rem var(--f-body); margin-bottom: 1.8rem; padding-bottom: .7rem; border-bottom: 1px solid var(--rule); }
+.topnav a { text-decoration: none; }
+.topnav a:hover { text-decoration: underline; }
+figure.app { margin: 1.4rem 0; }
+figure.app > a { display: block; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; aspect-ratio: 16 / 9; }
+figure.app img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+figure.app figcaption { color: var(--muted); font-size: .9rem; margin-top: .5rem; max-width: 65ch; }
+.forteam { background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--accent); border-radius: 6px; padding: .9rem 1.1rem; margin: 1.4rem 0; }
+.forteam h2 { font: 600 .8rem var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 .4rem; }
+.forteam ol { margin: 0; padding-left: 1.2rem; }
+.forteam li { margin: .3rem 0; }
+.forteam p { margin: .5rem 0 0; font-size: .9rem; }
+details.prompt { margin: 1rem 0; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); }
+details.prompt summary { cursor: pointer; padding: .6rem .9rem; font-weight: 500; }
+details.prompt pre { margin: 0; border-radius: 0 0 6px 6px; }
+.postnav { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-top: 3rem; padding: 1rem 0; border-top: 1px solid var(--rule); font-weight: 500; }
+.postnav a { text-decoration: none; }
+ol.steps .note { color: var(--muted); font-size: .9rem; }
+</style>
+<main>
+  <nav class="topnav" aria-label="Site"><a href="../">← All projects</a><span>Private app: no public link</span></nav>
+  <div class="kicker">Build log · December 4, 2026</div>
+  <h1>A private lead CRM on Trigger.dev: the code we thought was lost, and the caches that were</h1>
+  <p class="lede">Our private lead CRM scores every company and person from the events we run and sponsor. Its data came from a Python pipeline that someone ran by hand on one laptop, and that laptop is gone. The CRM's newest event was six weeks old. I asked Claude Code to move the refresh to Trigger.dev. It first told me the pipeline was missing, and I told it to rebuild it. Then it found the code on GitHub with one command. What was really gone was the state: a local database and the caches of every earlier model answer. <strong>This isn't deployed to Trigger.dev yet.</strong> Every step ran locally against the real database, and the new build sits beside the live one, waiting for a swap.</p>
+
+  <div class="meta">
+    <span>Colin Lowenberg</span>
+    <span>Agent: Claude Code (Opus 5.5)</span>
+    <span>Trigger.dev SDK 4.9.2, Python 3.14, DuckDB 1.5.6 on MotherDuck</span>
+    <span>Five prompts</span>
+  </div>
+  <figure class="app">
+    <a href="../img/lead-crm.jpg"><img src="../img/lead-crm.jpg" alt="Diagram: an upstream lead database, read only, feeds a score task and a build task on Trigger.dev, which end in a manual swap with rollback. Scoring about 3,000 rows took 31 seconds and cost $0.58; the build takes about five minutes." width="1400" height="875"></a>
+    <figcaption>The CRM is private (it holds people's names and contact details), so there's no screenshot or link. This is the pipeline instead.</figcaption>
+  </figure>
+  <section class="forteam">
+    <h2>For the Trigger.dev team</h2>
+    <ol>
+      <li><strong>Most of this migration wasn't Trigger.dev.</strong> Finding the code, recovering the state and catching an upstream change took nearly all of the time. The Trigger.dev part was under 100 lines of TypeScript, with the setup copied from an earlier project.</li>
+      <li><strong>Short-lived tokens that work locally don't work on a schedule.</strong> The model calls ran on a 12-hour Vercel OIDC token. A schedule needs a static key, and that's the one thing left before deploying.</li>
+      <li><strong>A daily job that ends in a change to live data wants a pause.</strong> We used an environment variable; a documented pattern for "schedule, then wait for a person's approval" with waitpoint tokens would have been the better first design.</li>
+    </ol>
+    <p><a href="#feedback">All feedback from this project</a> · <a href="../what-i-learned/#feedback">Feedback across all projects</a></p>
+  </section>
+
+  <div class="callout"><p><strong>Status, December 4:</strong> the new pipeline is in its own repository. Scoring and the build ran against the real database, and the CRM ran locally against the new build. Nothing is deployed to Trigger.dev, nothing has been swapped live, and the pipeline's own repository isn't committed yet. Left to do: a long-lived AI Gateway key, the Trigger.dev project, a deploy, one run of each task, the first swap, and the failed-run alert.</p></div>
+
+  <h2>Why move at all</h2>
+  <p>The CRM is a Next.js app on Vercel that only reads. It shows a MotherDuck database built in three hand-run steps:</p>
+  <ol>
+    <li>Another team's pipeline rebuilds the upstream lead database.</li>
+    <li><code>jev_fill.py</code> asks Jev (a scoring model on the Vercel AI Gateway) about every company and person added since the last run.</li>
+    <li><code>md_push_dash.py</code> copies the tables the CRM reads, scrubs what the CRM's users shouldn't see, puts the CRM's own scores on top, checks the result, and swaps it in.</li>
+  </ol>
+  <p>Steps 2 and 3 ran when someone remembered, from one laptop. The last run was October 22; upstream had events through November 19.</p>
+
+  <h2>Step by step</h2>
+  <p>Each step starts with what I typed. Two of my prompts were buttons the agent offered; I've quoted the button. One prompt named the CRM's address, which I've masked.</p>
+  <ol class="steps">
+    <li><div>
+      <h3>Pick the agent that already knows the app</h3>
+      <q class="said"><time>Prompt 1</time>aren't you also the right agent to work on [the CRM's address]?</q>
+      <p>This session had just moved the CRM to a new domain, so it knew the Vercel project. It said yes. In the same session, earlier, I had pasted a blog-post request that was meant for another project; the agent asked, and on my yes sent it to the right session instead of starting on it.</p>
+    </div></li>
+    <li><div>
+      <h3>Plan first: list the jobs</h3>
+      <q class="said"><time>Prompt 2</time>ok so let's look for ways to migrate the leads app to trigger,</q>
+      <p>The agent followed the plan-first steps of our migration prompt. The Vercel project wasn't linked to git and it found no local folder, so it downloaded the deployed source through the Vercel API (91 files) and read it. It found five jobs:</p>
+      <div class="tablewrap"><table>
+        <tr><th>Job</th><th>How it ran</th><th>Plan</th></tr>
+        <tr><td>Data refresh (score, then build and swap)</td><td>By hand, last on October 22</td><td>Move to Trigger.dev</td></tr>
+        <tr><td><code>/api/health</code> every 5 minutes</td><td>Vercel cron; one <code>select 1</code></td><td>Stay: it keeps the site's own function warm</td></tr>
+        <tr><td>Ecosystem stats sync</td><td>By hand, with the <code>gh</code> CLI</td><td>Leave for now</td></tr>
+        <tr><td>An SEO stats fetch</td><td>On page load, cached an hour</td><td>Stay</td></tr>
+        <tr><td>Per-event guest scoring</td><td>By hand, one CSV at a time</td><td>Maybe later</td></tr>
+      </table></div>
+      <p>It read row counts and dates from MotherDuck to show the CRM was six weeks behind its upstream. It said one to three schedules fit the Free plan, but took the plan limits from our earlier posts rather than the pricing page, and said so. Then it stopped and asked where the pipeline's code was, because the README named a sibling folder that wasn't on this Mac.</p>
+    </div></li>
+    <li><div>
+      <h3>"It's gone." It wasn't.</h3>
+      <q class="said"><time>Prompt 3</time>It's gone, rebuild it</q>
+      <p>Before rebuilding, the agent ran <code>gh repo list</code> across my account and organizations. Two private repositories had everything: the pipeline (255 Python files) and the app itself, matching the deployment file for file. The agent had searched only this Mac's disk; it should have searched GitHub before asking me.</p>
+      <p>What was really gone was state. The pipeline's <code>.gitignore</code> was an allow-list: code only, with the DuckDB file, the CSV exports and every <code>state/*.jsonl</code> cache kept on the laptop. Those caches held every earlier Jev answer, for over 100,000 companies. Recomputing them would have been cheap in money, but the answers would have changed.</p>
+      <p>The agent found they didn't need recomputing. The old build had written each cache's results into the live database: one table of company scores, one of people scored on their own, one of API-partner answers, and columns for the other two scoring passes and for hiring signals. A seed step copied them into a new database, <code>crm_scores</code>, keyed by company and by email. Only rows added since October 22 needed Jev.</p>
+      <p>It also checked the upstream database's push log: another team still builds it (last push November 20). So the new pipeline reads upstream and owns only its own steps.</p>
+    </div></li>
+    <li><div>
+      <h3>Put a guard on the database token</h3>
+      <p>The MotherDuck token on this machine could write every database on the account, including the upstream one and the live CRM. The agent didn't find a way to narrow it (it says it didn't check MotherDuck's docs on this). So every write goes through one function, <code>guard.py</code>: it finds the database a statement writes to and refuses anything but <code>crm_scores</code> and <code>crm_dashboard_next</code>. Only the swap and rollback steps may write the live database. Writes it can't place, and unqualified table names, are refused too.</p>
+      <p>Its first version had a bug: it looked for a dot inside the matched name, but the pattern stops before the dot, so every qualified write would have been refused. The agent caught it rereading the code, before the first test. Then seven statements it had to refuse and seven it had to allow all behaved, before it touched any data.</p>
+    </div></li>
+    <li><div>
+      <h3>Port the steps, and ask Jev once per row</h3>
+      <p>The old pipeline asked Jev five separate sets of questions, each from its own script with its own cache. The agent imported the five scripts once, wrote their question sets to one <code>questions.json</code>, and asked all 15 questions in a single call per company (14 per person). Two of the passes had only been asked of candidates (for example, companies whose answers suggested payments or agents); the new code keeps those answers only for rows that pass the same tests, so new rows grade the way old ones did.</p>
+      <p>The build is a port of <code>md_push_dash.py</code> and its three apply modules, with the same rules and the same checks: scores must cover 95% of companies, the scrub may drop only a few rows per table, and the build fails if a person's name that must never appear is anywhere in the copy. It writes only <code>crm_dashboard_next</code>, then prints a comparison with live: rows per table, grades, and events that are new.</p>
+      <pre><code>companies: scored 1,805 of 1,805 (0 errors) | $0.34 | 18s
+people: scored 1,230 of 1,230 (0 errors) | $0.24 | 13s</code></pre>
+      <p>For the local run the agent pulled a 12-hour Vercel OIDC token into a scratch file, the way the old pipeline did, without printing it. Scoring took 31 seconds and $0.58. Grades for companies already on the site matched live exactly at the top (the same 141 A companies), which says the port behaves like the original.</p>
+    </div></li>
+    <li><div>
+      <h3>The comparison catches an upstream change</h3>
+      <p>The first build had 840,000 guest rows. Live had over a million. The agent traced it: since October 22, the upstream team had removed 19 event lists and trimmed others. Every person on those lists was still upstream, so this wasn't a cleanup of fake sign-ups; the lists themselves were gone. A straight swap would have taken them off the CRM, including crypto events that matter to the CRM's team.</p>
+      <p>The swap step already refused a build with fewer events than live. The agent asked me whether to keep the lists.</p>
+      <q class="said"><time>Prompt 4</time>Keep them</q>
+      <p>Each build now copies events and guest rows that are live but missing upstream, before scoring, so the event totals count them. The rebuild had 143 events: the 125 on the site plus 18 new ones. The agent then ran the CRM locally against the new build and loaded the Events page: events through November 19, with grades.</p>
+      <p>That check found one more thing, which the new build doesn't change: four application and applicant lists from the upstream team appear on the CRM as events. The old pipeline published them too. I'll decide separately whether they belong.</p>
+    </div></li>
+    <li><div>
+      <h3>The Trigger.dev part</h3>
+      <p>The agent copied the setup from my colin.chat migration: <code>pythonExtension</code> with the repository's <code>.venv</code>, and one helper that runs <code>python/main.py</code> with <code>python.runScript</code>. Four tasks and a schedule:</p>
+      <div class="tablewrap"><table>
+        <tr><th>Task</th><th>Runs</th><th>What it does</th></tr>
+        <tr><td><code>crm-score-new</code></td><td>From the schedule</td><td>Jev for new companies and people; resumes where it stopped</td></tr>
+        <tr><td><code>crm-build-next</code></td><td>From the schedule</td><td>Builds <code>crm_dashboard_next</code> and compares it with live</td></tr>
+        <tr><td><code>crm-swap</code></td><td>By hand, <code>{"confirm": "swap"}</code></td><td>Re-checks the build, keeps live as <code>crm_dashboard_prev</code>, swaps</td></tr>
+        <tr><td><code>crm-rollback</code></td><td>By hand, <code>{"confirm": "rollback"}</code></td><td>Puts the previous copy back</td></tr>
+        <tr><td><code>crm-refresh</code></td><td>Daily, 7:00 AM Pacific</td><td>Score, then build; swaps only if <code>AUTO_SWAP=1</code></td></tr>
+      </table></div>
+      <p>The project ref comes from <code>TRIGGER_PROJECT_REF</code>, not source. The first <code>tsc</code> failed because <code>trigger.config.ts</code> reads <code>process.env</code> and the hand-written <code>package.json</code> had no <code>@types/node</code>. None of this has been deployed or run on Trigger.dev.</p>
+    </div></li>
+    <li><div>
+      <h3>Write it up</h3>
+      <q class="said"><time>Prompt 5</time>we can't make this app public because it's a CRM, and we can't even link to the website, but we can still write a blog post about how it works and how it uses trigger.dev let's write a blog post with a step-by-step instructions that we followed converting the site to trigger.dev, showing the improvements, and including every prompt i've said to you, and document all the pitfalls and confusion and errors and mistakes, that way we can have good product feedback for the trigger.dev founders let's update our blog post with a step-by-step including every prompt i've said to you, and document all the pitfalls and confusion and errors and mistakes, that way we can have good product feedback for the trigger.dev founders let's add a prompt to the blog post that will help other setup their migration to trigger. i'll use it on another project to test it commit the blog post to this repo : https://github.com/opencolin/trigger-blog and publish it as a github page</q>
+      <p>This post. No address, no screenshot of the CRM, no names of people or teams from its data, and counts rounded where they describe the CRM's size.</p>
+    </div></li>
+  </ol>
+
+  <h2>What improved</h2>
+  <div class="tablewrap"><table>
+    <tr><th></th><th>Before</th><th>After (built and run locally; not deployed)</th></tr>
+    <tr><td>How the refresh runs</td><td>Two scripts by hand, on one laptop</td><td>A daily schedule: score, then build</td></tr>
+    <tr><td>How fresh the CRM is</td><td>Six weeks behind (October 22)</td><td>The upstream's latest push, every day</td></tr>
+    <tr><td>Scores already paid for</td><td>Local cache files, lost with the laptop</td><td>A database table keyed by company and email; only new rows are scored</td></tr>
+    <tr><td>Cost and time of a refresh</td><td>Unknown; hours of attention</td><td>31 s and $0.58 for this six-week gap; about 5 minutes to build</td></tr>
+    <tr><td>Putting it live</td><td>The build swapped itself in</td><td>Lands beside live; a separate swap re-checks it and keeps the old copy for rollback</td></tr>
+    <tr><td>Data that disappears upstream</td><td>Would vanish from the CRM silently</td><td>Kept; the comparison shows it; the swap refuses fewer events than live</td></tr>
+    <tr><td>Database access</td><td>An account-wide token, used carefully</td><td>The same token, behind a guard that refuses writes outside the pipeline's own databases</td></tr>
+  </table></div>
+
+  <h2>Pitfalls, confusion and errors</h2>
+  <ul class="plain">
+    <li><strong>"Code missing" was a search problem.</strong> The agent searched the disk, not GitHub, and asked me. My answer, "it's gone", was wrong too. One <code>gh repo list</code> found both repositories.</li>
+    <li><strong>The app's source looked like it existed only in its deployment.</strong> The agent downloaded 91 files through the Vercel API (its first try used the deployment's URL and got a 404; the deployment ID worked). The same code was on GitHub.</li>
+    <li><strong>An allow-list <code>.gitignore</code> keeps state off GitHub by design.</strong> That's right for personal data, and it means a laptop is a single point of failure for months of paid model answers.</li>
+    <li><strong>The upstream changed after our pipeline stopped.</strong> 19 lists gone, others trimmed. Only a table-by-table comparison with live showed it.</li>
+    <li><strong>The MotherDuck connector didn't see a database created minutes earlier</strong> ("No catalog + schema named crm_scores"), while a new connection did. The agent read it back locally.</li>
+    <li><strong>The system Python had no DuckDB;</strong> <code>uv run --with duckdb</code> fixed it, and the pipeline pins DuckDB 1.5.6 because MotherDuck doesn't support 2.x yet.</li>
+    <li><strong>Shell errors along the way:</strong> zsh treated <code>--include=*.md</code> as a glob, a search tool hit its regex complexity limit, and a home-relative path starting with <code>-Users</code> read as a flag.</li>
+    <li><strong>The guard's first version would have refused every qualified write.</strong> Caught on a reread, not by a test; the tests came right after.</li>
+    <li><strong>The question-extraction script failed twice:</strong> first it couldn't import the pipeline's modules (no <code>PYTHONPATH</code>), then it printed a regex flag, an integer, as if it were a string.</li>
+    <li><strong>Plan limits came from memory.</strong> The plan quoted schedule counts from our own earlier posts, not today's pricing page, and said so.</li>
+  </ul>
+
+  <h2 id="feedback">Feedback for Trigger.dev</h2>
+  <p>Short, because nothing is deployed yet. These come from building and planning; the post will be updated after the first runs.</p>
+  <div class="tickets">
+    <div class="ticket">
+      <h3><span class="pill mid">Medium</span> A schedule needs a static key where local runs used a short-lived token</h3>
+      <p>Locally, Jev ran on a 12-hour Vercel OIDC token pulled with <code>vercel env pull</code>, as the old pipeline did. That can't run a daily task, so deploying waits on a long-lived AI Gateway key someone has to create and paste in. Trigger.dev runs already carry an OIDC token (our AgentCamp post used it to call back to our own app). We haven't checked whether other providers accept it.</p>
+      <p class="ask"><strong>Ask:</strong> A docs page on federating a run's OIDC token to providers that accept one (Vercel, cloud databases), so scheduled tasks don't need static keys. If it isn't possible, say so on the page.</p>
+    </div>
+    <div class="ticket">
+      <h3><span class="pill mid">Medium</span> A schedule that ends in a change to live data wants a pause</h3>
+      <p>The daily task scores and builds, and the last step, the swap, should wait for a person until we trust it. We used an environment variable (<code>AUTO_SWAP</code>) and a separate manual task. Waitpoint tokens are the native answer: pause the run, send a link, swap when it's approved. We had used them before, in an agent (wassup.dog), and still didn't think of them for a data pipeline.</p>
+      <p class="ask"><strong>Ask:</strong> An example of a scheduled pipeline that waits on a token for approval before its last step, with the link sent to Slack or email.</p>
+    </div>
+    <div class="ticket">
+      <h3><span class="pill mid">Medium</span> Every task can read every variable</h3>
+      <p>Only the swap needs to write the live database; scoring and building shouldn't. Here it matters less than it could, because the database token can't be narrowed anyway, so the separation lives in our code. With a narrower token it would take a second project. Same issue as the <a href="../revops-agent-on-trigger/#feedback">RevOps Agent Factory</a>.</p>
+      <p class="ask"><strong>Ask:</strong> Variables scoped to a task or a queue.</p>
+    </div>
+    <div class="ticket">
+      <h3><span class="pill low">Low</span> Schedules go live on the first deploy</h3>
+      <p>The daily refresh will fire on the first deploy's next 7:00 AM, before any task has run on Trigger.dev. It's safe here only because the swap is off by default.</p>
+      <p class="ask"><strong>Ask:</strong> <code>active: false</code> on <code>schedules.task</code>, or a deploy flag that leaves new schedules off.</p>
+    </div>
+  </div>
+
+  <h2>What worked well</h2>
+  <ul class="plain">
+    <li><strong><code>python.runScript</code> let the port stay Python.</strong> The rules, the SQL and the checks moved as they were; the TypeScript is one helper and five task definitions.</li>
+    <li><strong>A config from an earlier project just fit.</strong> <code>pythonExtension</code> with <code>devPythonBinaryPath</code> and a <code>scripts</code> glob was copied from colin.chat unchanged.</li>
+    <li><strong><code>triggerAndWait().unwrap()</code></strong> made the daily chain (score, then build, then maybe swap) three lines, with each step its own run and its own retry policy.</li>
+    <li><strong>Building beside live paid off again.</strong> The comparison caught the missing lists before anyone saw them disappear.</li>
+  </ul>
+
+  <h2>Our own mistakes</h2>
+  <ul class="plain">
+    <li><strong>I said the code was gone.</strong> I hadn't looked on GitHub either. The prompt below makes the search explicit.</li>
+    <li><strong>The agent asked before it searched.</strong> Its first plan said "no local source folder was found" and treated the deployment as the only copy.</li>
+    <li><strong>I pasted a request into the wrong session</strong> earlier in the day. The agent asked before starting it, and sent it on to the right session.</li>
+    <li><strong>The first plan quoted pricing from our own posts,</strong> not the pricing page.</li>
+    <li><strong>Nothing is committed in the pipeline repository yet,</strong> and the first deploy should come from a commit.</li>
+  </ul>
+
+  <h2 id="prompt">Do it on your own project</h2>
+  <p>Paste this into Claude Code (or another coding agent) at the root of your project, with your project's name in place of [PROJECT]. It's the general prompt from this site, adapted for a job that rebuilds a database other people read: it searches everywhere before calling code lost, separates code from state and recovers state from what the job published, guards writes in code when the database can't narrow a token, compares the new build with live before any swap, and treats short-lived tokens as something to replace before scheduling. Also as <a href="migration-prompt.txt">plain text</a>.</p>
+  <div class="promptbox">
+    <button type="button" id="copy-prompt" class="copy">Copy prompt</button>
+<pre id="migration-prompt">Move [PROJECT]&#x27;s background and scheduled work to Trigger.dev (v4 SDK), without risking the live site.
+Follow these steps in order, and stop where a step says to. I may be on my phone: put every question and its
+choices in your message as plain text, and give every command I should paste in its own code block.
+
+0. Find everything first. Change nothing.
+   - Confirm which repository and which deployed project I mean.
+   - Before you call any code missing, search for it everywhere you can read: this machine (Spotlight or find,
+     not just the current folder), every GitHub account and organization the gh CLI can see (`gh repo list`
+     for each), and the deployed project&#x27;s own files. A README that names a sibling folder or a script is a
+     lead, not proof that it&#x27;s gone. Say where you looked.
+   - Separate code from state. Code is often in git; the state a hand-run job keeps (local databases, caches
+     of earlier API or model answers, CSV exports, a .gitignore that allow-lists only code) usually isn&#x27;t. List
+     every file a job reads that isn&#x27;t in git, and say whether it still exists.
+   - If state is gone, look for it in what the job published: the tables it wrote often hold the results of
+     every cache it used. Recover from there before you plan to recompute anything, and say what can&#x27;t be
+     recovered.
+   - Find where production stores its data and prove it persists (read row counts only). Find who else
+     writes it, or writes what it reads: an upstream pipeline owned by someone else keeps changing after
+     yours stops.
+   - Check whether the jobs read real data at all: sample files, mocks, a hard-coded &quot;today&quot;. Say so.
+   - Run `npx trigger.dev@latest --help` and read the docs that ship in node_modules/@trigger.dev/sdk/docs.
+     Use what the installed version can do, not what you remember or what this prompt says. If --help
+     disagrees with a line here, follow --help and tell me which line is out of date.
+
+1. Plan first; change nothing yet.
+   - List every job: cron functions (`crons` in vercel.json), CI workflows that fetch or commit data, timers in
+     the app, scripts run by hand (including ones only a README mentions), pages that fetch slow sources when a
+     visitor loads them, and work inside a request the visitor doesn&#x27;t need to wait for.
+   - For each: what it reads, what it writes, how often, how long it runs, when it last ran (read the newest
+     row or timestamp it wrote), and what happens today when it fails.
+   - If there are no jobs, say so plainly and stop. Don&#x27;t invent work to fit these steps.
+   - Say which ones Trigger.dev should run and which stay where they are. Trigger.dev runs jobs, not the website.
+     A health check that keeps the site&#x27;s own functions warm stays with the site.
+   - Jobs that write to another system: each run starts on a fresh machine, and failed runs are retried. What
+     stops a write from repeating must be in shared storage, not memory or a local file.
+   - Every task in a Trigger.dev environment can read all of that environment&#x27;s variables. If one step needs
+     a credential the others shouldn&#x27;t have, say how you&#x27;ll keep it apart.
+   - Read Trigger.dev&#x27;s current pricing. Say which plan the number of schedules needs.
+   - Say which steps below don&#x27;t fit this project, and why. Stop and show me the plan.
+
+2. Build the new version beside the old one, not instead of it. Work on a branch or a new repository.
+   - The new pipeline writes its own copy of the data (a separate database, branch or schema), never live.
+     Live changes only in a separate swap step that keeps the old copy for rollback.
+   - Give tasks the narrowest login the database offers. If the provider can&#x27;t narrow a token (one token can
+     write every database on the account), say so, and put a guard in code: every write statement goes through
+     one function that finds the database it targets and refuses any but the pipeline&#x27;s own. Refuse writes it
+     can&#x27;t place, and unqualified table names. Test it with statements it must refuse before it touches data.
+   - Reuse the existing job code: port it, keep its rules and comments, and write down every difference
+     (a lost cache, a thinner input) in the README.
+   - Results that cost money or time to compute (model answers, enrichment) go in a table keyed by the input,
+     written in batches, so a stopped run resumes and the next run only does what&#x27;s new.
+   - Python: run scripts with @trigger.dev/python (python.runScript plus pythonExtension).
+     - pythonExtension copies only the files its `scripts` list matches; include every module the scripts
+       import and the data files they read.
+     - Set devPythonBinaryPath to the project&#x27;s virtualenv. Pin database clients to versions the hosted
+       database supports.
+     - runScript throws when a script exits non-zero, with its output in the error. Don&#x27;t add an exit-code check.
+   - Keep the Trigger.dev files out of the website&#x27;s build.
+
+3. Prove it locally before Trigger.dev is involved.
+   - Run each step as the tasks will, against the real data, writing only the new copy.
+   - Compare the new copy with live: rows per table, grades or categories, and rows found on one side only.
+     Look hard at anything live has that the new copy doesn&#x27;t: an upstream that dropped data since the old
+     pipeline last ran will take it off the site at the swap. Ask me before you keep or drop it.
+   - Run the website locally against the new copy and load the pages that changed.
+   - A local run proves the job code, not the build. Say so; step 5 tests the build.
+
+4. Set up Trigger.dev.
+   - I create the account and project. Run `npx trigger.dev whoami` first, then ask me for the project ref.
+     Don&#x27;t repeat the account details it prints.
+   - Keep the ref out of source: project: process.env.TRIGGER_PROJECT_REF ?? &quot;proj_your_project_ref&quot;.
+   - Short-lived tokens that work on my laptop (a 12-hour OIDC token, a CLI login) won&#x27;t work on a schedule.
+     List every credential the tasks need, which ones are short-lived today, and the long-lived, narrowest
+     replacement for each. I create tokens myself and add them in the dashboard as Secrets.
+   - Declarative schedules go live the moment you deploy. A schedule that ends in a change to live data
+     should stop before that change until I turn it on (an environment variable, or a waitpoint token I
+     approve), and say when it will first fire.
+   - Commit before you deploy. Deploy with `npx trigger.dev deploy`, and tell me about every warning.
+
+5. Test it, before the first scheduled run.
+   - Start each task once with `npx trigger.dev tasks trigger &lt;id&gt; --env prod --wait` if the installed CLI has
+     it. Verify each run by what it wrote, not by its status.
+   - Include one run that must be refused (the swap without its confirmation) to prove the gate.
+
+6. Switch over only when I say so.
+   - Run the swap once by hand, load the site, and keep the rollback one command away.
+   - Then decide with me whether later swaps stay manual or run on the schedule.
+
+7. Alerts. Walk me through an alert on any failed run (threshold &gt; 0) in Production. If I can&#x27;t find it,
+   ask for a screenshot rather than guessing.
+
+Throughout:
+- Never print or commit secrets, database addresses, account or project IDs, or personal data from the
+  database (names, emails). Summaries use counts.
+- If I tell you to skip ahead, skip the waiting, not the checks, and list what is unproven.
+- At each stop, say what you verified and what you didn&#x27;t.
+</pre>
+  </div>
+  <p>This version hasn't been run yet; its additions come from what went wrong here.</p>
+
+  <h2>What's next</h2>
+  <ul class="plain">
+    <li>Create a long-lived AI Gateway key and the Trigger.dev project, add the two Secrets, commit, and deploy.</li>
+    <li>Run each task once with <code>tasks trigger --wait</code>, then the first swap by hand, and load the CRM.</li>
+    <li>Replace <code>AUTO_SWAP</code> with a waitpoint token that waits for approval.</li>
+    <li>Create the failed-run alert in Production.</li>
+    <li>Update this post after the first runs.</li>
+  </ul>
+
+  <script>
+    document.getElementById("copy-prompt").addEventListener("click", async (e) => {
+      const btn = e.currentTarget, pre = document.getElementById("migration-prompt");
+      try { await navigator.clipboard.writeText(pre.textContent); btn.textContent = "Copied"; }
+      catch { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = "Selected: press ⌘C"; }
+      setTimeout(() => { btn.textContent = "Copy prompt"; }, 2500);
+    });
+  </script>
+  <nav class="postnav" aria-label="Posts"><a href="../revops-agent-on-trigger/">← RevOps Agent Factory</a><a href="../">All projects →</a></nav>
+  <footer><a href="../">← All projects</a> · Unofficial personal site, not affiliated with or endorsed by Trigger.dev. · Written with Claude Code from the session's own record: prompts, commands, errors and output. The CRM's address, its data, and account and project IDs are left out.</footer>
+</main>
+</html>

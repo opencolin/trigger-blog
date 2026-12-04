@@ -92,7 +92,7 @@ footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule
   <p class="byline">by Colin Lowenberg · unofficial, not affiliated with Trigger.dev</p>
   <p class="lede">Apps I run, mostly for my AI events in San Francisco, moved onto Trigger.dev or built on it with Claude Code, in 20 minutes to 3 hours each. <a href="what-i-learned/">What I learned →</a></p>
   <div class="stats">
-    <span><b>8</b>projects</span>
+    <span><b>9</b>projects</span>
     <span><b>4</b>running live on Trigger.dev</span>
     <span><b>20 min–3 h</b>per project</span>
     <span><b>1</b>Slack agent</span>
@@ -283,13 +283,28 @@ footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule
       </div>
     </article>
 
+    <article class="project">
+      <a class="shot" href="lead-crm-on-trigger/" aria-label="Read the lead CRM build log"><img src="img/lead-crm.jpg" alt="Diagram of the lead CRM's refresh: an upstream lead database feeds a score task and a build task on Trigger.dev, ending in a manual swap with rollback" width="1400" height="875" loading="lazy"></a>
+      <div class="body">
+        <h3><a href="lead-crm-on-trigger/">Lead CRM</a> <span class="site">private app, no public link</span></h3>
+        <p>An internal CRM that scores the companies and people from our events. Its data came from Python scripts run by hand on one laptop, and that laptop is gone. The code turned out to be on GitHub; the caches of every earlier model answer weren't, so we recovered them from the database the scripts had published.</p>
+        <dl>
+          <dt>On Trigger.dev</dt><dd>A daily schedule that scores new companies and people with one Jev call each, builds the database beside the live one and compares them; a manual swap and rollback. Python through <code>python.runScript</code>.</dd>
+          <dt>Replaced</dt><dd>Two scripts run by hand; the CRM was six weeks behind.</dd>
+          <dt>Time</dt><dd>One afternoon and five prompts.</dd>
+          <dt>Status</dt><dd><span class="status part">Built</span> Scoring and the build ran locally against the real database ($0.58, about 6 minutes). Not deployed; not swapped live.</dd>
+        </dl>
+        <div class="actions"><a class="read" href="lead-crm-on-trigger/">Read the build log →</a></div>
+      </div>
+    </article>
+
   </div>
 
   <h2 id="feedback">Posts</h2>
   <article class="project postcard">
     <div class="body">
       <h3><a href="what-i-learned/">What I learned building on Trigger.dev</a></h3>
-      <p>A line on each project, the migration prompt and how it grew, nine lessons, and product feedback for the Trigger.dev team counted across all eight projects.</p>
+      <p>A line on each project, the migration prompt and how it grew, nine lessons, and product feedback for the Trigger.dev team counted across all nine projects.</p>
       <div class="actions"><a class="visit" href="what-i-learned/">Read the post →</a></div>
     </div>
   </article>

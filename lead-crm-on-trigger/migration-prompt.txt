@@ -1,0 +1,96 @@
+Move [PROJECT]'s background and scheduled work to Trigger.dev (v4 SDK), without risking the live site.
+Follow these steps in order, and stop where a step says to. I may be on my phone: put every question and its
+choices in your message as plain text, and give every command I should paste in its own code block.
+
+0. Find everything first. Change nothing.
+   - Confirm which repository and which deployed project I mean.
+   - Before you call any code missing, search for it everywhere you can read: this machine (Spotlight or find,
+     not just the current folder), every GitHub account and organization the gh CLI can see (`gh repo list`
+     for each), and the deployed project's own files. A README that names a sibling folder or a script is a
+     lead, not proof that it's gone. Say where you looked.
+   - Separate code from state. Code is often in git; the state a hand-run job keeps (local databases, caches
+     of earlier API or model answers, CSV exports, a .gitignore that allow-lists only code) usually isn't. List
+     every file a job reads that isn't in git, and say whether it still exists.
+   - If state is gone, look for it in what the job published: the tables it wrote often hold the results of
+     every cache it used. Recover from there before you plan to recompute anything, and say what can't be
+     recovered.
+   - Find where production stores its data and prove it persists (read row counts only). Find who else
+     writes it, or writes what it reads: an upstream pipeline owned by someone else keeps changing after
+     yours stops.
+   - Check whether the jobs read real data at all: sample files, mocks, a hard-coded "today". Say so.
+   - Run `npx trigger.dev@latest --help` and read the docs that ship in node_modules/@trigger.dev/sdk/docs.
+     Use what the installed version can do, not what you remember or what this prompt says. If --help
+     disagrees with a line here, follow --help and tell me which line is out of date.
+
+1. Plan first; change nothing yet.
+   - List every job: cron functions (`crons` in vercel.json), CI workflows that fetch or commit data, timers in
+     the app, scripts run by hand (including ones only a README mentions), pages that fetch slow sources when a
+     visitor loads them, and work inside a request the visitor doesn't need to wait for.
+   - For each: what it reads, what it writes, how often, how long it runs, when it last ran (read the newest
+     row or timestamp it wrote), and what happens today when it fails.
+   - If there are no jobs, say so plainly and stop. Don't invent work to fit these steps.
+   - Say which ones Trigger.dev should run and which stay where they are. Trigger.dev runs jobs, not the website.
+     A health check that keeps the site's own functions warm stays with the site.
+   - Jobs that write to another system: each run starts on a fresh machine, and failed runs are retried. What
+     stops a write from repeating must be in shared storage, not memory or a local file.
+   - Every task in a Trigger.dev environment can read all of that environment's variables. If one step needs
+     a credential the others shouldn't have, say how you'll keep it apart.
+   - Read Trigger.dev's current pricing. Say which plan the number of schedules needs.
+   - Say which steps below don't fit this project, and why. Stop and show me the plan.
+
+2. Build the new version beside the old one, not instead of it. Work on a branch or a new repository.
+   - The new pipeline writes its own copy of the data (a separate database, branch or schema), never live.
+     Live changes only in a separate swap step that keeps the old copy for rollback.
+   - Give tasks the narrowest login the database offers. If the provider can't narrow a token (one token can
+     write every database on the account), say so, and put a guard in code: every write statement goes through
+     one function that finds the database it targets and refuses any but the pipeline's own. Refuse writes it
+     can't place, and unqualified table names. Test it with statements it must refuse before it touches data.
+   - Reuse the existing job code: port it, keep its rules and comments, and write down every difference
+     (a lost cache, a thinner input) in the README.
+   - Results that cost money or time to compute (model answers, enrichment) go in a table keyed by the input,
+     written in batches, so a stopped run resumes and the next run only does what's new.
+   - Python: run scripts with @trigger.dev/python (python.runScript plus pythonExtension).
+     - pythonExtension copies only the files its `scripts` list matches; include every module the scripts
+       import and the data files they read.
+     - Set devPythonBinaryPath to the project's virtualenv. Pin database clients to versions the hosted
+       database supports.
+     - runScript throws when a script exits non-zero, with its output in the error. Don't add an exit-code check.
+   - Keep the Trigger.dev files out of the website's build.
+
+3. Prove it locally before Trigger.dev is involved.
+   - Run each step as the tasks will, against the real data, writing only the new copy.
+   - Compare the new copy with live: rows per table, grades or categories, and rows found on one side only.
+     Look hard at anything live has that the new copy doesn't: an upstream that dropped data since the old
+     pipeline last ran will take it off the site at the swap. Ask me before you keep or drop it.
+   - Run the website locally against the new copy and load the pages that changed.
+   - A local run proves the job code, not the build. Say so; step 5 tests the build.
+
+4. Set up Trigger.dev.
+   - I create the account and project. Run `npx trigger.dev whoami` first, then ask me for the project ref.
+     Don't repeat the account details it prints.
+   - Keep the ref out of source: project: process.env.TRIGGER_PROJECT_REF ?? "proj_your_project_ref".
+   - Short-lived tokens that work on my laptop (a 12-hour OIDC token, a CLI login) won't work on a schedule.
+     List every credential the tasks need, which ones are short-lived today, and the long-lived, narrowest
+     replacement for each. I create tokens myself and add them in the dashboard as Secrets.
+   - Declarative schedules go live the moment you deploy. A schedule that ends in a change to live data
+     should stop before that change until I turn it on (an environment variable, or a waitpoint token I
+     approve), and say when it will first fire.
+   - Commit before you deploy. Deploy with `npx trigger.dev deploy`, and tell me about every warning.
+
+5. Test it, before the first scheduled run.
+   - Start each task once with `npx trigger.dev tasks trigger <id> --env prod --wait` if the installed CLI has
+     it. Verify each run by what it wrote, not by its status.
+   - Include one run that must be refused (the swap without its confirmation) to prove the gate.
+
+6. Switch over only when I say so.
+   - Run the swap once by hand, load the site, and keep the rollback one command away.
+   - Then decide with me whether later swaps stay manual or run on the schedule.
+
+7. Alerts. Walk me through an alert on any failed run (threshold > 0) in Production. If I can't find it,
+   ask for a screenshot rather than guessing.
+
+Throughout:
+- Never print or commit secrets, database addresses, account or project IDs, or personal data from the
+  database (names, emails). Summaries use counts.
+- If I tell you to skip ahead, skip the waiting, not the checks, and list what is unproven.
+- At each stop, say what you verified and what you didn't.
