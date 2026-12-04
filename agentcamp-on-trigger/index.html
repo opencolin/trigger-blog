@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>trigger.community on Trigger.dev: rebuilding AgentCamp</title>
+<meta name="description" content="Rebuilding AgentCamp's machine lifecycle on Trigger.dev in one sitting: every prompt, every pitfall and mistake, and product feedback for the Trigger.dev team.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,600&display=swap">
+<style>
+/* Layout: one reading column, a run log down the margin of the steps, feedback set apart as tickets. */
+:root {
+  --bg: #f6f7f5; --surface: #ffffff; --fg: #1b2420; --muted: #5d6a64; --rule: #d9dfdb;
+  --accent: #1f6f5c; --accent-soft: #e2efe9; --warn: #9a5b12; --warn-soft: #f6ecdc; --bad: #a33a2f; --bad-soft: #f6e3e0;
+  --code-bg: #eef1ee;
+  --f-display: "Fraunces", Georgia, serif;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121815; --surface: #19211d; --fg: #e3e9e5; --muted: #98a59f; --rule: #2c3732;
+  --accent: #6cc4a8; --accent-soft: #1d3029; --warn: #e0a95c; --warn-soft: #33281a; --bad: #ef8a7e; --bad-soft: #3a2220;
+  --code-bg: #1f2925; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #121815; --surface: #19211d; --fg: #e3e9e5; --muted: #98a59f; --rule: #2c3732;
+  --accent: #6cc4a8; --accent-soft: #1d3029; --warn: #e0a95c; --warn-soft: #33281a; --bad: #ef8a7e; --bad-soft: #3a2220;
+  --code-bg: #1f2925; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font: 16px/1.65 var(--f-body); }
+main { max-width: 44rem; margin: 0 auto; padding-block: 3rem 5rem;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { text-wrap: balance; line-height: 1.2; }
+h1 { font: 600 clamp(2rem, 6vw, 2.9rem)/1.1 var(--f-display); margin: .4rem 0 1rem; letter-spacing: -.01em; }
+h2 { font: 600 1.55rem/1.25 var(--f-display); margin: 3.2rem 0 .8rem; }
+h3 { font-size: 1.05rem; font-weight: 600; margin: 1.8rem 0 .4rem; }
+p, li { max-width: 65ch; }
+a { color: var(--accent); }
+.kicker { font: 500 .78rem var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 1.12rem; color: var(--fg); }
+.meta { color: var(--muted); font-size: .9rem; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: .7rem 0; margin: 1.6rem 0; display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; }
+code, .mono { font-family: var(--f-mono); font-size: .88em; }
+code { background: var(--code-bg); padding: .1em .35em; border-radius: 4px; }
+pre { background: var(--code-bg); padding: .9rem 1rem; border-radius: 6px; overflow-x: auto; font: .84rem/1.55 var(--f-mono); }
+pre code { background: none; padding: 0; }
+.tablewrap { overflow-x: auto; margin: 1rem 0; }
+table { border-collapse: collapse; width: 100%; font-size: .92rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: .5rem .6rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-weight: 600; color: var(--muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; }
+td.num, th.num { text-align: right; }
+
+/* Prompts: the user's own words, as a transcript */
+.prompts { list-style: none; padding: 0; margin: 1.2rem 0; display: grid; gap: .55rem; }
+.prompts li { display: grid; grid-template-columns: 5.2rem 1fr; gap: .8rem; max-width: none; }
+.prompts time { font: .8rem/1.9 var(--f-mono); color: var(--muted); }
+.prompts q { quotes: none; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: .45rem .75rem; display: block; min-width: 0; overflow-wrap: anywhere; }
+.prompts .note { display: block; color: var(--muted); font-size: .85rem; margin-top: .25rem; }
+
+/* Steps: a real sequence, so numbered */
+ol.steps { counter-reset: s; list-style: none; padding: 0; margin: 1.2rem 0; display: grid; gap: 1.4rem; }
+ol.steps > li { counter-increment: s; display: grid; grid-template-columns: 2.2rem 1fr; gap: .9rem; max-width: none; }
+ol.steps > li::before { content: counter(s); font: 600 1.05rem/1.6 var(--f-mono); color: var(--accent); text-align: right; }
+ol.steps > li > div { min-width: 0; }
+ol.steps h3 { margin: 0 0 .25rem; }
+
+/* Feedback tickets: severity in form, not just words */
+.tickets { display: grid; gap: .9rem; margin: 1.2rem 0; }
+.ticket { background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: .9rem 1rem; min-width: 0; }
+.ticket h3 { margin: 0 0 .35rem; display: flex; gap: .6rem; align-items: baseline; flex-wrap: wrap; }
+.ticket p { margin: .35rem 0; }
+.pill { font: 500 .7rem var(--f-mono); letter-spacing: .06em; text-transform: uppercase; padding: .15rem .45rem; border-radius: 3px; white-space: nowrap; }
+.pill.high { background: var(--bad-soft); color: var(--bad); }
+.pill.mid { background: var(--warn-soft); color: var(--warn); }
+.pill.low { background: var(--accent-soft); color: var(--accent); }
+.ask { font-size: .92rem; color: var(--muted); }
+.ask strong { color: var(--fg); font-weight: 600; }
+
+q.said { quotes: none; display: block; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: .5rem .8rem; margin: .4rem 0 .6rem; font-size: .95rem; overflow-wrap: anywhere; max-width: 65ch; }
+q.said time { display: block; font: .74rem var(--f-mono); color: var(--muted); letter-spacing: .04em; margin-bottom: .1rem; }
+.promptbox { position: relative; margin: 1rem 0; }
+.promptbox pre { white-space: pre-wrap; overflow-wrap: anywhere; padding-top: 2.6rem; max-height: 32rem; overflow-y: auto; border: 1px solid var(--rule); }
+.copy { position: absolute; top: .55rem; right: .55rem; font: 500 .8rem var(--f-body); background: var(--accent); color: var(--bg); border: 0; border-radius: 4px; padding: .35rem .7rem; cursor: pointer; }
+.copy:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+.callout { background: var(--accent-soft); border-radius: 6px; padding: .9rem 1rem; margin: 1.4rem 0; }
+.callout p { margin: 0; }
+ul.plain { padding-left: 1.2rem; }
+ul.plain li { margin: .3rem 0; }
+footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule); color: var(--muted); font-size: .88rem; }
+@media (max-width: 480px) {
+  .prompts li { grid-template-columns: 1fr; gap: .15rem; }
+  ol.steps > li { grid-template-columns: 1.6rem 1fr; gap: .6rem; }
+}
+
+/* The prompts as typed */
+pre.typed { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 32rem; overflow-y: auto; border: 1px solid var(--rule); border-left: 3px solid var(--accent); }
+blockquote { margin: .5rem 0 1rem; background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--accent); border-radius: 6px; padding: .5rem .9rem; font-size: .95rem; overflow-wrap: anywhere; }
+blockquote p, blockquote li { max-width: none; margin: .35rem 0; }
+blockquote ol, blockquote ul { padding-left: 1.3rem; }
+main > ol > li, main > ul > li { margin: .35rem 0; }
+</style>
+
+<main>
+  <div class="kicker">Build log · December 4, 2026</div>
+  <h1>trigger.community on Trigger.dev: rebuilding AgentCamp</h1>
+  <p class="lede">AgentCamp gives every visitor a real Linux machine in a browser tab: a desktop, a terminal, and a dozen coding agents already installed. Behind that tab is a surprising amount of choreography. A machine has to be claimed from a pool, restored from an image, bootstrapped, kept alive while someone is using it, paused when they wander off, archived if they asked us to keep it, and ended when its time is up.</p>
+
+  <div class="meta">
+    <span>Colin Lowenberg</span>
+    <span>Agent: Claude Code (Opus 5.5)</span>
+    <span>Trigger.dev SDK 4.9.1</span>
+    <span>December 4, 2026</span>
+  </div>
+
+<p>We built all of that by hand, as route handlers and a cron job on Vercel, calling our sandbox
+provider&#39;s SDK directly. It works. It also fails in ways we find out about too late. So we&#39;re
+forking AgentCamp and rebuilding its backend on Trigger.dev, at
+<a href="https://trigger.community">trigger.community</a>.</p>
+<h2>What went wrong with doing it by hand</h2>
+<p>Three things from the last week, none of them exotic.</p>
+<p><strong>A cleanup job failed for hours and nobody knew.</strong> Every five minutes a function sweeps our
+workspaces and pauses or ends idle machines. When an API key it depended on stopped working,
+every run logged one line — <code>list: sandbox: unauthorized</code> — and returned success. We found it
+by accident while checking something else.</p>
+<p><strong>Two of our three machine pools were dead, and visitors just saw &quot;starting…&quot;.</strong> The claim
+path tries each workspace in turn and logs a warning when one refuses. With two refusing and
+the third full, a new visitor&#39;s tab sat on &quot;sandbox starting&quot; indefinitely. The information
+was all there, in warnings, in a log stream nobody was reading.</p>
+<p><strong>State that lives in a function&#39;s memory doesn&#39;t survive serverless.</strong> Our desktop
+coordination endpoint kept its sessions in a module-level map. On one long-lived server that
+is fine. On Vercel, the next request can land on a different instance, which has never heard
+of you. A friend testing the site saw the same endpoint answer 200, then 404, then 200.</p>
+<p>The pattern is the same each time. We wrote long-running, multi-step, stateful work as
+short-lived stateless functions, and then wrote the durability ourselves: retries, timeouts,
+a background tail after the response, a sweep to catch whatever fell through. Each piece is
+small. Together they are a workflow engine that we maintain and that has no dashboard.</p>
+<h2>What changes</h2>
+<p>In the fork, a machine&#39;s life is a set of Trigger.dev tasks instead of a route and a cron.</p>
+<ul>
+<li><strong>Claiming and booting a machine is a run.</strong> Create, wait until it&#39;s up, bootstrap: each
+step retried on its own and visible. The page subscribes to the run, so &quot;starting… booting…
+live&quot; is the run&#39;s real state rather than a poll.</li>
+<li><strong>Capacity is a queue.</strong> Each workspace gets a concurrency limit, instead of us counting
+machines on every claim and hoping two claims don&#39;t race.</li>
+<li><strong>Lifetime is a scheduled run</strong>, not something a sweep notices: &quot;end this machine at T&quot;,
+moved or cancelled when the visitor keeps it.</li>
+<li><strong>Cleanup fans out</strong>, one small task per machine, so one failure is one red run with an
+alert rather than a line in a log.</li>
+<li><strong>Chat and agent jobs become durable sessions</strong> that survive a reload or a deploy, and the
+desktop&#39;s shared channel moves off function memory entirely.</li>
+</ul>
+<p>Every one of this week&#39;s incidents would have been a failed run with a name, a stack trace
+and a notification.</p>
+<h2>What isn&#39;t changing</h2>
+<p>To be clear about the scope, because &quot;switching&quot; overstates it:</p>
+<ul>
+<li><strong>The machines stay where they are.</strong> Visitors need a full VM with a terminal, and that
+still comes from Luxor Agent Cloud. Trigger.dev orchestrates those machines; it doesn&#39;t
+replace them.</li>
+<li><strong>The app is still a Next.js app.</strong> The desktop, the windows and the themes carry over
+untouched, and the front end still deploys the way it does today.</li>
+<li><strong>AgentCamp itself keeps running</strong> as it is while the fork is built.</li>
+</ul>
+<p>What moves is the part in between: everything that decides when a machine should exist and
+what should be happening on it.</p>
+<h2>What we don&#39;t know yet</h2>
+<p>We&#39;ve barely measured this, and we&#39;d rather say so than promise it.</p>
+<p>A fresh visitor reached a live terminal in about 10 to 16 seconds before the change. The
+first live check of the new path measured 12 seconds, page to running machine. One earlier
+boot run, though, waited 6.6 seconds in Trigger.dev&#39;s queue before it started. If that wait
+turns out to be normal rather than a cold start, the first step moves back into the request
+and the run takes over after it. A few more boots will tell.</p>
+<p>We also haven&#39;t priced it. Every machine becomes several runs, and at volume that is a real
+number we need to see before the claim path ships.</p>
+<h2>Why a showcase</h2>
+<p>Because trigger.community is meant to show Trigger.dev running a real, busy, slightly odd
+application: every visible feature shows the run behind it, live, as it happens. The code
+itself stays private. If the latency number comes back bad, we&#39;ll write that up too.</p>
+<hr>
+<h2>How we&#39;re building it: the log so far</h2>
+<p>AgentCamp is built by one person talking to a coding agent (Claude Code). Below is every
+prompt from the Trigger.dev part of that conversation, word for word and in order, with what
+happened after each one. The parts that went wrong are left in, because that&#39;s where the
+product feedback is.</p>
+<h3>1. A theme</h3>
+<blockquote>
+<p>create a theme for <a href="https://trigger.dev/">https://trigger.dev/</a></p>
+</blockquote>
+<blockquote>
+<p>deploy it to <a href="https://trigger.community/">https://trigger.community/</a> <em>(sent mid-task)</em></p>
+</blockquote>
+<p>The agent read trigger.dev&#39;s site and built a <code>trigger</code> theme: charcoal ground, lime accent,
+indigo for code, Geist and Geist Mono, 4px corners. It also added a <code>trigger.community</code> brand
+that wears the theme, then deployed. Two mistakes along the way, both ours:</p>
+<ul>
+<li>The new CSS block was spliced one line too early, inside the previous theme&#39;s <code>@media</code>
+block. The braces no longer balanced, every theme after it was nested inside it, and a CSS
+test hung instead of failing. Fixed by adding the missing brace.</li>
+<li>The brand had no app icons. Running the icon script fixed that, but it also regenerated four
+other brands&#39; icons that nobody had asked to change, so those had to be put back by hand.</li>
+</ul>
+<p>A visual check afterwards found the wallpaper reads green more than green-and-indigo, plus a
+stray yellow icon tile. Both are still open.</p>
+<h3>2. Two plans</h3>
+<blockquote>
+<p>put together a plan to build trigger.dev as an app / agent on agentcamp</p>
+</blockquote>
+<blockquote>
+<p>put together an alternative plan to fork agentcamp and rebuild it using trigger.dev <em>(sent mid-task)</em></p>
+</blockquote>
+<p>The two plans:</p>
+<ul>
+<li><strong>The app plan:</strong> a Trigger window on the desktop that signs the visitor in with the real
+<code>trigger.dev</code> CLI on their machine, runs <code>init</code> and <code>dev</code>, and pre-loads the coding agents
+with Trigger.dev&#39;s skills and MCP server. About a week.</li>
+<li><strong>The rebuild plan:</strong> replace the hand-rolled backend (claim, bootstrap, reaper, lifetime,
+desktop bus, chat) with tasks, schedules, queues and Realtime, and keep the UI and the
+Luxor machines. 5–7 weeks to parity.</li>
+</ul>
+<p>One mistake: the first draft of the rebuild plan quoted a test count the agent had never
+actually measured. It was caught on review and removed.</p>
+<blockquote>
+<p>the goal is a Trigger.dev showcase</p>
+</blockquote>
+<p>That settled the main open question in the plan. If the point is a showcase, what matters is
+what a visitor can <em>see</em> Trigger.dev doing: live boot progress, a Runs window, durable chat.
+So those moved to the front, and the reaper and image builds, which nobody sees, moved to the
+back.</p>
+<h3>3. This post</h3>
+<blockquote>
+<p>let&#39;s write a blog post about why we are switching from vercel/luxor to trigger.</p>
+</blockquote>
+<p>The first draft of this post. It deliberately says &quot;switching&quot; overstates it: the machines
+stay on Luxor and the front end stays on Vercel.</p>
+<h3>4. The welcome screen, three times</h3>
+<p>While checking trigger.community, the welcome wizard&#39;s last step turned out to read badly:</p>
+<blockquote>
+<p>&quot;Both are optional, and both are in the menus later.&quot; this sounds confusing</p>
+</blockquote>
+<p>The agent rewrote it as &quot;Skip anything here: you can set permissions or install the app from
+the menus any time.&quot; Then, while that change was waiting:</p>
+<blockquote>
+<p>i can&#39;t tell these are buttons, and the hover is a little strange</p>
+</blockquote>
+<p>In the Trigger theme, the secondary buttons had the same fill as the rows they sat on, so
+they read as plain words. The description tooltip opened <em>above</em> the row, covered the
+section&#39;s own heading, and was an inverted white slab in an otherwise dark theme. The fix was
+a lighter fill with a visible edge, and a tooltip that opens below the row after a 0.4 s
+pause, in the page&#39;s own colours. A separate agent checked it in a browser before anything
+shipped.</p>
+<blockquote>
+<p>&quot;Skip anything here: you can set permissions or install the app from the menus any time.&quot; wtf?? that&#39;s crazy, telling them to &quot;Skip anything here&quot; sounds like you are telling them to skip it</p>
+</blockquote>
+<p>Fair. The second version was worse than the first. The line is now: &quot;Turn on what you want
+now. You can change any of it later from the menus.&quot;</p>
+<blockquote>
+<p>Commit and deploy</p>
+</blockquote>
+<p>Shipped.</p>
+<h3>5. The rebuild, in three hours</h3>
+<blockquote>
+<p>do the rebuild but do it super fast. come up with a plan to do it all in the next 3 hours.</p>
+</blockquote>
+<p>5–7 weeks doesn&#39;t fit in 3 hours, so the plan was cut around three decisions:</p>
+<ul>
+<li><strong>No fork yet.</strong> trigger.community is already one brand of the same app, so the Trigger.dev
+path runs only on that brand. Every other domain keeps today&#39;s code.</li>
+<li><strong>Tasks orchestrate; the app does the work.</strong> This reversed the first plan. Running the
+bootstrap <em>inside</em> a task would have meant copying every house secret (the sandbox keys,
+the model relay&#39;s signing key, search keys) into Trigger.dev&#39;s environment variables as
+well as Vercel&#39;s. Instead, each step of a run calls back into the app, and the app does
+the work with the keys it already holds. The app trusts a callback only after reading the
+run back from Trigger.dev with its secret key and checking three things: the run is
+executing right now, it is a task allowed that step, and it was started for that visitor.
+The only new secret is the Trigger.dev key itself.</li>
+<li><strong>The old path stays underneath.</strong> If a run can&#39;t be started, the machine boots the way it
+always has.</li>
+</ul>
+<p>Inside the three hours: a <code>boot-machine</code> run with live progress in the page, the machine&#39;s
+lifetime as a delayed run, the reaper as a schedule that starts one run per machine, and a
+Runs window on the desktop. Out of the three hours: <code>chat.agent</code>, human-in-the-loop approval,
+the desktop bus, and the golden image build.</p>
+<p>Two bugs in the agent&#39;s first pass, both caught on rereading before anything ran:</p>
+<ul>
+<li>The first version bound every step of a boot run to the machine&#39;s id. A boot run is
+started <em>before</em> the machine exists, though, and a run&#39;s payload can&#39;t change afterwards.
+The boot run is now bound to the visitor, and the app separately checks that the machine
+carries that visitor&#39;s tag.</li>
+<li>A crafted step name of <code>__proto__</code> would have crashed the check (an <code>in</code> test on a plain
+object). It now uses <code>Object.hasOwn</code>.</li>
+</ul>
+<h3>6. Setting up the account</h3>
+<p>This is the part that&#39;s most useful to Trigger.dev, so it&#39;s quoted exactly.</p>
+<blockquote>
+<p>trigger is complicated... what do i select when creating the api key?</p>
+</blockquote>
+<p>The &quot;New API key&quot; dialog offers nine access presets in three groups: No restrictions;
+Trigger only and Task operator; and Observer, Operator, Webhooks only, Waitpoints only,
+Deploy only and Variables only. A permissions table sits beside them. A first-time user
+building the most common setup (a backend that starts tasks and lets the browser watch them)
+can&#39;t tell which preset that is. Task operator looks closest. But it wasn&#39;t clear from the
+dialog whether a restricted key can mint the public read tokens a browser needs for
+<code>useRealtimeRun</code>, and finding out mid-build would have cost time. So the agent recommended
+No restrictions for now, to narrow later.</p>
+<p>The page was also on the <strong>Development</strong> environment. The key was going into Vercel
+production, so it needed the Production one. The environment shows as a small pink word next
+to the dialog&#39;s title.</p>
+<blockquote>
+<p>do i replace the root key?</p>
+</blockquote>
+<p>The Production API keys page of a brand-new project opens with a yellow banner: &quot;Root keys
+are being phased out. Replace yours with API keys you can limit and revoke one at a time.&quot; It
+has a &quot;Replace root key…&quot; button, and the project&#39;s only existing key is badged &quot;Legacy&quot;.
+On day one, that reads as something you must do before anything else. It isn&#39;t: nothing used
+the root key yet. The answer was to leave it alone and click &quot;Create API key&quot;.</p>
+<p>The config file also needs the project&#39;s <strong>ref</strong> (<code>proj_…</code>), which lives under Settings. The
+dashboard URL shows the project&#39;s <em>slug</em> instead, which looks like an id but isn&#39;t the one
+the config wants.</p>
+<p>Then the key went into Vercel, typed into a prompt that doesn&#39;t echo it, so it never passed
+through the agent:</p>
+<blockquote>
+<p>scripts/set-key.sh TRIGGER_SECRET_KEY</p>
+</blockquote>
+<p>That worked. Its closing message said &quot;run scripts/deploy.sh&quot;, and the next thing typed was:</p>
+<blockquote>
+<p>run scripts/deploy.sh</p>
+</blockquote>
+<p><code>zsh: command not found: run</code>. That one is our script&#39;s wording, not Trigger.dev&#39;s: &quot;run X&quot;
+in a terminal reads as a command. The message should show the bare command instead.</p>
+<h3>7. Logging in and deploying the first task</h3>
+<p>While the agent wrote the boot task, the CLI login went through the terminal:</p>
+<blockquote>
+<p>npx trigger.dev@latest login</p>
+</blockquote>
+<p>npx first asks to install <code>trigger.dev@4.9.1</code>, then the CLI prints a link to approve in the
+browser. The token stays in the CLI on this laptop; the agent never sees it.</p>
+<blockquote>
+<p>Logged in, ref sent</p>
+</blockquote>
+<p>The ref never arrived in the chat, but the agent didn&#39;t need it: the logged-in CLI already
+knew the project, so the agent read the ref from there and put it in <code>trigger.config.ts</code>. The
+boot task deployed on the first try as version <code>20261204.1</code>.</p>
+<p>Committing was messier, and that was ours. Another agent session was editing some of the
+same files in this checkout at the same time. Staging only this session&#39;s lines from those
+files went wrong twice:</p>
+<ul>
+<li>the first commit picked up another session&#39;s half-finished window, which would have broken
+the build</li>
+<li>the second put the new Runs entry outside the list it belonged to, in the committed copy
+only</li>
+</ul>
+<p>Both were caught by type-checking the committed tree before deploying.</p>
+<p>An automated security review of the change raised two points, and both were fixed before
+anything went live:</p>
+<ul>
+<li>The task now calls back only to the brand&#39;s own domain, and the callback answers only on
+trigger.community.</li>
+<li>An expired visit cookie can no longer get a read token for a run.</li>
+</ul>
+<p>The review also suggested a second shared secret between the task and the app. We left that
+out: nobody can start a run without our secret key, and the app reads every run back before
+trusting a call that names it.</p>
+<h3>8. The first live boot</h3>
+<p>A separate agent opened trigger.community in a fresh browser and watched:</p>
+<ul>
+<li><strong>Page to running machine:</strong> 12 seconds, inside the 10–16 seconds the old path takes.</li>
+<li><strong>The Runs window</strong> (⌘K, &quot;Runs&quot;) showed the boot as a real run, &quot;Boot your machine&quot;,
+DONE, with its timings. (It also linked to the task&#39;s source; the link was removed, since
+the repository is private.)</li>
+<li><strong>Inside an earlier run:</strong> 6.6 s waiting in Trigger.dev&#39;s queue, 170 ms for the machine to
+come up, 5.5 s to install the apps.</li>
+<li><strong>The read-token route</strong> answered 401 before the visit had a cookie and 200 after, as it
+should.</li>
+</ul>
+<p>Two things weren&#39;t right. The 6.6 seconds in the queue is new: before, the install started
+the moment the machine was created. We don&#39;t know yet whether that was a cold start or the
+normal wait; the 12-second visit wasn&#39;t timed separately. And the menubar&#39;s boot bar, which
+should show the run&#39;s live step (&quot;starting&quot;, &quot;installing&quot;), never appeared for the checking
+agent. It may be hidden in this theme, or the boot may have been too quick for it. Neither is
+resolved yet.</p>
+<h3>9. The reaper and the end of a visit</h3>
+<blockquote>
+<p>Yes, build them</p>
+</blockquote>
+<p>Two more tasks:</p>
+<ul>
+<li><strong><code>reap</code></strong> runs every 5 minutes. It asks the app which machines need something and starts
+one <strong><code>reap-machine</code></strong> run per machine. It never touches a machine itself.</li>
+<li>Each <code>reap-machine</code> run has the app check its machine again and then pause, archive or end
+it. The rules are the same ones the old cron used, now shared by both.</li>
+<li>Every new anonymous visit on trigger.community also gets a delayed <code>reap-machine</code> run, set
+for when the visit&#39;s time runs out. The visitor can see it waiting in their Runs window.
+When it fires it checks again, so a machine kept in the meantime is left alone.</li>
+</ul>
+<p>One switch, <code>AGENTCAMP_TRIGGER_REAP=1</code>, hands visitor reaping on every brand to Trigger.dev
+and takes it off the Vercel cron. Unset it and redeploy, and the cron takes over again.</p>
+<p>Deploying the tasks printed that the <code>reap</code> schedule had a &quot;60-minute default cron window&quot;.
+That sounded like a 5-minute schedule might run hourly, so the agent stopped to find out. It
+turns out each schedule gets a fixed offset inside its interval: this one fires a few minutes
+after each 5-minute mark, still every 5 minutes.</p>
+<p>The first scheduled <code>reap</code> took 1.2 seconds and found two idle machines, the anonymous visits
+from the boot check. Each of the two <code>reap-machine</code> runs paused its machine in about 3.5
+seconds, and Luxor lists both as paused. The CLI doesn&#39;t print a run&#39;s output, so the agent
+confirmed what each run did from its tags and from the machines themselves.</p>
+<p>Still unverified: the end-of-visit run on a real visit (only visits after this deploy get
+one), and an archive or an end through the new path, as opposed to a pause. Also, the short
+machine tag (<code>m_</code> plus the first 8 characters of the id) turned out not to be unique: Luxor
+ids start with a timestamp, so both machines got the same tag. It&#39;s only a label.</p>
+<h3>10. This section</h3>
+<blockquote>
+<p>let&#39;s update our blog post with a step-by-step including every prompt i&#39;ve said to you, and document all the pitfalls and confusion and errors and mistakes, that way we can have good product feedback for the trigger.dev founders</p>
+</blockquote>
+<blockquote>
+<p>update the blog with the latest from the conversation nested above</p>
+</blockquote>
+<p>Where it stands: boots and reaping on trigger.community run on Trigger.dev, and the tasks are
+at version <code>20261204.2</code>. Still to come: <code>chat.agent</code>, human-in-the-loop approval, and an
+answer on the queue wait.</p>
+<h2>Notes for the Trigger.dev team</h2>
+<p>Most of this was smooth. What helped, and what didn&#39;t:</p>
+<p><strong>What worked well</strong></p>
+<ul>
+<li><strong>The SDK ships its own docs and agent skills inside the npm package</strong> (<code>docs/</code> and
+<code>skills/</code> under <code>@trigger.dev/sdk</code>). The agent read the installed version&#39;s API from those
+instead of guessing from memory, which is exactly right for agent-built code. Writing a
+task, delaying a run, tagging it and following it from React took one read of
+<code>trigger-authoring-tasks</code> and <code>trigger-realtime-and-frontend</code>.</li>
+<li>The concepts mapped one-to-one onto what we had built by hand: a delayed run for a
+machine&#39;s lifetime, tags for &quot;this visitor&#39;s runs&quot;, metadata for a progress label.</li>
+</ul>
+<p><strong>Where we got stuck or slowed down</strong></p>
+<ol>
+<li><p><strong>API key presets don&#39;t name the common case.</strong> &quot;A backend that triggers tasks and hands
+the browser a read token&quot; is most apps. A preset with that name, or a line under Task
+operator saying whether it can mint public access tokens, would have settled it in one
+click.</p>
+</li>
+<li><p><strong>The environment is easy to miss.</strong> We were on Development and needed Production. The
+environment is a small coloured word in the dialog&#39;s title. Making it a choice <em>inside</em>
+the dialog, or a confirmation when creating a key on Development, would help.</p>
+</li>
+<li><p><strong>The root-key phase-out banner on a brand-new project.</strong> It asks for a migration before
+there&#39;s anything to migrate. On a project with no usage, the empty state&#39;s &quot;Create API
+key&quot; could stand alone.</p>
+</li>
+<li><p><strong>Slug vs ref.</strong> The URL shows the slug; the config wants the ref. Showing the ref
+somewhere obvious, or accepting the slug in <code>trigger.config.ts</code>, would remove a lookup.</p>
+</li>
+<li><p><strong>Two credentials, explained in two places.</strong> The CLI login deploys tasks; the secret key
+triggers them at runtime. That&#39;s right, but a newcomer meets both within a minute and
+wonders which one is &quot;the key&quot;.</p>
+</li>
+<li><p><strong>Callbacks from a run to your own app.</strong> Our tasks hold no secrets and call the app
+back. To trust those calls we read each run back with <code>runs.retrieve</code> and check its
+status, task and payload. That works, but it costs a round trip per step. A documented
+pattern for &quot;prove this request comes from a live run of task X&quot; would be welcome. We saw
+OIDC token types in the SDK&#39;s exports but haven&#39;t had time to learn whether they do this.</p>
+</li>
+<li><p><strong>Stopping retries early inside <code>retry.onThrow</code>.</strong> We wanted a step to retry on a 5xx and
+stop at once on a 403. We didn&#39;t find a way to say &quot;this error is final&quot; inside
+<code>onThrow</code>; <code>AbortTaskRunError</code> ends the whole run. We worked around it with a flag. If
+there is a built-in way, we missed it.</p>
+</li>
+<li><p><strong>Queue time in front of a short task.</strong> Our boot run waited 6.6 s in the queue before
+a 5.7 s job. For anything a visitor is watching, that wait is most of the time. We don&#39;t
+know yet whether it was a cold start. A note in the docs on what queue time to expect,
+and how to keep it low for a latency-sensitive task, would have answered it.</p>
+</li>
+<li><p><strong>&quot;60-minute default cron window.&quot;</strong> On a 5-minute schedule, this deploy message made us
+stop and check whether the schedule would run hourly. It doesn&#39;t; the window is a fixed
+offset. Wording like &quot;runs at a fixed offset within each interval&quot; would avoid the scare.</p>
+</li>
+<li><p><strong>Run output from the CLI.</strong> To check what a run returned, we had to go by its tags and
+the machine itself. Something like <code>trigger.dev runs get &lt;id&gt; --output</code> would let an
+agent check its own work without opening the dashboard. If it exists, we missed it.</p>
+</li>
+</ol>
+<p><strong>Our own mistakes, for completeness:</strong> the CSS splice, the icon script touching other
+brands, an invented number in a plan, two rewrites of one sentence, a callback check bound to
+an id that didn&#39;t exist yet, a terminal message that read like a command, and two bad
+commits from staging part of a file another session was editing. None of those
+were Trigger.dev&#39;s doing.</p>
+
+  <footer><a href="../">All posts</a> · Written with Claude Code from the session's own record: prompts, commands, errors and run results. Keys, tokens, and account and project IDs are left out.</footer>
+</main>
+</html>

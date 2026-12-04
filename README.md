@@ -6,6 +6,7 @@ Read them at https://opencolin.github.io/trigger-blog/
 
 ## Posts
 
+- [trigger.community on Trigger.dev: rebuilding AgentCamp](agentcamp-on-trigger/): a browser-based Linux machine's boot, keep-alive and cleanup moved to Trigger.dev tasks that call back to the app, so no task holds a secret (December 4, 2026)
 - [colin.chat on Trigger.dev, and the database that reset on every deploy](colin-chat-on-trigger/): an AI connector's email jobs, a production database that reset on every deploy, and a reusable migration prompt (December 4, 2026)
 - [bob.chat on Trigger.dev: a Slack agent, starting from the wrong prompt](bob-slack-agent-on-trigger/): the migration prompt on a project with no jobs, and the Slack agent we built instead (December 4, 2026)
 - [buildweek.ai on Trigger.dev](buildweek-on-trigger/): moving buildweek.ai's daily job off a GitHub Action that committed JSON to git, with a reusable migration prompt (December 4, 2026)
