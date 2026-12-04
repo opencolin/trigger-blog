@@ -141,7 +141,7 @@ details.prompt pre { margin: 0; border-radius: 0 0 6px 6px; }
     <p><a href="#feedback">All feedback from this project</a> · <a href="../what-i-learned/#feedback">Feedback across all projects</a></p>
   </section>
 
-<div class="callout"><p><strong>Where it stands:</strong> steps 1–5 are done and verified. Step 7 (alerts) is half done: the failed-runs alert exists but needed its threshold fixed, and Trigger.dev can't alert on failed deploys for new projects. Step 6, the switchover, hasn't happened. The code is on a branch, not yet merged.</p></div>
+<div class="callout"><p><strong>Where it stands:</strong> steps 1–5 are done and verified. Step 6, the switchover, is half done: the live schedules are deployed on Trigger.dev, but Production can't see the rows-only login yet, so the guard refuses every live run, and the pull request that takes the crons off Vercel isn't merged. Offers are off, so nothing is sent either way. Step 7 (alerts) is half done too: the failed-runs alert exists but needed its threshold fixed, and Trigger.dev can't alert on failed deploys for new projects.</p></div>
 
 <h2>The project</h2>
 <p>colin.chat is a Python WSGI app on Vercel. Visitors chat with it; behind it are a few jobs that write emails: one offering top leads an intro to a sponsor company, a weekly report to each sponsor, a bounce checker, and two cold-email jobs (invites, match suggestions) that are switched off. State lives in Turso (hosted SQLite), and the leads are in MotherDuck.</p>
@@ -306,7 +306,20 @@ $ turso db tokens create colin-ai-shadow</code></pre>
   </div></li>
   <li><div>
       <h3>Switch over</h3>
-      <p>Not done yet. It waits on turning offers on in dry mode in production, so the compare has something to measure, and on a preview build proving Vercel ignores the Trigger.dev files.</p>
+      <q class="said">Get it live.</q>
+      <p>First the agent fixed what the earlier runs had shown. With offers off in production, the copy picked three people while live picked none, so the enforced daily compare would have failed every day. Now the copy follows live's switches (off, paused, stopped) and picks nobody when live skips. Then it asked whether offers should stay off after the switch:</p>
+      <q class="said">Yes, offers stay off.</q>
+      <p>The rest of the switchover:</p>
+      <ol>
+        <li><strong>A rows-only login on live.</strong> I made the token myself:
+      <pre><code>$ turso db tokens create colin-ai-prod -p all:data_read,data_add,data_update,data_delete</code></pre>
+          The first try used <code>data_insert</code>. Turso's CLI accepted it, and the server only rejected it when the token was used (<code>unknown variant data_insert</code>). With <code>data_add</code>, the agent proved the login: a probe write was allowed (and rolled back), and CREATE was refused.</li>
+        <li><strong>A pull request</strong> with two commits: the pipeline, then one that removes <code>crons</code> from <code>vercel.json</code>. Vercel's preview build listed the Trigger.dev files as ignored and built only the Python app.</li>
+        <li><strong>The live schedules, deployed</strong> as version <code>20261204.2</code>: offers every 15 minutes from 8:00 to 16:45 Pacific on weekdays, the report on Mondays at 9:00, bounces at five past each hour, and the compare at 18:00 with <code>--enforce</code>. The deploy log confirmed the one synced variable this time.</li>
+        <li><strong>The merge was mine.</strong> The session's permission rules blocked the agent from merging, so it asked me to merge with a merge commit, and to add <code>LIVE_ROWS_TOKEN</code> as a Secret in Production before 8:00.</li>
+      </ol>
+      <q class="said">Done, verify.</q>
+      <p>It wasn't done. The pull request was still open, so Vercel still owned the crons. The 8:00 and 8:15 live <code>offers</code> runs had failed with <q>[guard] REFUSED: live-rows needs LIVE_DATABASE_URL and LIVE_ROWS_TOKEN</q>: Production couldn't see the token. The live database was untouched: no heartbeat, no offers, nothing sent. The guard did its job, but by noon it had refused 17 <code>offers</code> runs and the <code>bounces</code> runs too, each one a failed run for the alert.</p>
   </div></li>
   <li><div>
       <h3>Alerts</h3>
@@ -339,7 +352,8 @@ $ turso db tokens create colin-ai-shadow</code></pre>
     <p class="ask"><strong>Ask:</strong> a closing summary: tasks, schedules (with the next run time), and synced variable names.</p></div>
   <div class="ticket"><h3><span class="pill mid">Medium</span> Schedules go live the moment you deploy</h3>
     <p>For "build it beside the old one" you want to deploy, test by hand, then turn schedules on. Declarative schedules can't be disabled in the dashboard, so the agent worked out when each would first fire (8:14 the next morning) and relied on the login check to refuse anything early.</p>
-    <p class="ask"><strong>Ask:</strong> <code>active: false</code> on <code>schedules.task</code>, or <code>deploy --schedules=off</code>.</p></div>
+    <p>It bit at switchover. The live schedules went out before the Production secret they needed was visible, so from 8:00 every run failed at the login check, every 15 minutes. That was safe, but it was noise, and with the alert threshold fixed it would have been an alert every 15 minutes.</p>
+    <p class="ask"><strong>Ask:</strong> <code>active: false</code> on <code>schedules.task</code>, or <code>deploy --schedules=off</code>. Also let a task declare the environment variables it needs, and warn at deploy time when they're missing in that environment.</p></div>
   <div class="ticket"><h3><span class="pill mid">Medium</span> <code>python.runScript</code> behaviour is only in the source</h3>
     <p>The docs don't say a non-zero exit throws. It does, with the script's stdout and stderr in the error, which the agent found by reading the package. That's the right behaviour, but it means anything a script prints on failure ends up in the run's error and logs, so print carefully. It's also not stated that <code>scripts</code> globs copy any file, not just <code>.py</code>; we needed config folders too, and it worked.</p>
     <p class="ask"><strong>Ask:</strong> document both, and the image's Python version.</p></div>
@@ -361,6 +375,7 @@ $ turso db tokens create colin-ai-shadow</code></pre>
   <li><strong>Disconnecting also took the database away from preview deploys.</strong> Chats on preview links fail until preview gets its own variables.</li>
   <li><strong>Offers had never been switched on in production.</strong> Every 15-minute cron run was a no-op, so there was nothing real to compare against.</li>
   <li><strong>Turso's CLI wants the org's slug, not its display name.</strong> <code>turso org switch personal</code> didn't switch; the slug did.</li>
+  <li><strong>Turso's CLI accepts permission names that don't exist.</strong> A token made with <code>data_insert</code> was created without complaint and failed on first use. The right name is <code>data_add</code>.</li>
 </ol>
 
 <h3>Mistakes the agent made</h3>
@@ -372,6 +387,7 @@ $ turso db tokens create colin-ai-shadow</code></pre>
   <li><strong>It kept only the last 40 lines of the deploy log</strong>, so it couldn't confirm the synced variable.</li>
   <li><strong>It told me Alerts was "in the left sidebar"</strong> without knowing where. My screenshot settled it.</li>
   <li><strong>It said it had switched the Turso CLI back to my personal org</strong> when the first attempt had silently failed. It caught that on the next check and fixed it.</li>
+  <li><strong>It deployed the live schedules before the live secret was in place.</strong> It told me to add the token before 8:00, but the safer order was the secret, a Test run, and only then the schedules.</li>
 </ol>
 
 <h3>Confusion</h3>
@@ -384,15 +400,14 @@ $ turso db tokens create colin-ai-shadow</code></pre>
 
 <h2>Still open at the time of writing</h2>
 <ul class="plain">
+  <li>Finish the switchover: add <code>LIVE_ROWS_TOKEN</code> in Production, Test <code>check-logins</code> and <code>offers</code>, merge the pull request, then check the heartbeat in the live database and that Vercel stops calling <code>/cron/offers</code>.</li>
   <li>Fix the alert threshold to more than 0 failed runs, and confirm a test failure reaches my inbox.</li>
-  <li>Turn offers on in dry mode in production, so the compare measures real drift.</li>
-  <li>Commit the branch, open a pull request, and check that the preview build ignores the Trigger.dev files.</li>
-  <li>Switch over (step 6), with a rows-only login on live and the old cron moved onto a copy.</li>
+  <li>Turn offers on in dry mode, now in Trigger.dev's Production environment, so the compare measures real drift. That needs the sending settings there too, and the link-signing secret must match the website's.</li>
   <li>Give preview deploys their own database, and delete the 38 old per-deploy copies.</li>
 </ul>
 
 <h2 id="prompt">A prompt you can reuse</h2>
-<p>The brief from Step 1, rewritten with everything this run taught: find the real live data first and prove it persists; check the job does anything in production; jobs that send email never send from the copy; the alert threshold; no deploy alerts; and screenshots before UI directions. It's also at <a href="migration-prompt.txt">migration-prompt.txt</a> if you'd rather fetch it.</p>
+<p>The brief from Step 1, rewritten with everything this run taught: find the real live data first and prove it persists; check the job does anything in production; jobs that send email never send from the copy; the copy follows live's on/off switches; secrets before live schedules at switchover; the alert threshold; no deploy alerts; and screenshots before UI directions. It's also at <a href="migration-prompt.txt">migration-prompt.txt</a> if you'd rather fetch it.</p>
 <div class="promptbox"><button class="copy" id="copy-prompt" type="button">Copy prompt</button><pre id="migration-prompt">Migrate [PROJECT]&#x27;s background and scheduled jobs to Trigger.dev (v4 SDK), without risking the live site.
 Follow these steps in order, and stop where a step says to. I may be on my phone: put every question and its
 choices in your message as plain text, and give every command I should paste in its own code block.
@@ -465,9 +480,17 @@ choices in your message as plain text, and give every command I should paste in 
 
 6. Switch over only when I say so.
    - The new pipeline writes live with the rows-only login. Prove it can change a row and can&#x27;t CREATE or ALTER.
-   - The old jobs keep running against a copy, with a login that can&#x27;t write live.
+     Check permission names against the provider&#x27;s docs: Turso&#x27;s CLI accepted a wrong one (data_insert, the
+     real name is data_add) and the server only rejected it when the token was used.
+   - Order matters. I add the live secret in Production and Test the live tasks first; only then deploy the
+     live schedules. A schedule whose secret is missing fails every run (safely, but it floods the alert).
+   - The old jobs keep running against a copy, with a login that can&#x27;t write live. The copy follows live&#x27;s
+     on/off switches (off, paused, stopped), so the compare doesn&#x27;t fail while live is quiet on purpose.
    - The daily compare fails when live hasn&#x27;t refreshed in 36 hours or drifts more than 5% from the old one.
    - Open a pull request and check the preview build; don&#x27;t push to the main branch or merge unless I say so.
+     If you can&#x27;t merge, tell me which merge option to pick.
+   - After the switch, verify the first scheduled live run by reading the database (a heartbeat row it writes
+     every run), and that the old host stopped calling its cron routes.
    - Write down how to undo the switch.
 
 7. Alerts.

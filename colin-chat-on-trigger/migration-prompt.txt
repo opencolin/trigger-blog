@@ -70,9 +70,17 @@ choices in your message as plain text, and give every command I should paste in 
 
 6. Switch over only when I say so.
    - The new pipeline writes live with the rows-only login. Prove it can change a row and can't CREATE or ALTER.
-   - The old jobs keep running against a copy, with a login that can't write live.
+     Check permission names against the provider's docs: Turso's CLI accepted a wrong one (data_insert, the
+     real name is data_add) and the server only rejected it when the token was used.
+   - Order matters. I add the live secret in Production and Test the live tasks first; only then deploy the
+     live schedules. A schedule whose secret is missing fails every run (safely, but it floods the alert).
+   - The old jobs keep running against a copy, with a login that can't write live. The copy follows live's
+     on/off switches (off, paused, stopped), so the compare doesn't fail while live is quiet on purpose.
    - The daily compare fails when live hasn't refreshed in 36 hours or drifts more than 5% from the old one.
    - Open a pull request and check the preview build; don't push to the main branch or merge unless I say so.
+     If you can't merge, tell me which merge option to pick.
+   - After the switch, verify the first scheduled live run by reading the database (a heartbeat row it writes
+     every run), and that the old host stopped calling its cron routes.
    - Write down how to undo the switch.
 
 7. Alerts.
