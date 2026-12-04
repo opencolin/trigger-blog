@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>colin.chat on Trigger.dev</title>
+<meta name="description" content="Moving an AI connector's email jobs to Trigger.dev step by step: every prompt, the database that reset on every deploy, product feedback, and a reusable migration prompt.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,600&display=swap">
+<style>
+/* Layout: one reading column, a run log down the margin of the steps, feedback set apart as tickets. */
+:root {
+  --bg: #f6f7f5; --surface: #ffffff; --fg: #1b2420; --muted: #5d6a64; --rule: #d9dfdb;
+  --accent: #1f6f5c; --accent-soft: #e2efe9; --warn: #9a5b12; --warn-soft: #f6ecdc; --bad: #a33a2f; --bad-soft: #f6e3e0;
+  --code-bg: #eef1ee;
+  --f-display: "Fraunces", Georgia, serif;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121815; --surface: #19211d; --fg: #e3e9e5; --muted: #98a59f; --rule: #2c3732;
+  --accent: #6cc4a8; --accent-soft: #1d3029; --warn: #e0a95c; --warn-soft: #33281a; --bad: #ef8a7e; --bad-soft: #3a2220;
+  --code-bg: #1f2925; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #121815; --surface: #19211d; --fg: #e3e9e5; --muted: #98a59f; --rule: #2c3732;
+  --accent: #6cc4a8; --accent-soft: #1d3029; --warn: #e0a95c; --warn-soft: #33281a; --bad: #ef8a7e; --bad-soft: #3a2220;
+  --code-bg: #1f2925; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font: 16px/1.65 var(--f-body); }
+main { max-width: 44rem; margin: 0 auto; padding-block: 3rem 5rem;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { text-wrap: balance; line-height: 1.2; }
+h1 { font: 600 clamp(2rem, 6vw, 2.9rem)/1.1 var(--f-display); margin: .4rem 0 1rem; letter-spacing: -.01em; }
+h2 { font: 600 1.55rem/1.25 var(--f-display); margin: 3.2rem 0 .8rem; }
+h3 { font-size: 1.05rem; font-weight: 600; margin: 1.8rem 0 .4rem; }
+p, li { max-width: 65ch; }
+a { color: var(--accent); }
+.kicker { font: 500 .78rem var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 1.12rem; color: var(--fg); }
+.meta { color: var(--muted); font-size: .9rem; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: .7rem 0; margin: 1.6rem 0; display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; }
+code, .mono { font-family: var(--f-mono); font-size: .88em; }
+code { background: var(--code-bg); padding: .1em .35em; border-radius: 4px; }
+pre { background: var(--code-bg); padding: .9rem 1rem; border-radius: 6px; overflow-x: auto; font: .84rem/1.55 var(--f-mono); }
+pre code { background: none; padding: 0; }
+.tablewrap { overflow-x: auto; margin: 1rem 0; }
+table { border-collapse: collapse; width: 100%; font-size: .92rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: .5rem .6rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-weight: 600; color: var(--muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; }
+td.num, th.num { text-align: right; }
+
+/* Prompts: the user's own words, as a transcript */
+.prompts { list-style: none; padding: 0; margin: 1.2rem 0; display: grid; gap: .55rem; }
+.prompts li { display: grid; grid-template-columns: 5.2rem 1fr; gap: .8rem; max-width: none; }
+.prompts time { font: .8rem/1.9 var(--f-mono); color: var(--muted); }
+.prompts q { quotes: none; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: .45rem .75rem; display: block; min-width: 0; overflow-wrap: anywhere; }
+.prompts .note { display: block; color: var(--muted); font-size: .85rem; margin-top: .25rem; }
+
+/* Steps: a real sequence, so numbered */
+ol.steps { counter-reset: s; list-style: none; padding: 0; margin: 1.2rem 0; display: grid; gap: 1.4rem; }
+ol.steps > li { counter-increment: s; display: grid; grid-template-columns: 2.2rem 1fr; gap: .9rem; max-width: none; }
+ol.steps > li::before { content: counter(s); font: 600 1.05rem/1.6 var(--f-mono); color: var(--accent); text-align: right; }
+ol.steps > li > div { min-width: 0; }
+ol.steps h3 { margin: 0 0 .25rem; }
+
+/* Feedback tickets: severity in form, not just words */
+.tickets { display: grid; gap: .9rem; margin: 1.2rem 0; }
+.ticket { background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: .9rem 1rem; min-width: 0; }
+.ticket h3 { margin: 0 0 .35rem; display: flex; gap: .6rem; align-items: baseline; flex-wrap: wrap; }
+.ticket p { margin: .35rem 0; }
+.pill { font: 500 .7rem var(--f-mono); letter-spacing: .06em; text-transform: uppercase; padding: .15rem .45rem; border-radius: 3px; white-space: nowrap; }
+.pill.high { background: var(--bad-soft); color: var(--bad); }
+.pill.mid { background: var(--warn-soft); color: var(--warn); }
+.pill.low { background: var(--accent-soft); color: var(--accent); }
+.ask { font-size: .92rem; color: var(--muted); }
+.ask strong { color: var(--fg); font-weight: 600; }
+
+q.said { quotes: none; display: block; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: .5rem .8rem; margin: .4rem 0 .6rem; font-size: .95rem; overflow-wrap: anywhere; max-width: 65ch; }
+q.said time { display: block; font: .74rem var(--f-mono); color: var(--muted); letter-spacing: .04em; margin-bottom: .1rem; }
+.promptbox { position: relative; margin: 1rem 0; }
+.promptbox pre { white-space: pre-wrap; overflow-wrap: anywhere; padding-top: 2.6rem; max-height: 32rem; overflow-y: auto; border: 1px solid var(--rule); }
+.copy { position: absolute; top: .55rem; right: .55rem; font: 500 .8rem var(--f-body); background: var(--accent); color: var(--bg); border: 0; border-radius: 4px; padding: .35rem .7rem; cursor: pointer; }
+.copy:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+.callout { background: var(--accent-soft); border-radius: 6px; padding: .9rem 1rem; margin: 1.4rem 0; }
+.callout p { margin: 0; }
+ul.plain { padding-left: 1.2rem; }
+ul.plain li { margin: .3rem 0; }
+footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule); color: var(--muted); font-size: .88rem; }
+@media (max-width: 480px) {
+  .prompts li { grid-template-columns: 1fr; gap: .15rem; }
+  ol.steps > li { grid-template-columns: 1.6rem 1fr; gap: .6rem; }
+}
+
+/* The prompts as typed */
+pre.typed { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 32rem; overflow-y: auto; border: 1px solid var(--rule); border-left: 3px solid var(--accent); }
+blockquote { margin: .5rem 0 1rem; background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--accent); border-radius: 6px; padding: .5rem .9rem; font-size: .95rem; overflow-wrap: anywhere; }
+blockquote p, blockquote li { max-width: none; margin: .35rem 0; }
+blockquote ol, blockquote ul { padding-left: 1.3rem; }
+main > ol > li, main > ul > li { margin: .35rem 0; }
+</style>
+
+<main>
+  <div class="kicker">Build log · December 4, 2026</div>
+  <h1>colin.chat on Trigger.dev, and the database that reset on every deploy</h1>
+  <p class="lede">The third migration with the same prompt. colin.chat is a Boardy-style AI connector: a chat page plus background jobs that email people. Moving its jobs to Trigger.dev turned up something worse than a flaky cron: production had no stable database at all. Every prompt I gave the agent is below, word for word, with every pitfall, wrong turn and mistake, written up as product feedback for the Trigger.dev team.</p>
+
+  <div class="meta">
+    <span>Colin Lowenberg</span>
+    <span>Agent: Claude Code (Opus 5.5)</span>
+    <span>Trigger.dev SDK 4.9.1</span>
+    <span>December 3–4, 2026, about two hours</span>
+  </div>
+
+<div class="callout"><p><strong>Where it stands:</strong> steps 1–5 are done and verified. Step 7 (alerts) is half done: the failed-runs alert exists but needed its threshold fixed, and Trigger.dev can't alert on failed deploys for new projects. Step 6, the switchover, hasn't happened. The code is on a branch, not yet merged.</p></div>
+
+<h2>The project</h2>
+<p>colin.chat is a Python WSGI app on Vercel. Visitors chat with it; behind it are a few jobs that write emails: one offering top leads an intro to a sponsor company, a weekly report to each sponsor, a bounce checker, and two cold-email jobs (invites, match suggestions) that are switched off. State lives in Turso (hosted SQLite), and the leads are in MotherDuck.</p>
+<p>Two Vercel crons drove it: <code>/cron/offers</code> every 15 minutes, and <code>/cron/offer-report</code> on Monday mornings. Both are routes on the website itself.</p>
+
+<h2>Before and after</h2>
+<div class="tablewrap"><table>
+<thead><tr><th></th><th>Before</th><th>After</th></tr></thead>
+<tbody>
+<tr><td>Production database</td><td>A fresh, empty Turso branch for every deploy. State (chats, opt-outs, the contact log, offer history) vanished on each deploy, and the copies were piling up toward the integration's 100-database limit (38 so far)</td><td>One stable database, set by hand for Production</td></tr>
+<tr><td>How often the offers job wakes</td><td>96 times a day, nights and weekends included, mostly to skip</td><td>A schedule in Pacific time that only runs during weekday sending hours</td></tr>
+<tr><td>Who can change the data</td><td>Every job used the website's full-access token, which can also drop tables</td><td>Each task names its login and proves it before running: read-only on live, full on the copy, rows-only on live after switchover</td></tr>
+<tr><td>A failed run</td><td>A line in Vercel's runtime logs, no retry, no alert</td><td>A failed run, which an alert covers. A wrong or missing login also fails the run.</td></tr>
+<tr><td>A second opinion</td><td>None</td><td>A copy pipeline picks who it would email one minute before each live run, and a daily compare checks one against the other</td></tr>
+<tr><td>Schema setup</td><td>The job's command line ran every CREATE and ALTER on each run</td><td>Skipped when every table, column and index exists; tested under a login that may not change the schema</td></tr>
+<tr><td>Email safety in testing</td><td>Dry mode was an environment setting</td><td>The copy pipeline forces dry mode in code, and uses a "list only" mode that makes no model calls and sends nothing</td></tr>
+</tbody>
+</table></div>
+<p>The first row wasn't on the plan. The migration needed a copy of "the live data", and looking for it showed there wasn't any.</p>
+
+<h2>Every prompt, in order</h2>
+<p>Some of these are buttons I clicked in the agent's "next step" box, which send their label as my reply. The <code>$</code> lines are commands I ran myself in the session's terminal; their output, which held tokens, was masked before the agent saw it. The project ref and account names are left out.</p>
+<ol class="prompts">
+  <li><time>1</time><q>The migration brief, pasted into another session that handed it to this one. It is quoted in full under Step 1.</q></li>
+  <li><time>2</time><q>colin.chat / boardy clone<br>trigger project ref proj_[redacted]<span class="note">My answer when the agent asked which repo I meant.</span></q></li>
+  <li><time>3</time><q>Approve, start step 2</q></li>
+  <li><time>4</time><q>Done, logged in<span class="note">After running <code>turso auth login</code> myself.</span></q></li>
+  <li><time>5</time><q>Yes, walk me through it<span class="note">To "fix production to use one stable Turso database first?"</span></q></li>
+  <li><time>6</time><q>$ turso org switch [vercel-turso-org]</q></li>
+  <li><time>7</time><q>$ turso db create colin-ai-prod --group [group]</q></li>
+  <li><time>8</time><q>$ turso db show colin-ai-prod --url</q></li>
+  <li><time>9</time><q>$ turso db tokens create colin-ai-prod</q></li>
+  <li><time>10</time><q>i can't figure out the step 2 it won't let me untick production.</q></li>
+  <li><time>11</time><q>still can't disconnect it from the project</q></li>
+  <li><time>12</time><q>Yes, disconnect it</q></li>
+  <li><time>13</time><q>Done, check it</q></li>
+  <li><time>14</time><q>what are you trying to say?</q></li>
+  <li><time>15</time><q>Yes, step 4</q></li>
+  <li><time>16</time><q>$ turso db tokens create colin-ai-prod --read-only</q></li>
+  <li><time>17</time><q>$ turso db tokens create colin-ai-shadow</q></li>
+  <li><time>18</time><q>Done, verify</q></li>
+  <li><time>19</time><q>Set up alerts</q></li>
+  <li><time>20</time><q>where is the alert?</q></li>
+  <li><time>21</time><q>let's write a blog post with a step-by-step instructions that we followed converting the site to trigger.dev, showing the improvements, and including every prompt i've said to you, and document all the pitfalls and confusion and errors and mistakes, that way we can have good product feedback for the trigger.dev founders let's update our blog post with a step-by-step including every prompt i've said to you, and document all the pitfalls and confusion and errors and mistakes, that way we can have good product feedback for the trigger.dev founders let's add a prompt to the blog post that will help other setup their migration to trigger. i'll use it on another project to test it<br><br>commit the blog post to this repo : https://github.com/opencolin/trigger-blog<br><br>and publish it as a github page</q></li>
+  <li><time>22</time><q>[Two screenshots: the Logs page, and the alert I had created]<span class="note">Sent while the agent was writing this post. They showed where Alerts lives, and that my alert would never fire.</span></q></li>
+</ol>
+
+<h2>Step 1: Plan first, change nothing</h2>
+<p>The brief, as I pasted it:</p>
+<pre class="typed">Migrate this project&#x27;s background and scheduled jobs to Trigger.dev (v4 SDK), without risking the live site. Follow these steps in order, and stop where a step says to.
+
+1. **Plan first; change nothing yet.**
+   - List every job: cron functions (for example `crons` in `vercel.json`), GitHub Actions workflows that fetch or commit data, scripts run by hand (`scripts/`), and pages that fetch from slow sources when a visitor loads them.
+   - For each job: what it reads, what it writes, how often it runs, how long it runs, and what happens today when it fails.
+   - Say which ones Trigger.dev should run and which should stay where they are. Trigger.dev runs jobs, not the website.
+   - Check Trigger.dev&#x27;s current docs and pricing, and say which plan the number of schedules needs.
+   - **Stop and show Colin the plan before building anything.**
+
+2. **Build the new version beside the old one, not instead of it.**
+   - Give the new pipeline its own copy of the data: a separate database schema or branch.
+   - Use a database login that can read the live data but gets &quot;permission denied&quot; if it writes to it. Prove that with a real query.
+   - Every task checks which login it connected as, and refuses to run as any other.
+   - Reuse the existing job code: call it from Trigger.dev tasks rather than rewriting it.
+   - Run existing Python with `@trigger.dev/python` (`python.runScript` plus the `pythonExtension` build extension).
+   - Data files that a job commits to git move into a database table, served by an API route that falls back to the old file.
+   - Find any job code that runs CREATE or ALTER on every run. That needs the table owner, so make it skip the setup when the tables already exist.
+
+3. **Prove it locally before Trigger.dev is involved.**
+   - Write a script that runs the same steps as the tasks, against the new copy.
+   - Add a compare step: counts per section and per source, rows found on one side only, and how fresh each data file is.
+   - Show Colin the comparison.
+
+4. **Set up Trigger.dev.**
+   - Colin creates the account and project himself. First run `npx trigger.dev whoami` to see whether the CLI is already logged in, then ask Colin for the project ref.
+   - Use `syncEnvVars` only for the one database address the tasks need.
+   - For any other secret (API tokens), tell Colin to add it in the dashboard by hand, as a Secret, with the narrowest scope that works. Never upload a token from the shell.
+   - Deploy with `npx trigger.dev deploy`.
+
+5. **Test it.**
+   - The CLI can&#x27;t start a run yet, so ask Colin to click Test on each task in the dashboard. Tell him exactly where it is: Tasks in the sidebar, or the Test page.
+   - Verify each run by reading what it wrote in the database. Don&#x27;t trust the run status alone.
+   - Don&#x27;t read the CLI&#x27;s stored login token to call the API yourself.
+
+6. **Switch over only when Colin says so.**
+   - Then the new pipeline writes the live data, with a login that can change rows but can&#x27;t drop or alter tables.
+   - The old jobs keep running, but against a copy, with a login that can&#x27;t write to the live data.
+   - Each job refuses to run without its own login.
+   - Keep the daily comparison running. Make it fail when the live pipeline hasn&#x27;t refreshed in 36 hours, or drifts more than 5% from the old one, so Trigger.dev&#x27;s failure alert covers it.
+   - Explain how to undo the switch.
+
+7. **Alerts.** Walk Colin through creating an alert in the dashboard for failed task runs and failed deploys. That has to be done by hand.
+
+**Throughout:**
+- Never print or commit secrets or database addresses.
+- Quote values in `.env` files, because connection strings often contain `&amp;`.
+- At each step, say what you verified and what you didn&#x27;t.</pre>
+<p>The session that relayed it added some background: the folder it was running in was the event-leads repo, and two other repos had been worked on that day. "This project" was ambiguous, and the brief said to ask if so.</p>
+<p><strong>What happened.</strong> The agent started in the leads repo, found no crons, no workflows and no schedulers, and stopped to ask instead of planning. It listed where the brief's kinds of jobs actually lived: a GitHub Action in colinslist, Vercel crons in colin-ai, and a GitHub Action in a third repo. I answered with prompt 2.</p>
+<p>For colin-ai, the agent read the cron routes, the job functions and the last day of Vercel runtime logs (every <code>/cron/offers</code> call returned 200, every 15 minutes). The plan it showed me:</p>
+<ul class="plain">
+  <li><strong>Move to Trigger.dev:</strong> sponsor offers, the weekly report, and the bounce check as its own task (until then it only ran as a side step of offers).</li>
+  <li><strong>Tasks with no schedule:</strong> the two cold-email jobs, so there's a Test button and logs without turning them on.</li>
+  <li><strong>Stay put:</strong> the chat, search and listing lookups (they are the website), and the lead imports (run by hand upstream).</li>
+  <li><strong>Doesn't apply:</strong> no job here commits files to git, so the "move files into a table" step was dropped.</li>
+  <li><strong>Plan:</strong> five schedules fit the Free plan's ten. The agent recommended Hobby ($10) for 7-day logs on a job that sends email.</li>
+</ul>
+<p>It also listed five risks it had found in the code. Three mattered later: the jobs send real email, so the copy must never send; links in the emails are signed, so the tasks need the website's signing secret at switchover; and the setup code reruns CREATE and ALTER whenever a hash of its own source changes, so two different code versions (Vercel and Trigger.dev) would keep triggering it.</p>
+
+<h2>Step 2: Build it beside the old one</h2>
+<p>The agent worked in a separate git worktree on a new branch, so my checkout and the live site were untouched. It wrote:</p>
+<ul class="plain">
+  <li>A schema check: setup is skipped when every table, column and index already exists. The list of what should exist comes from running the real setup function against a scratch SQLite file, so it can't drift. A test uses SQLite's authorizer to deny CREATE and ALTER, the way a rows-only login would, and proves the job still starts.</li>
+  <li><code>trigger/py/jobs.py</code>, the one entry point for every task. It checks the login, refreshes the copy from live, records the copy's picks, compares, or runs an existing <code>app.py</code> command under a checked login.</li>
+  <li>The Trigger.dev config, with the tasks calling <code>python.runScript</code>.</li>
+</ul>
+<p>The login check is the part I'd reuse anywhere. Turso has fine-grained tokens, so behaviour is tested, not assumed:</p>
+<pre><code class="language-python">def check(role):
+    conn, tok = connect(role)            # refuses if the login is missing, or the copy's address is live's
+    write_refused = denied(conn, WRITE_PROBE)   # an INSERT, always rolled back
+    ddl_refused = denied(conn, DDL_PROBE)       # a CREATE TABLE, dropped again if allowed
+    want = {'shadow': (False, False), 'live-ro': (True, True), 'live-rows': (False, True)}[role]
+    if (write_refused, ddl_refused) != want:
+        die(f'login is not {role}')</code></pre>
+<p>Then it hit the wall: the Turso CLI wasn't logged in. I logged in (prompt 4), and the agent listed the databases in the Vercel-managed Turso org.</p>
+<h3>The database that reset on every deploy</h3>
+<p>There were 39 databases. One was the integration's main database, which had never been read or written and had no tables. The other 38 were named <code>dpl-…</code>, one per Vercel deployment, each branched from that empty main database. Two of them matched the production deployment IDs in the cron logs. The previous production database held 2 chat sessions; the current one held none.</p>
+<p>So every deploy started the live bot on an empty database. Nothing important had been lost yet (offers were off, and there were no opt-outs), but once offers went on, the opt-out list and the "never email the same person twice" rules would have reset with every push to <code>main</code>.</p>
+<p>The agent stopped and told me. Fixing it took longer than the whole migration so far:</p>
+<ol>
+  <li>I created a stable database, <code>colin-ai-prod</code>, and a token for it (prompts 6–9).</li>
+  <li>The agent told me to untick Production on the integration's project connection in Vercel. I couldn't (prompt 10).</li>
+  <li>It told me to disconnect the project from the integration instead. I couldn't do that either (prompt 11).</li>
+  <li>It found <code>vercel integration resource disconnect</code> in the CLI, asked, and ran it (prompt 12). That worked first time, and the integration's variables disappeared from the project.</li>
+  <li>I added <code>TURSO_DATABASE_URL</code> and <code>TURSO_AUTH_TOKEN</code> for Production by hand and redeployed (prompt 13).</li>
+</ol>
+<p>The agent then checked: <code>colin-ai-prod</code> had the app's 17 tables and its schema version after one page load, and no new <code>dpl-…</code> database appeared for that deploy.</p>
+<p>Then the copy: <code>colin-ai-shadow</code>, made from <code>colin-ai-prod</code>, plus a read-only token on live and a full token on the copy, written straight into a gitignored file and never printed. The proof the brief asked for, a real INSERT with the read-only login, came back with:</p>
+<pre>OperationalError Operation was blocked: SQL write operations are forbidden (current session doesn't have write permission)</pre>
+
+<h2>Step 3: Prove it locally</h2>
+<p><code>sh trigger/local.sh</code> runs the same steps as the tasks: check both logins, refresh the copy, record its picks, compare.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Sponsor</th><th class="num">Wave</th><th class="num">Live</th><th class="num">Copy</th></tr></thead>
+<tbody>
+<tr><td>Sponsor A</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr>
+<tr><td>Sponsor B</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr>
+<tr><td>Sponsor C</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr>
+<tr><td><strong>Total</strong></td><td></td><td class="num">0</td><td class="num">3</td></tr>
+</tbody>
+</table></div>
+<p>The pipeline works end to end, and the comparison is meaningless for now. Live offered nobody because offers were never turned on in production: there was no setting for it in Vercel, so the app used its default, off. The agent found that by listing the project's variable names. A drift check needs live to produce something, at least in dry mode, before switchover.</p>
+<p>It also confirmed nothing was sent (the copy's outbox, offers and held tables were empty) and live was unchanged.</p>
+
+<h2>Step 4: Deploy</h2>
+<p><code>npx trigger.dev deploy</code> built and deployed version <code>20261204.1</code> in a few minutes. Only the copy's address went through <code>syncEnvVars</code>. For everything else the agent gave me a table: the live address, <code>TENANT</code>, and three Secrets (a read-only token on live, a token for the copy, and a MotherDuck read-scaling token). I made the Turso tokens myself (prompts 16–17) and pasted them into the dashboard.</p>
+
+<h2>Step 5: Test</h2>
+<p>I clicked Test on four tasks. The agent checked each one against the databases, and read statuses with <code>npx trigger.dev runs list</code> and <code>runs get</code>:</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Task</th><th>Status</th><th>Checked in the database</th></tr></thead>
+<tbody>
+<tr><td><code>check-logins</code></td><td>Completed, 5 s</td><td>No probe rows or probe tables left on either side</td></tr>
+<tr><td><code>refresh-shadow</code></td><td>Completed, 15 s</td><td>A new refresh row in the copy</td></tr>
+<tr><td><code>shadow-offers</code></td><td>Completed, 35 s</td><td>A refresh, then three picks, one per sponsor</td></tr>
+<tr><td><code>offers</code></td><td>Failed, on purpose</td><td><q>[guard] REFUSED: live-rows needs LIVE_DATABASE_URL and LIVE_ROWS_TOKEN; this job has no login of its own</q>. Live unchanged.</td></tr>
+</tbody>
+</table></div>
+
+<h2>Step 6: Switch over</h2>
+<p>Not done yet. It waits on turning offers on in dry mode in production, so the compare has something to measure, and on a preview build proving Vercel ignores the Trigger.dev files.</p>
+
+<h2>Step 7: Alerts</h2>
+<p>Alerts are under <strong>Observability</strong> in the sidebar, per environment. I created one with Ask Trigger, the dashboard's assistant. It came out as "Failed runs above 50 on all runs": more than 50 failed runs in 10 minutes. For jobs that run a few times a day that never fires, even though its counter already showed my test failure (1 / 50). The fix is to edit the threshold to more than 0.</p>
+<p>There's no way to alert on a failed deploy in a new project. The docs list "Deployment failure" only as a legacy alert, with its replacement "Coming soon".</p>
+
+<h2>Pitfalls, confusion, errors and mistakes</h2>
+<h3>Feedback for Trigger.dev</h3>
+<div class="tickets">
+  <div class="ticket"><h3><span class="pill high">High</span> The CLI can't start a run</h3>
+    <p>Every test needed me to click in the dashboard. In an agent-driven migration this is the one step that stops and waits for a human, and the agent can't retry on its own after a fix. <code>runs list</code> and <code>runs get</code> were excellent for checking results; there's just no way to start one.</p>
+    <p class="ask"><strong>Ask:</strong> <code>trigger.dev trigger &lt;task-id&gt; --payload '{}' --env prod</code>, with the same permissions as a dashboard Test.</p></div>
+  <div class="ticket"><h3><span class="pill high">High</span> An Ask Trigger alert that would never fire</h3>
+    <p>The assistant drafted a failed-runs alert with a threshold of more than 50 in 10 minutes. The project runs a handful of jobs a day. Nothing on the page says "this will never fire for your volume", and the counter showing 1 / 50 reads like it's working.</p>
+    <p class="ask"><strong>Ask:</strong> default "any run failing" to a threshold of more than 0, or size the default from the project's real run volume.</p></div>
+  <div class="ticket"><h3><span class="pill high">High</span> No failed-deploy alert for new projects</h3>
+    <p>The docs list "Deployment failure" as a legacy alert with "Coming soon" for its replacement, and say legacy alerts only appear if you already have them. A brand-new project can't be told its deploy failed, except by watching the terminal. The agent misread this at first and told me to create one.</p>
+    <p class="ask"><strong>Ask:</strong> a deploy-failure alert in the new system. Until then, one sentence on the Alerts page: "Deploy failures can't be alerted on yet."</p></div>
+  <div class="ticket"><h3><span class="pill mid">Mid</span> Where is Alerts?</h3>
+    <p>The docs say "the Alerts page in the dashboard" but not where. It's under Observability, which my sidebar had scrolled past. My prompt 20 was literally "where is the alert?". The agent couldn't answer from the docs either and guessed.</p>
+    <p class="ask"><strong>Ask:</strong> name the sidebar section in the docs, and print a link to Alerts at the end of the first deploy, next to the Test link.</p></div>
+  <div class="ticket"><h3><span class="pill mid">Mid</span> The deploy log has no summary</h3>
+    <p>The deploy prints hundreds of Docker layer lines, then "Deployment completed successfully" and a Test link. It doesn't say which tasks it found, which schedules it created or changed, or which variables <code>syncEnvVars</code> set. The agent kept only the tail of the log and couldn't tell me whether the one synced variable had arrived. I had to check by hand.</p>
+    <p class="ask"><strong>Ask:</strong> a closing summary: tasks, schedules (with the next run time), and synced variable names.</p></div>
+  <div class="ticket"><h3><span class="pill mid">Mid</span> Schedules go live the moment you deploy</h3>
+    <p>For "build it beside the old one" you want to deploy, test by hand, then turn schedules on. Declarative schedules can't be disabled in the dashboard, so the agent worked out when each would first fire (8:14 the next morning) and relied on the login check to refuse anything early.</p>
+    <p class="ask"><strong>Ask:</strong> <code>active: false</code> on <code>schedules.task</code>, or <code>deploy --schedules=off</code>.</p></div>
+  <div class="ticket"><h3><span class="pill mid">Mid</span> <code>python.runScript</code> behaviour is only in the source</h3>
+    <p>The docs don't say a non-zero exit throws. It does, with the script's stdout and stderr in the error, which the agent found by reading the package. That's the right behaviour, but it means anything a script prints on failure ends up in the run's error and logs, so print carefully. It's also not stated that <code>scripts</code> globs copy any file, not just <code>.py</code>; we needed config folders too, and it worked.</p>
+    <p class="ask"><strong>Ask:</strong> document both, and the image's Python version.</p></div>
+  <div class="ticket"><h3><span class="pill low">Low</span> Smaller things</h3>
+    <ul class="plain">
+      <li><code>https://trigger.dev/docs/python</code> is a 404.</li>
+      <li>Three <code>UndefinedVar</code> Docker warnings on every deploy (<code>$SSL_CERT_FILE</code>, <code>$REQUESTS_CA_BUNDLE</code>, <code>$PIP_CERT</code>). They aren't ours and they look like a problem.</li>
+      <li><code>syncEnvVars</code> is built for secret stores. Syncing one plain address took a whole build extension.</li>
+      <li>The Free plan's one alert destination and one day of logs are tight for a job that sends email.</li>
+    </ul></div>
+  <div class="ticket"><h3><span class="pill low">Worked well</span> Worth keeping</h3>
+    <p><code>whoami</code>; the deploy printing a direct link to the Test page; <code>runs list</code> and <code>runs get</code>, which let the agent verify runs without touching my token; the Python running the app's existing command line unchanged; per-task <code>maxDuration</code> and retries for jobs that must not repeat a send.</p></div>
+</div>
+
+<h3>Not Trigger.dev, but it cost the most time</h3>
+<ol>
+  <li><strong>Vercel's Turso integration gave every production deployment its own empty database.</strong> Production state reset on each deploy, and the database count was heading for the integration's 100 limit, after which deploys could fail.</li>
+  <li><strong>The dashboard wouldn't let me take Production off the integration</strong>, untick it or disconnect it. The CLI did it in one command. A CLI fallback is worth looking for before a third round of "click here".</li>
+  <li><strong>Disconnecting also took the database away from preview deploys.</strong> Chats on preview links fail until preview gets its own variables.</li>
+  <li><strong>Offers had never been switched on in production.</strong> Every 15-minute cron run was a no-op, so there was nothing real to compare against.</li>
+  <li><strong>Turso's CLI wants the org's slug, not its display name.</strong> <code>turso org switch personal</code> didn't switch; the slug did.</li>
+</ol>
+
+<h3>Mistakes the agent made</h3>
+<ol>
+  <li><strong>It started in the wrong repo.</strong> The brief said "this project" and the session was in the leads repo, which has no scheduled jobs. It asked rather than guessed, which cost one round trip and saved a wrong plan.</li>
+  <li><strong>It gave dashboard steps for screens it had never seen.</strong> "Untick Production" and "Disconnect" came from general Vercel docs, and neither worked. It should have looked for the CLI command first.</li>
+  <li><strong>It said "I'll pick up the checks automatically as soon as the build finishes" and stopped.</strong> I asked "what are you trying to say?". Waiting on a background job, it should have said plainly that the redeploy was still building and nothing was checked yet.</li>
+  <li><strong>It told me to create a "Deployment failure" alert</strong> before reading closely enough to see new projects can't.</li>
+  <li><strong>It kept only the last 40 lines of the deploy log</strong>, so it couldn't confirm the synced variable.</li>
+  <li><strong>It told me Alerts was "in the left sidebar"</strong> without knowing where. My screenshot settled it.</li>
+  <li><strong>It said it had switched the Turso CLI back to my personal org</strong> when the first attempt had silently failed. It caught that on the next check and fixed it.</li>
+</ol>
+
+<h3>Confusion</h3>
+<ul class="plain">
+  <li>The brief was written for a site with Postgres-style database roles and JSON files committed to git. colin.chat has neither: Turso tokens are per database, and nothing is committed. The agent mapped the brief onto read-only and fine-grained Turso tokens, and dropped the file step.</li>
+  <li>"Use syncEnvVars only for the one database address" didn't fit a copy pipeline that reads live and writes the copy: two addresses. The copy's was synced, and I added live's by hand.</li>
+  <li>I work over Remote Control on my phone, where the agent's question box may not show, so every question was repeated in plain text. That helped.</li>
+  <li>The token commands I ran printed tokens into the session. The app masked them before the agent saw them, which is good, but masked on my screen too, so the advice was to run them in a separate terminal.</li>
+</ul>
+
+<h2>Still open at the time of writing</h2>
+<ul class="plain">
+  <li>Fix the alert threshold to more than 0 failed runs, and confirm a test failure reaches my inbox.</li>
+  <li>Turn offers on in dry mode in production, so the compare measures real drift.</li>
+  <li>Commit the branch, open a pull request, and check that the preview build ignores the Trigger.dev files.</li>
+  <li>Switch over (step 6), with a rows-only login on live and the old cron moved onto a copy.</li>
+  <li>Give preview deploys their own database, and delete the 38 old per-deploy copies.</li>
+</ul>
+
+<h2>A prompt you can reuse</h2>
+<p>The brief from Step 1, rewritten with everything this run taught: find the real live data first and prove it persists; check the job does anything in production; jobs that send email never send from the copy; the alert threshold; no deploy alerts; and screenshots before UI directions. It's also at <a href="migration-prompt.txt">migration-prompt.txt</a> if you'd rather fetch it.</p>
+<div class="promptbox"><button class="copy" id="copy-prompt" type="button">Copy prompt</button><pre id="migration-prompt">Migrate [PROJECT]&#x27;s background and scheduled jobs to Trigger.dev (v4 SDK), without risking the live site.
+Follow these steps in order, and stop where a step says to. I may be on my phone: put every question and its
+choices in your message as plain text, and give every command I should paste in its own code block.
+
+0. Find the right project and the real live data. Change nothing.
+   - Confirm which repository and which deployed project I mean. If the folder you start in has no scheduled
+     jobs, say so and ask; don&#x27;t plan for the wrong repo.
+   - Find where production actually stores its data, and prove it persists. Read row counts (counts only) in
+     the database production is using now, and check whether the hosting integration gives each deployment its
+     own database branch. (On Vercel, the Turso integration gave every deployment, production included, a fresh
+     empty branch, so the site lost its state on every deploy.) If the live data doesn&#x27;t persist, stop and tell
+     me before anything else.
+   - Check the settings that turn the jobs on or off in production (for example a feature flag that defaults
+     to off). A job that skips every run can&#x27;t be compared with anything; tell me what it would take to make
+     it produce real output, such as a dry-run mode.
+
+1. Plan first; change nothing yet.
+   - List every job: cron functions (`crons` in vercel.json), GitHub Actions workflows that fetch or commit data,
+     timers inside the app, scripts run by hand, and pages that fetch from slow sources when a visitor loads them.
+   - For each: what it reads, what it writes (including emails or messages it sends), how often it runs, how
+     long it runs, and what happens today when it fails. Read the host&#x27;s logs for the last day of runs.
+   - Say which ones Trigger.dev should run and which stay where they are. Trigger.dev runs jobs, not the website.
+   - Read Trigger.dev&#x27;s current pricing and say which plan the number of schedules needs, and what the plan&#x27;s
+     log retention and alert destinations mean for this project.
+   - Stop and show me the plan.
+
+2. Build the new version beside the old one, not instead of it. Work in a separate git worktree or branch.
+   - Give the new pipeline its own copy of the data: a database branch, a copy, or a separate schema.
+   - Make three logins: read-only on live; full access to the copy only; and, for the switchover later, one
+     that can change rows on live but not the schema. Write tokens straight into a gitignored .env file with
+     quoted values; never print them. Prove the read-only login gets &quot;permission denied&quot; with a real INSERT
+     inside a transaction you roll back.
+   - Every task names the login it expects and checks it before doing anything: it tries a write and a
+     CREATE TABLE (rolled back or dropped again) and refuses to run if the result doesn&#x27;t match its role, if
+     its login is missing, or if the copy&#x27;s address is the live one.
+   - Jobs that send email or messages: the copy pipeline must never send. Force dry mode in code, not in env,
+     and prefer a &quot;list only&quot; mode that skips model calls too.
+   - Reuse the existing job code: call it from tasks. Run Python with @trigger.dev/python (python.runScript
+     plus pythonExtension). List every file the Python needs in `scripts` (config folders too, not just .py).
+   - Data files a job commits to git move into a database table, served by an API route that falls back to the
+     old file. Keep the old addresses working if anything else reads them.
+   - Find code that runs CREATE or ALTER on every run (including a CLI entry point). Make it skip the setup when
+     every table, column and index already exists, by reading the schema, so a rows-only login can start.
+     Add a test that denies DDL and proves the job still starts.
+   - Keep the Trigger.dev files out of the website&#x27;s build (for Vercel, .vercelignore), and say how you&#x27;ll prove
+     that on a preview build.
+
+3. Prove it locally before Trigger.dev is involved.
+   - One script runs the same steps as the tasks against the copy: check logins, refresh the copy from live,
+     run the job, compare.
+   - The compare shows counts per section and per source, rows on one side only, and how fresh each side is.
+   - Confirm nothing was sent and nothing changed on live, by reading the databases. Show me the comparison.
+
+4. Set up Trigger.dev.
+   - I create the account and project. Run `npx trigger.dev whoami` first, then ask me for the project ref.
+   - Declarative schedules go live the moment you deploy. Say when each will first fire, and time the copy&#x27;s
+     runs so they don&#x27;t collide with the old job (or run one minute before it, to predict it).
+   - Use syncEnvVars for at most one non-secret address. Keep the full deploy log and tell me which variables
+     were synced, by name.
+   - For every other value, give me a table: name, what to put in it, Secret or not, and the narrowest kind of
+     token (read-only database token, read-scaling warehouse token). I create tokens myself in a terminal and
+     add them in the dashboard. Never upload a token from the shell.
+   - Deploy with `npx trigger.dev deploy`.
+
+5. Test it.
+   - The CLI can&#x27;t start a run, so ask me to click Test on each task (Tasks in the sidebar, or the Test page link
+     the deploy prints). Include one task that should be refused for having no login, to prove the guard.
+   - Verify each run by reading what it wrote in the database, and use `npx trigger.dev runs list` and
+     `runs get &lt;id&gt;` for statuses and errors. Never read the CLI&#x27;s stored token to call the API yourself.
+
+6. Switch over only when I say so.
+   - The new pipeline writes live with the rows-only login. Prove it can change a row and can&#x27;t CREATE or ALTER.
+   - The old jobs keep running against a copy, with a login that can&#x27;t write live.
+   - The daily compare fails when live hasn&#x27;t refreshed in 36 hours or drifts more than 5% from the old one.
+   - Open a pull request and check the preview build; don&#x27;t push to the main branch or merge unless I say so.
+   - Write down how to undo the switch.
+
+7. Alerts.
+   - Alerts are under Observability in the dashboard sidebar, per environment: pick Production first.
+   - Create a runs alert that fires on any failed run (threshold &gt; 0). Check the threshold after creating it:
+     an alert drafted by &quot;Ask Trigger&quot; defaulted to &quot;&gt; 50 failed runs over 10 minutes&quot;, which never fires for
+     jobs that run a few times a day. Make sure it has a channel.
+   - New projects can&#x27;t create a failed-deploy alert (the legacy &quot;Deployment failure&quot; alert is &quot;Coming soon&quot;
+     to the new system). Say so, and suggest a CI notification if deploys run from CI.
+
+Throughout:
+- Never print or commit secrets, database addresses, account or project IDs.
+- Don&#x27;t describe dashboard screens you haven&#x27;t seen as fact. If I can&#x27;t find something, ask for a screenshot,
+  and look for a CLI command that does the same thing.
+- At each stop, say what you verified and what you didn&#x27;t.</pre></div>
+
+  <script>
+    document.getElementById("copy-prompt").addEventListener("click", async (e) => {
+      const btn = e.currentTarget, pre = document.getElementById("migration-prompt");
+      try { await navigator.clipboard.writeText(pre.textContent); btn.textContent = "Copied"; }
+      catch { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = "Selected: press ⌘C"; }
+      setTimeout(() => { btn.textContent = "Copy prompt"; }, 2500);
+    });
+  </script>
+  <footer><a href="../">All posts</a> · Written with Claude Code from the session's own record: prompts, commands, errors and run results. Tokens, database addresses, account and project IDs, and the sponsor companies' names are left out.</footer>
+</main>
+</html>
