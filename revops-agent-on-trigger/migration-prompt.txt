@@ -105,8 +105,9 @@ choices in your message as plain text, and give every command I should paste in 
 
 5. Test it, before the first scheduled run.
    - Start each task once yourself with `npx trigger.dev tasks trigger <id> --env prod --payload '...' --wait`
-     if the installed CLI has it. The docs don't say what payload a scheduled task needs: if a run fails on
-     its payload, ask me to use the dashboard's Test page, which fills one in. Include one run that should be
+     if the installed CLI has it. For a scheduled task, pass a payload shaped like a schedule's, which
+     worked on 4.9.3: {"type":"DECLARATIVE","timestamp":"<now, ISO>","timezone":"<tz>","scheduleId":
+     "manual-test","upcoming":[]}. If a run fails on its payload, ask me to use the dashboard's Test page. Include one run that should be
      refused (no login) to prove the guard.
    - Verify each run by what it produced: what it wrote in the database, or, for a job that only prints, its
      output next to the local run's. Use `runs list` and `runs get <id>`. Never read the CLI's stored token to

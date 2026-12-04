@@ -111,7 +111,7 @@ ol.steps .note { color: var(--muted); font-size: .9rem; }
   <nav class="topnav" aria-label="Site"><a href="../">← All projects</a><span><a href="https://revops-agent.vercel.app">Visit RevOps Agent Factory ↗</a></span></nav>
   <div class="kicker">Build log · December 4, 2026</div>
   <h1>RevOps Agent Factory on Trigger.dev: five Python agents on schedules in 20 minutes, with no rewrite</h1>
-  <p class="lede">The RevOps Agent Factory is nine sales and marketing agents written in Python. Each one only ran when someone typed its command. Twenty minutes after I pasted the migration prompt, five of them were deployed to Trigger.dev on schedules, each running its existing script through <code>python.runScript</code>, with no change to the agent code. <strong>None has run on Trigger.dev yet</strong>: the first is due tomorrow at 6:00 AM Pacific. This post will be updated after it runs.</p>
+  <p class="lede">The RevOps Agent Factory is nine sales and marketing agents written in Python. Each one only ran when someone typed its command. Twenty minutes after I pasted the migration prompt, five of them were deployed to Trigger.dev on schedules, each running its existing script through <code>python.runScript</code>, with no change to the agent code. An hour later the agent ran all five on Trigger.dev production from the CLI with <code>tasks trigger --wait</code>: <strong>all five completed in under half a second each</strong>, with the same output as the local run. The first scheduled run is tomorrow at 6:00 AM Pacific.</p>
 
   <div class="meta">
     <span>Colin Lowenberg</span>
@@ -133,7 +133,7 @@ ol.steps .note { color: var(--muted); font-size: .9rem; }
     <p><a href="#feedback">All feedback from this project</a> · <a href="../what-i-learned/#feedback">Feedback across all projects</a></p>
   </section>
 
-  <div class="callout"><p><strong>Status, December 4, 10:25 AM:</strong> version <code>20261204.1</code> is deployed to production with five scheduled tasks. <code>runs list</code> shows no runs yet. Still to do: one test run of each task, the failed-run alert, and a commit (the deploy came from uncommitted files on a branch).</p></div>
+  <div class="callout"><p><strong>Status, December 4, 10:55 AM:</strong> version <code>20261204.1</code> is deployed to production with five scheduled tasks, and each has completed one test run started from the CLI. Still to do: the failed-run alert, a commit (the deploy came from uncommitted files on a branch), and tomorrow's first scheduled run.</p></div>
 
   <h2>Why move at all</h2>
   <p>The agents are Python scripts: RO1 checks pipeline hygiene, RO2 inspects the forecast, RO4 finds where the funnel leaks, M4 attributes pipeline to campaigns, and a dashboard combines RO2 and RO4. A RevOps lead wants the hygiene report every morning and the forecast every Monday, with a record of each run and an alert when one fails. Run by hand, they have none of that: no schedule, no history, no retry, and a failure is an error in someone's terminal.</p>
@@ -265,14 +265,27 @@ all 5 passed</code></pre>
     </div></li>
     <li><div>
       <h3>Test each task before its first scheduled run</h3>
-      <p>Our prompt said the CLI can't start a run, so the agent sent me the Test page's address and asked me to run all five there and check each report's line count (33, 23, 18, 12 and 12). It never ran <code>--help</code>. CLI 4.9.3 has <code>tasks trigger &lt;id&gt; --env prod --wait</code>, which prints the run's output: the agent could have tested all five itself. We haven't yet tried it on a scheduled task, and the docs don't say what payload one needs.</p>
-      <p>For the failed-run alert it gave directions from the docs, not the dashboard; nobody has checked them yet. It said a failed-deploy alert can't be created in Trigger.dev's new alerts.</p>
+      <p>Our prompt said the CLI can't start a run, so after the deploy the agent sent me the Test page's address and asked me to run all five there. It never ran <code>--help</code>, which would have shown <code>tasks trigger</code>. So I asked:</p>
+      <q class="said"><time>10:54 AM</time>Run the five tasks with tasks trigger now.</q>
+      <p>The agent read <code>tasks trigger --help</code> and started each task in production, waiting for its result. The docs don't say what payload a scheduled task needs, so it wrote one shaped like a schedule's:</p>
+      <pre><code>npx trigger.dev tasks trigger ro1-pipeline-hygiene --env prod --wait --tag manual-test \
+  --payload '{&quot;type&quot;:&quot;DECLARATIVE&quot;,&quot;timestamp&quot;:&quot;2026-12-04T18:54:58Z&quot;,&quot;timezone&quot;:&quot;America/Los_Angeles&quot;,&quot;scheduleId&quot;:&quot;manual-test&quot;,&quot;upcoming&quot;:[]}'</code></pre>
+      <div class="tablewrap"><table>
+        <tr><th>Task</th><th>Result</th><th class="num">Run time</th><th class="num">Report lines (local)</th></tr>
+        <tr><td><code>ro1-pipeline-hygiene</code></td><td>Completed</td><td class="num">0.40 s</td><td class="num">33 (33)</td></tr>
+        <tr><td><code>revops-dashboard</code></td><td>Completed</td><td class="num">0.49 s</td><td class="num">23 (23)</td></tr>
+        <tr><td><code>ro2-forecast-inspection</code></td><td>Completed</td><td class="num">0.31 s</td><td class="num">18 (18)</td></tr>
+        <tr><td><code>ro4-funnel-leak</code></td><td>Completed</td><td class="num">0.23 s</td><td class="num">12 (12)</td></tr>
+        <tr><td><code>m4-attribution</code></td><td>Completed</td><td class="num">0.22 s</td><td class="num">12 (12)</td></tr>
+      </table></div>
+      <p>All five took under a minute from one command each, and <code>runs list</code> showed them on version <code>20261204.1</code>. That proves what the local check couldn't: the image has every script, the <code>lib/</code> modules and the sample data. We don't know which payload fields are required; the task only logs the timestamp. The line counts match, but the report text itself is only in the dashboard: <code>runs get</code> has no option to print a run's logs.</p>
+      <p>For the failed-run alert the agent gave directions from the docs, not the dashboard; nobody has checked them yet. A failed-deploy alert can't be created in Trigger.dev's new alerts.</p>
     </div></li>
   </ol>
 
   <h2>What improved</h2>
   <div class="tablewrap"><table>
-    <tr><th></th><th>Before</th><th>After (deployed, not yet run)</th></tr>
+    <tr><th></th><th>Before</th><th>After</th></tr>
     <tr><td>How the agents run</td><td>By hand, in a terminal</td><td>Five on schedules: two daily, three on Mondays</td></tr>
     <tr><td>When a script fails</td><td>An error in the terminal of whoever ran it</td><td>A failed run and a second attempt; an alert once one is set up</td></tr>
     <tr><td>A record of each run</td><td>None</td><td>The run, its logs and the report it printed, for as long as the plan keeps logs</td></tr>
@@ -285,7 +298,7 @@ all 5 passed</code></pre>
   <div class="tickets">
     <div class="ticket">
       <h3><span class="pill high">High</span> The deploy points to the Test page, not to <code>tasks trigger</code></h3>
-      <p><code>deploy</code> ended with a link to the dashboard's Test page, and that's where our agent sent me, for all five tasks. CLI 4.9.3 can start a run and wait for its output (<code>tasks trigger &lt;id&gt; --env prod --wait</code>), and the docs that ship with the SDK say that's useful &ldquo;for coding agents testing a task&rdquo;. Our agent didn't know: it didn't run <code>--help</code>, and our own prompt said the CLI couldn't start a run (our mistake, fixed below). The docs page doesn't mention scheduled tasks, so we still don't know what payload to pass one.</p>
+      <p><code>deploy</code> ended with a link to the dashboard's Test page, and that's where our agent sent me, for all five tasks. CLI 4.9.3 can start a run and wait for its output (<code>tasks trigger &lt;id&gt; --env prod --wait</code>), and the docs that ship with the SDK say that's useful &ldquo;for coding agents testing a task&rdquo;. Our agent didn't know: it didn't run <code>--help</code>, and our own prompt said the CLI couldn't start a run (our mistake, fixed below). The docs page doesn't mention scheduled tasks. When I asked, the agent passed a payload shaped like a schedule's and all five ran, but we're guessing at which fields matter.</p>
       <p class="ask"><strong>Ask:</strong> End <code>deploy</code> with a <code>tasks trigger</code> line for each task. Document triggering a scheduled task from the CLI, ideally with a flag that fills in the scheduled payload the way the Test page does.</p>
     </div>
     <div class="ticket">
@@ -309,6 +322,11 @@ all 5 passed</code></pre>
       <p class="ask"><strong>Ask:</strong> A failed-deploy alert in the new system.</p>
     </div>
     <div class="ticket">
+      <h3><span class="pill low">Low</span> <code>runs get</code> can't show a run's logs</h3>
+      <p>Each task logs its full report and returns only the line count. <code>tasks trigger --wait</code> printed the return value, so we could match line counts with the local run, but neither <code>runs get</code> nor any other command prints a run's logs. Comparing the report text means opening the dashboard.</p>
+      <p class="ask"><strong>Ask:</strong> <code>runs logs &lt;id&gt;</code>, or a <code>--logs</code> flag on <code>runs get</code> and <code>tasks trigger --wait</code>.</p>
+    </div>
+    <div class="ticket">
       <h3><span class="pill low">Low</span> The CLI prints IDs an agent is told to keep out</h3>
       <p><code>whoami</code> printed my user ID and email into the transcript, as it did on freecreditguy. The first deploy's log has a block framed in dashes, <code>&gt; importing cache manifest from …</code>, with the registry's AWS account number and our project ref in it. It reads like an error, though it looks like a cache miss; the deploy succeeded.</p>
       <p class="ask"><strong>Ask:</strong> A quiet <code>whoami</code> that only says whether you're logged in, and registry addresses in the deploy log only when you ask for debug output.</p>
@@ -320,13 +338,14 @@ all 5 passed</code></pre>
     <li><strong>Python without a rewrite.</strong> Five scripts became tasks with under 50 lines of TypeScript around <code>python.runScript</code> and a 29-line config. The image built on the first deploy.</li>
     <li><strong>The docs answered the packaging questions before any code.</strong> The first config already listed <code>lib/</code>, <code>skills/</code> and the sample data.</li>
     <li><strong>The pricing page had what the plan needed:</strong> schedules, alert destinations and log retention per plan.</li>
+    <li><strong><code>tasks trigger --wait</code> tested a scheduled task from the CLI.</strong> Five runs, one command each, each result printed in the terminal.</li>
     <li><strong>Prompt to production in 20 minutes,</strong> with nothing for me to do but paste the project ref.</li>
   </ul>
 
   <h2>Our own mistakes</h2>
   <ul class="plain">
     <li><strong>I pasted an old prompt.</strong> The newer one in the freecreditguy post already knew about <code>tasks trigger</code>. The prompt below tells the agent to trust <code>--help</code> over the prompt.</li>
-    <li><strong>I said &ldquo;just get the build done&rdquo;.</strong> The agent did, and skipped the test runs with it. The prompt now says: skip the waiting, not the checks.</li>
+    <li><strong>I said &ldquo;just get the build done&rdquo;.</strong> The agent did, and handed the test runs to me as clicks; I had to ask for <code>tasks trigger</code>. The prompt now says: skip the waiting, not the checks.</li>
     <li><strong>The agent hard-coded the project ref</strong> to get the deploy through. The repo is private, but that's how a ref went public on wassup.dog.</li>
     <li><strong>It deployed uncommitted files,</strong> so version <code>20261204.1</code> matches no commit.</li>
     <li><strong>It didn't mention the deploy's warnings,</strong> and added an exit-code check that can't run.</li>
@@ -443,8 +462,9 @@ choices in your message as plain text, and give every command I should paste in 
 
 5. Test it, before the first scheduled run.
    - Start each task once yourself with `npx trigger.dev tasks trigger &lt;id&gt; --env prod --payload &#x27;...&#x27; --wait`
-     if the installed CLI has it. The docs don&#x27;t say what payload a scheduled task needs: if a run fails on
-     its payload, ask me to use the dashboard&#x27;s Test page, which fills one in. Include one run that should be
+     if the installed CLI has it. For a scheduled task, pass a payload shaped like a schedule&#x27;s, which
+     worked on 4.9.3: {&quot;type&quot;:&quot;DECLARATIVE&quot;,&quot;timestamp&quot;:&quot;&lt;now, ISO&gt;&quot;,&quot;timezone&quot;:&quot;&lt;tz&gt;&quot;,&quot;scheduleId&quot;:
+     &quot;manual-test&quot;,&quot;upcoming&quot;:[]}. If a run fails on its payload, ask me to use the dashboard&#x27;s Test page. Include one run that should be
      refused (no login) to prove the guard.
    - Verify each run by what it produced: what it wrote in the database, or, for a job that only prints, its
      output next to the local run&#x27;s. Use `runs list` and `runs get &lt;id&gt;`. Never read the CLI&#x27;s stored token to
@@ -482,10 +502,10 @@ Throughout:
 
   <h2>What's next</h2>
   <ul class="plain">
-    <li>Start each task with <code>tasks trigger --wait</code> before tomorrow's 6:00 AM run, and compare its report with the local one.</li>
     <li>Move the project ref back to an environment variable, commit, and open a pull request.</li>
     <li>Create the failed-run alert in Production.</li>
     <li>Connect RO1 to a real CRM with a read-only login and drop the fixed dates, so the schedules produce new reports.</li>
+    <li>Check tomorrow's 6:00 AM scheduled run, and update this post.</li>
   </ul>
 
   <script>
