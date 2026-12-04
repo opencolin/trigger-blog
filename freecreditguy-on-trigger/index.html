@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>freecreditguy on Trigger.dev</title>
+<meta name="description" content="The Trigger.dev migration prompt on a site with no background jobs: two tasks for a company intake form, a least-privilege database login, eight rounds of security review, and product feedback.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,600&display=swap">
+<style>
+/* Layout: one reading column, a run log down the margin of the steps, feedback set apart as tickets. */
+:root {
+  --bg: #f6f7f5; --surface: #ffffff; --fg: #1b2420; --muted: #5d6a64; --rule: #d9dfdb;
+  --accent: #1f6f5c; --accent-soft: #e2efe9; --warn: #9a5b12; --warn-soft: #f6ecdc; --bad: #a33a2f; --bad-soft: #f6e3e0;
+  --code-bg: #eef1ee;
+  --f-display: "Fraunces", Georgia, serif;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121815; --surface: #19211d; --fg: #e3e9e5; --muted: #98a59f; --rule: #2c3732;
+  --accent: #6cc4a8; --accent-soft: #1d3029; --warn: #e0a95c; --warn-soft: #33281a; --bad: #ef8a7e; --bad-soft: #3a2220;
+  --code-bg: #1f2925; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #121815; --surface: #19211d; --fg: #e3e9e5; --muted: #98a59f; --rule: #2c3732;
+  --accent: #6cc4a8; --accent-soft: #1d3029; --warn: #e0a95c; --warn-soft: #33281a; --bad: #ef8a7e; --bad-soft: #3a2220;
+  --code-bg: #1f2925; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font: 16px/1.65 var(--f-body); }
+main { max-width: 44rem; margin: 0 auto; padding-block: 3rem 5rem;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { text-wrap: balance; line-height: 1.2; }
+h1 { font: 600 clamp(2rem, 6vw, 2.9rem)/1.1 var(--f-display); margin: .4rem 0 1rem; letter-spacing: -.01em; }
+h2 { font: 600 1.55rem/1.25 var(--f-display); margin: 3.2rem 0 .8rem; }
+h3 { font-size: 1.05rem; font-weight: 600; margin: 1.8rem 0 .4rem; }
+p, li { max-width: 65ch; }
+a { color: var(--accent); }
+.kicker { font: 500 .78rem var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 1.12rem; color: var(--fg); }
+.meta { color: var(--muted); font-size: .9rem; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: .7rem 0; margin: 1.6rem 0; display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; }
+code, .mono { font-family: var(--f-mono); font-size: .88em; }
+code { background: var(--code-bg); padding: .1em .35em; border-radius: 4px; }
+pre { background: var(--code-bg); padding: .9rem 1rem; border-radius: 6px; overflow-x: auto; font: .84rem/1.55 var(--f-mono); }
+pre code { background: none; padding: 0; }
+.tablewrap { overflow-x: auto; margin: 1rem 0; }
+table { border-collapse: collapse; width: 100%; font-size: .92rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: .5rem .6rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-weight: 600; color: var(--muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; }
+td.num, th.num { text-align: right; }
+
+/* Prompts: the user's own words, as a transcript */
+.prompts { list-style: none; padding: 0; margin: 1.2rem 0; display: grid; gap: .55rem; }
+.prompts li { display: grid; grid-template-columns: 5.2rem 1fr; gap: .8rem; max-width: none; }
+.prompts time { font: .8rem/1.9 var(--f-mono); color: var(--muted); }
+.prompts q { quotes: none; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: .45rem .75rem; display: block; min-width: 0; overflow-wrap: anywhere; }
+.prompts .note { display: block; color: var(--muted); font-size: .85rem; margin-top: .25rem; }
+
+/* Steps: a real sequence, so numbered */
+ol.steps { counter-reset: s; list-style: none; padding: 0; margin: 1.2rem 0; display: grid; gap: 1.4rem; }
+ol.steps > li { counter-increment: s; display: grid; grid-template-columns: 2.2rem 1fr; gap: .9rem; max-width: none; }
+ol.steps > li::before { content: counter(s); font: 600 1.05rem/1.6 var(--f-mono); color: var(--accent); text-align: right; }
+ol.steps > li > div { min-width: 0; }
+ol.steps h3 { margin: 0 0 .25rem; }
+
+/* Feedback tickets: severity in form, not just words */
+.tickets { display: grid; gap: .9rem; margin: 1.2rem 0; }
+.ticket { background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: .9rem 1rem; min-width: 0; }
+.ticket h3 { margin: 0 0 .35rem; display: flex; gap: .6rem; align-items: baseline; flex-wrap: wrap; }
+.ticket p { margin: .35rem 0; }
+.pill { font: 500 .7rem var(--f-mono); letter-spacing: .06em; text-transform: uppercase; padding: .15rem .45rem; border-radius: 3px; white-space: nowrap; }
+.pill.high { background: var(--bad-soft); color: var(--bad); }
+.pill.mid { background: var(--warn-soft); color: var(--warn); }
+.pill.low { background: var(--accent-soft); color: var(--accent); }
+.ask { font-size: .92rem; color: var(--muted); }
+.ask strong { color: var(--fg); font-weight: 600; }
+
+q.said { quotes: none; display: block; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: .5rem .8rem; margin: .4rem 0 .6rem; font-size: .95rem; overflow-wrap: anywhere; max-width: 65ch; }
+q.said time { display: block; font: .74rem var(--f-mono); color: var(--muted); letter-spacing: .04em; margin-bottom: .1rem; }
+.promptbox { position: relative; margin: 1rem 0; }
+.promptbox pre { white-space: pre-wrap; overflow-wrap: anywhere; padding-top: 2.6rem; max-height: 32rem; overflow-y: auto; border: 1px solid var(--rule); }
+.copy { position: absolute; top: .55rem; right: .55rem; font: 500 .8rem var(--f-body); background: var(--accent); color: var(--bg); border: 0; border-radius: 4px; padding: .35rem .7rem; cursor: pointer; }
+.copy:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+.callout { background: var(--accent-soft); border-radius: 6px; padding: .9rem 1rem; margin: 1.4rem 0; }
+.callout p { margin: 0; }
+ul.plain { padding-left: 1.2rem; }
+ul.plain li { margin: .3rem 0; }
+footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule); color: var(--muted); font-size: .88rem; }
+@media (max-width: 480px) {
+  .prompts li { grid-template-columns: 1fr; gap: .15rem; }
+  ol.steps > li { grid-template-columns: 1.6rem 1fr; gap: .6rem; }
+}
+
+/* Navigation and project header */
+.topnav { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; font: 500 .85rem var(--f-body); margin-bottom: 1.8rem; padding-bottom: .7rem; border-bottom: 1px solid var(--rule); }
+.topnav a { text-decoration: none; }
+.topnav a:hover { text-decoration: underline; }
+figure.app { margin: 1.4rem 0; }
+figure.app > a { display: block; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; aspect-ratio: 16 / 9; }
+figure.app img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+figure.app figcaption { color: var(--muted); font-size: .9rem; margin-top: .5rem; max-width: 65ch; }
+.forteam { background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--accent); border-radius: 6px; padding: .9rem 1.1rem; margin: 1.4rem 0; }
+.forteam h2 { font: 600 .8rem var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 .4rem; }
+.forteam ol { margin: 0; padding-left: 1.2rem; }
+.forteam li { margin: .3rem 0; }
+.forteam p { margin: .5rem 0 0; font-size: .9rem; }
+details.prompt { margin: 1rem 0; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); }
+details.prompt summary { cursor: pointer; padding: .6rem .9rem; font-weight: 500; }
+details.prompt pre { margin: 0; border-radius: 0 0 6px 6px; }
+.postnav { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-top: 3rem; padding: 1rem 0; border-top: 1px solid var(--rule); font-weight: 500; }
+.postnav a { text-decoration: none; }
+</style>
+<main>
+  <nav class="topnav" aria-label="Site"><a href="../">← All projects</a><span>Project 6 of 6 · <a href="https://freecreditguy.vercel.app">Visit freecreditguy ↗</a></span></nav>
+  <div class="kicker">Build log · December 4, 2026</div>
+  <h1>freecreditguy on Trigger.dev: the migration prompt on a site with no jobs, and eight rounds of security review</h1>
+  <p class="lede">The <a href="../colin-chat-on-trigger/">colin.chat post</a> ended with a migration prompt and a promise to test it on another project. This is that test, on a small Next.js site that had no background jobs at all. The prompt's first step caught that, and we added the one job the site was missing: checking each company submission and telling me about it by email and Slack. The tasks are built, reviewed and tested end to end on my machine. <strong>They are not on Trigger.dev yet</strong>: the deploy waits on three dashboard steps that are mine to do. This post says so wherever it matters, and will be updated after the first real run.</p>
+
+  <div class="meta">
+    <span>Colin Lowenberg</span>
+    <span>Agent: Claude Code (Fable 5.2, then Opus 5.5)</span>
+    <span>Trigger.dev SDK 4.9.2</span>
+    <span>December 3 to 4, 2026</span>
+  </div>
+  <figure class="app">
+    <a href="https://freecreditguy.vercel.app"><img src="../img/freecreditguy.jpg" alt="The Free Credit Guy home page: THE FREE CREDIT GUY in large letters, AI tools, on the house, with buttons to follow on Instagram and get the weekly drop" width="1400" height="875"></a>
+    <figcaption><strong><a href="https://freecreditguy.vercel.app">The Free Credit Guy</a></strong>: weekly drops of credits and promo codes for AI tools, and an intake form where AI companies submit codes, referral links or sponsorship offers.</figcaption>
+  </figure>
+  <section class="forteam">
+    <h2>For the Trigger.dev team</h2>
+    <ol>
+      <li><strong>The top ask from the first five posts looks shipped, and nothing told us.</strong> CLI 4.9.2 has <code>tasks trigger &lt;id&gt; --env prod --wait</code>, which prints the run's output. Our prompt still said the CLI can't start a run. We found it in <code>--help</code>. Not tried yet.</li>
+      <li><strong>The Vercel integration would copy the database owner's address into Trigger.dev.</strong> It syncs every non-sensitive Vercel variable, and Neon's Marketplace install sets <code>DATABASE_URL</code> as the owner login. We left the integration off.</li>
+      <li><strong>There's no way to raise an alert without failing a run.</strong> To be told about a lost submission we had to fail the hourly sweep, and four review rounds went into deciding when.</li>
+    </ol>
+    <p><a href="#feedback">All feedback from this project</a> · <a href="../#feedback">Feedback across all six projects</a></p>
+  </section>
+
+  <div class="callout"><p><strong>Status, December 4, 8:46 AM:</strong> two tasks on a branch with an open pull request, tested locally against the real database with stand-in email and Slack servers. Not done: Resend's terms (they need a browser), the Slack webhook, the secrets in both dashboards, the deploy, a run on Trigger.dev, the alert, and the merge.</p></div>
+
+  <h2>The project</h2>
+  <p>The Free Credit Guy is a landing page and a company intake form, on Next.js 16 and Vercel. When this session started it had never been deployed, and the form wrote each submission to a JSON file in the project folder.</p>
+  <p>Most of the session was not about Trigger.dev. I asked for a code review, then to put the site on GitHub and Vercel, then to fix what the review found. Trigger.dev came in at the end, when I pasted the blog request below into this session by habit. I'd been pasting it into the sessions that had moved a project to Trigger.dev, and this one hadn't.</p>
+
+  <h2>Every prompt I typed</h2>
+  <p>All of my messages in this session, in order and unedited, apart from the project ref, which is masked. Three are answers to the agent's multiple-choice questions; I've given the choice I picked.</p>
+  <ol class="steps">
+    <li><div><q class="said">review this project</q></div></li>
+    <li><div><q class="said">push it to github</q> <span class="note">Sent while the review was still running.</span></div></li>
+    <li><div><q class="said">push it to vercel from github</q> <span class="note">Also mid-review.</span></div></li>
+    <li><div><q class="said">Yes, fix it</q> <span class="note">A button, answering &ldquo;Fix the intake form so submissions are actually stored?&rdquo;</span></div></li>
+    <li><div><q class="said">Neon Postgres (Recommended)</q> <span class="note">Picked from the agent's question about which database to set up.</span></div></li>
+    <li><div>
+      <p>The blog request, pasted. My first try failed, so I switched the model to Opus 5.5 with <code>/model</code> and sent it again after &ldquo;Try again&rdquo;:</p>
+      <details class="prompt"><summary>Show the request as pasted</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere">let's write a blog post with a step-by-step instructions that we followed converting the site to trigger.dev, showing the improvements, and including every prompt i've said to you, and document all the pitfalls and confusion and errors and mistakes, that way we can have good product feedback for the trigger.dev founders let's update our blog post with a step-by-step including every prompt i've said to you, and document all the pitfalls and confusion and errors and mistakes, that way we can have good product feedback for the trigger.dev founders let's add a prompt to the blog post that will help other setup their migration to trigger. i'll use it on another project to test it
+
+commit the blog post to this repo : https://github.com/opencolin/trigger-blog
+
+and publish it as a github page</pre></details>
+    </div></li>
+    <li><div><q class="said">Migrate it, then write post</q> <span class="note">Picked when the agent pointed out that nothing here had been converted to Trigger.dev, and asked whether to migrate first or stop.</span></div></li>
+    <li><div><q class="said">1. email and slack<br>2. no<br>3. proj_…</q> <span class="note">Answers to the plan's three questions: how to notify me, whether to give preview and local development their own database, and the project ref.</span></div></li>
+    <li><div><p>The same blog request, pasted again, which is what produced this post.</p></div></li>
+  </ol>
+  <p>The security reviews below were not prompts. They arrived on their own after each push, from an automated reviewer in Claude Code and from a review bot on the pull request.</p>
+
+  <h2>Step by step</h2>
+  <ol class="steps">
+    <li><div>
+      <h3>Before Trigger.dev: review, GitHub, Vercel, a real database</h3>
+      <ul class="plain">
+        <li>The build failed on my machine: <code>lightningcss</code>'s native binary folder was empty. A clean <code>npm ci</code> didn't fix it; deleting the <code>.next</code> cache did. Nothing was wrong in the repo.</li>
+        <li>A zero-byte <code>.git/index.lock</code> from August blocked every commit. No git process was running, so the agent removed it.</li>
+        <li>The repo had a <code>deploy.sh</code> that would have made it a public GitHub repo. The agent made it private instead and said so.</li>
+        <li>Connecting Vercel to GitHub didn't deploy anything until the next push, so the first deploy needed a commit.</li>
+        <li>The live intake form returned a 500 on every submission: <code>ENOENT: mkdir '/var/task/data'</code>. Vercel's filesystem is read-only. We moved submissions to Neon Postgres from the Vercel Marketplace, with input validation.</li>
+      </ul>
+    </div></li>
+    <li><div>
+      <h3>The agent refused to write the post</h3>
+      <p>My blog request asked for &ldquo;the step-by-step instructions that we followed converting the site to trigger.dev&rdquo;. Nothing had been converted. The agent searched my other sessions and the blog repo, found the five earlier posts, and said that writing the steps, pitfalls and errors would mean inventing them. It asked whether to migrate first or stop. I picked migrate.</p>
+    </div></li>
+    <li><div>
+      <h3>Step 0 of the prompt: what's live</h3>
+      <ul class="plain">
+        <li><strong>Data persists.</strong> Test rows written before a deploy were still there after it, so Neon isn't giving each deployment a fresh empty branch, the way Turso did on colin.chat.</li>
+        <li><strong>Every environment shares one database.</strong> The agent compared hashes of <code>DATABASE_URL</code> across production, preview and local, without printing them: all the same. A preview build or <code>npm run dev</code> writes live data. I chose to leave it.</li>
+        <li>The table had 0 rows. There were no feature flags.</li>
+      </ul>
+    </div></li>
+    <li><div>
+      <h3>Step 1: there were no jobs</h3>
+      <p>No crons, no workflows, no timers, no scripts run on a schedule. When a company submitted the form, a row was saved and nobody was told. The prompt says to stop and ask in that case, and the agent did. It proposed two tasks:</p>
+      <div class="tablewrap"><table>
+        <tr><th>Task</th><th>Started by</th><th>What it does</th></tr>
+        <tr><td><code>process-submission</code></td><td>The API route, after saving a submission</td><td>Checks the website and referral link respond, counts duplicate codes, emails and Slacks me, and records the results on the row</td></tr>
+        <tr><td><code>sweep-unprocessed</code></td><td>Hourly schedule</td><td>Hands off anything the route couldn't (Trigger.dev down, key missing)</td></tr>
+      </table></div>
+      <p>It also said which steps of the prompt didn't fit: three database logins and a copy of the data for a table with no rows, and a &ldquo;switch over&rdquo; with nothing to switch from. The Free plan fits: 10 schedules (this needs 1), $5 a month of credit, $0.000025 a run plus compute. Its catches: logs are kept for 1 day, and alerts go to 1 destination.</p>
+    </div></li>
+    <li><div>
+      <h3>Install the SDK</h3>
+      <pre><code>npx trigger.dev@latest init --project-ref proj_… --yes</code></pre>
+      <p>It worked without a prompt, and it put the tasks in <code>./src/trigger</code>, with an example task, in a project that has no <code>src</code> folder: the app router lives at the root. The agent moved the folder to <code>./trigger</code> and deleted the example. <code>init</code> also added <code>trigger.config.ts</code> to <code>tsconfig.json</code> and <code>.trigger</code> to <code>.gitignore</code>, without a final newline.</p>
+      <p>The SDK package ships its docs and agent skills (<code>node_modules/@trigger.dev/sdk/docs</code> and <code>skills</code>). The agent wrote the tasks from <code>trigger-authoring-tasks/SKILL.md</code> for the installed version, not from memory.</p>
+    </div></li>
+    <li><div>
+      <h3>Install Resend: stopped at the terms</h3>
+      <p><code>vercel install resend/resend-email</code> returned <code>action_required</code>: Resend's terms have to be accepted in a browser first. That step is still mine.</p>
+    </div></li>
+    <li><div>
+      <h3>A database login that can only do this job</h3>
+      <p>A script creates a role, <code>trigger_tasks</code>, that can read submissions and set four processing columns, and writes its address straight to a gitignored <code>.env.trigger</code>. The agent then tried every other kind of write with it:</p>
+      <pre><code>SELECT rows: allowed
+UPDATE processed_at: allowed
+UPDATE company_name: denied (42501 permission denied for table company_submissions)
+INSERT: denied (42501 permission denied for table company_submissions)
+DELETE: denied (42501 permission denied for table company_submissions)
+CREATE TABLE: denied (42501 permission denied for schema public)
+ALTER TABLE: denied (42501 must be owner of table company_submissions)</code></pre>
+      <p>Every task checks on start that it is connected as that role and that <code>CREATE TABLE</code> is refused, and won't run otherwise.</p>
+    </div></li>
+    <li><div>
+      <h3>Write the tasks</h3>
+      <ul class="plain">
+        <li>The checks and notifications live in <code>lib/process-submission.ts</code>, with no Trigger.dev imports, so a local script can run them too.</li>
+        <li>Only the production environment sends or writes. That's decided in code from <code>ctx.environment.type</code>; dev and preview run dry.</li>
+        <li>Each channel is marked as sent before the next one goes out, so a retry after a failed email doesn't send Slack twice.</li>
+        <li>The API route triggers the task by id inside Next.js <code>after()</code>, once the response has gone, and doesn't import the task file. If triggering fails, the submission is still saved and the sweep picks it up.</li>
+        <li><code>.vercelignore</code> keeps <code>trigger/</code> and <code>trigger.config.ts</code> out of the website. The agent built the site with both removed, and the pull request's preview build passed.</li>
+      </ul>
+    </div></li>
+    <li><div>
+      <h3>Prove it locally</h3>
+      <p><code>scripts/process-local.mts</code> runs the same code, as the same login, against the real database, with stand-in Resend and Slack servers. The first try failed: <code>tsx</code> refused top-level <code>await</code> in a <code>.ts</code> file (&ldquo;not supported with the cjs output format&rdquo;); renaming it to <code>.mts</code> fixed that. Then it passed: a dry run sent nothing, a failed email failed the run and its retry sent Slack once, a third run was skipped, the guard refused the owner login, and promo codes never appeared in a message.</p>
+    </div></li>
+    <li><div>
+      <h3>Open a pull request, then stop for me</h3>
+      <p>The agent didn't deploy. The hourly schedule goes live the moment it does, and without its database login it would fail every hour. It gave me a table of five values for Trigger.dev's production environment and one for Vercel, with a command that copies the database address to the clipboard without printing it.</p>
+      <p>It also read the docs for Trigger.dev's Vercel integration, which can sync variables between the two. Vercel to Trigger.dev, it syncs every variable that isn't marked sensitive. Here that includes <code>DATABASE_URL</code>, the database owner's login. The agent left the integration off.</p>
+    </div></li>
+    <li><div>
+      <h3>Eight rounds of security review</h3>
+      <p>Each push was reviewed automatically: seven rounds from the reviewer in Claude Code, and one from the review bot on the pull request. Every round found something real:</p>
+      <ol>
+        <li><strong>The URL check could reach private addresses.</strong> It only looked at the hostname's text, so a public name that resolves to a private address, or a redirect to one, was fetched. Fixed: every resolved address is checked inside the connection's own DNS lookup, and each redirect is checked again.</li>
+        <li><strong>Form text could break the email and ping Slack.</strong> A company name with a line break could add a line to the email; <code>&lt;!channel&gt;</code> would ping everyone. Fixed: each field is flattened to one line and shortened, and Slack text is escaped. The form now rejects line breaks in one-line fields. The task also logged submitted URLs; now it logs outcomes only.</li>
+        <li><strong>Slack formatting.</strong> Form text could still use bold or code formatting to look like part of the alert. Fixed: sent with <code>mrkdwn: false</code>.</li>
+        <li><strong>The review bot on the pull request</strong> raised three: redirects (already fixed), a sweep that would re-trigger the same rows every hour forever, and transient database errors aborting the run instead of retrying. Fixed both, and the bot confirmed all three.</li>
+        <li><strong>A submission older than two days dropped out of the sweep silently.</strong> Fixed: the sweep failed while any remained.</li>
+        <li><strong>One unfixable submission would fail the sweep every hour forever,</strong> burying new failures. Fixed: it alerts once per lost submission, in the hour it crosses two days.</li>
+        <li><strong>The alert and the hand-off could swallow each other</strong> (two rounds): a failed hand-off skipped the lost-submission check, and then the alert skipped the hand-off's retry. Fixed, with an explicit retry policy.</li>
+      </ol>
+      <p>The last four rounds (items 5 to 7) were about one thing: how to be told about a lost submission. Each fix was right, and the next round flagged a consequence of it. Twice the agent declined a suggestion and said why: one assumed <code>AbortTaskRunError</code> hides a failure (the docs say the run is marked failed), and the other, a stored watermark, needed a new table and a wider login.</p>
+    </div></li>
+  </ol>
+
+  <h2>A bug the agent made, caught by its own test</h2>
+  <p>The first fix for the URL check marked every website as private, example.com included. Node's <code>BlockList</code> also tests IPv4 addresses against its IPv6 rules, so the rule for IPv4-mapped IPv6 addresses (<code>::ffff:0:0/96</code>) matched every IPv4 address. The local test showed it at once; the agent split the IPv4 and IPv6 lists. It's in the prompt below now, because any task that checks URLs from a form will hit it.</p>
+
+  <h2>What improved</h2>
+  <div class="tablewrap"><table>
+    <tr><th></th><th>Before</th><th>After (on the branch)</th></tr>
+    <tr><td>A company submits the form</td><td>A 500 on the live site, then a row nobody was told about</td><td>Saved, then an email and a Slack message with the checks</td></tr>
+    <tr><td>Bad links and codes</td><td>Not checked</td><td>Website and referral link checked; duplicate codes counted</td></tr>
+    <tr><td>If notifying fails</td><td>Nothing to fail</td><td>Retried up to 4 times; the hourly sweep tries again for two days, then alerts once</td></tr>
+    <tr><td>Database access for background work</td><td>The owner login</td><td>A login that can set four columns and nothing else</td></tr>
+    <tr><td>Tested</td><td>No tests</td><td>An end-to-end local script, including hostile input</td></tr>
+    <tr><td>Running on Trigger.dev</td><td>No</td><td>Not yet</td></tr>
+  </table></div>
+
+  <h2 id="feedback">Feedback for Trigger.dev</h2>
+  <div class="tickets">
+    <div class="ticket">
+      <h3><span class="pill high">High</span> <code>tasks trigger --wait</code> shipped, and nothing pointed us to it</h3>
+      <p>Across the first five posts, the top problem was that an agent couldn't start a run, so every test waited for me to click Test. CLI 4.9.2 has <code>tasks trigger &lt;id&gt; --env prod --payload '…' --wait</code>, and its bundled docs page says it's meant for &ldquo;coding agents testing a task&rdquo;. We found it only because the agent ran <code>--help</code> before writing about it. The prompt we'd been passing between projects still told the agent the command doesn't exist. We haven't run it yet.</p>
+      <p class="ask"><strong>Ask:</strong> End <code>deploy</code> with the command to trigger each task, and put new CLI commands in the changelog that ships in the SDK. (The bundled <code>changelog.mdx</code> doesn't mention 4.9.)</p>
+    </div>
+    <div class="ticket">
+      <h3><span class="pill high">High</span> The Vercel integration copies the database owner's login into Trigger.dev</h3>
+      <p>The integration page says variables sync from Vercel to Trigger.dev, except sensitive ones and Trigger.dev's own. On a Vercel project with Neon from the Marketplace, that includes <code>DATABASE_URL</code> and a dozen <code>PG*</code> and <code>POSTGRES_*</code> variables, all for the owner role. Every task gets them, whether it needs a database or not. The page warns about Neon branching, not about this. This is from the docs; we didn't connect the integration.</p>
+      <p class="ask"><strong>Ask:</strong> Leave database variables unselected by default in the sync step, and suggest a separate task login.</p>
+    </div>
+    <div class="ticket">
+      <h3><span class="pill mid">Medium</span> No alert without a failed run</h3>
+      <p>We wanted one alert when a submission had gone two days without a notification. The only alert is on failed runs, so the sweep had to fail. That took four review rounds: failing every hour buries real failures, failing once means working out &ldquo;once&rdquo; from <code>payload.lastTimestamp</code>, and a run that fails early skips its window. The docs describe <code>lastTimestamp</code> as &ldquo;the time the task was last run&rdquo;, and don't say whether a failed run counts.</p>
+      <p class="ask"><strong>Ask:</strong> A way to raise an alert from a successful run (<code>logger.alert</code> with a dedupe key), and a <code>lastSuccessfulTimestamp</code> on scheduled payloads.</p>
+    </div>
+    <div class="ticket">
+      <h3><span class="pill mid">Medium</span> <code>init</code> assumes a <code>src</code> folder</h3>
+      <p><code>init --yes</code> created <code>./src/trigger/example.ts</code> in a Next.js project whose app lives at the root, and set <code>dirs: ["./src/trigger"]</code>. An agent that doesn't look ends up with a <code>src</code> folder holding only an example task.</p>
+      <p class="ask"><strong>Ask:</strong> Detect where the app's code lives, or take <code>--dir</code>; with <code>--yes</code>, skip the example.</p>
+    </div>
+    <div class="ticket">
+      <h3><span class="pill mid">Medium</span> One day of logs on the Free plan</h3>
+      <p>This project's tasks run when someone submits a form, a few times a week. On Free, a failure's logs are gone the next day, so the run I'd want to read after an alert may already be empty.</p>
+      <p class="ask"><strong>Ask:</strong> Keep failed runs' logs longer than successful ones, or say in the alert email when they'll expire.</p>
+    </div>
+    <div class="ticket">
+      <h3><span class="pill low">Low</span> <code>whoami</code> prints the user ID and email</h3>
+      <p>The prompt tells the agent never to repeat account IDs, but the first command it runs prints them into the transcript. The agent filtered them out of its output by hand.</p>
+      <p class="ask"><strong>Ask:</strong> A <code>--json</code> or quiet mode that only says whether you're logged in, and to which project.</p>
+    </div>
+  </div>
+
+  <h2>What worked</h2>
+  <ul class="plain">
+    <li><strong>Docs and skills inside the SDK</strong>, for the installed version. The agent wrote both tasks from them and checked <code>AbortTaskRunError</code>'s behaviour there instead of guessing.</li>
+    <li><strong><code>init --project-ref … --yes</code></strong> ran with no prompts, which an agent needs.</li>
+    <li><strong>Triggering by id</strong> (<code>tasks.trigger("process-submission", …)</code>) kept the website build free of task code, with one line in <code>.vercelignore</code>.</li>
+    <li><strong>Queues, idempotency keys and retry policies</strong> covered every duplicate-send case the reviewers raised, without extra tables.</li>
+  </ul>
+
+  <h2>Our own mistakes</h2>
+  <ul class="plain">
+    <li><strong>I asked for a post about a migration that hadn't happened.</strong> I pasted the blog request into the wrong kind of session. The agent stopped and asked instead of writing it.</li>
+    <li><strong>I sent two new requests in the middle of the review</strong> (GitHub, then Vercel), so one turn carried three goals.</li>
+    <li><strong>The agent shipped a URL check that reached private addresses,</strong> and a notification format that trusted form text. Both were caught by automated review after the push, not before. The prompt now says to review the diff before the first push.</li>
+    <li><strong>The agent's first fix blocked every website</strong> (the <code>BlockList</code> bug above).</li>
+    <li><strong>The agent pushed the security fixes to the branch without asking each time.</strong> It was fixing its own unmerged work, but I learned about each change after it happened.</li>
+    <li><strong>The agent's first test of a redirect to a private address proved nothing.</strong> The public test service refused to redirect there (a 403). It said so, and that path is covered only by the code's structure.</li>
+    <li><strong>This post was written before the first real run.</strong> The steps above say what was tested where.</li>
+  </ul>
+
+  <h2 id="prompt">Do it on your own project</h2>
+  <p>This is the colin.chat prompt, revised with what this project taught us. It now handles work that runs after a request (not just scheduled jobs), tells the agent to check which CLI commands the installed version has, and adds rules for values from a public form. Paste it into Claude Code (or another coding agent) at the root of your project, with your project's name in place of [PROJECT]. It plans first and stops for your go-ahead before changing anything. Also as <a href="migration-prompt.txt">plain text</a>.</p>
+  <div class="promptbox">
+    <button type="button" id="copy-prompt" class="copy">Copy prompt</button>
+<pre id="migration-prompt">Move [PROJECT]&#x27;s background and scheduled work to Trigger.dev (v4 SDK), without risking the live site.
+Follow these steps in order, and stop where a step says to. I may be on my phone: put every question and its
+choices in your message as plain text, and give every command I should paste in its own code block.
+
+0. Find the right project and the real live data. Change nothing.
+   - Confirm which repository and which deployed project I mean.
+   - Find where production stores its data, and prove it persists (read row counts only). Check whether the
+     hosting integration gives each deployment its own database branch, and whether production, preview and
+     local development share one database. Report both; if live data doesn&#x27;t persist, stop and tell me.
+   - Check the settings that turn jobs on or off in production. Say what it would take to make a job produce
+     real output, such as a dry-run mode.
+   - Run `npx trigger.dev@latest --help` and read the CLI docs that ship in node_modules/@trigger.dev/sdk/docs.
+     Use what the installed version can do, not what you remember: recent versions can start a run
+     (`tasks trigger &lt;id&gt; --env prod --wait`) and manage variables (`env`).
+
+1. Plan first; change nothing yet.
+   - List every job: cron functions (`crons` in vercel.json), CI workflows that fetch or commit data, timers in
+     the app, scripts run by hand, pages that fetch slow sources when a visitor loads them, and work done inside
+     a request that the visitor doesn&#x27;t need to wait for (sending notifications after a form is submitted).
+   - For each: what it reads, what it writes (including emails or messages it sends), how often, how long it
+     runs, and what happens today when it fails. Read the host&#x27;s logs for the last day.
+   - If there are no jobs, say so plainly and stop. Don&#x27;t invent work to fit these steps. Suggest what would be
+     worth running on Trigger.dev, and ask me.
+   - Say which ones Trigger.dev should run and which stay where they are. Trigger.dev runs jobs, not the website.
+   - Read Trigger.dev&#x27;s current pricing. Say which plan the number of schedules needs, and what its log
+     retention and alert destinations mean for this project.
+   - Say which steps below don&#x27;t fit this project, and why, instead of doing them anyway.
+   - Stop and show me the plan.
+
+2. Build the new version beside the old one, not instead of it. Work on a branch.
+   - If there is an old pipeline, give the new one its own copy of the data (a database branch, a copy, or a
+     separate schema). If the project shares one database across environments, say so and ask.
+   - Give tasks their own database login with only the access they need (for example SELECT on one table and
+     UPDATE on named columns). Write it straight into a gitignored .env file with quoted values; never print it.
+     Prove each permission it shouldn&#x27;t have (INSERT, DELETE, other columns, CREATE, ALTER) is refused, with
+     real statements.
+   - Every task checks its login before doing anything (the role name, and that CREATE TABLE is refused) and
+     refuses to run with a missing or broader login.
+   - Jobs that send email or messages: only production sends. Decide that in code from the run&#x27;s environment,
+     not from an env variable. Mark each channel as sent before sending the next, so a retry never sends twice.
+   - Abort (no retry) only on setup problems that retrying can&#x27;t fix: a missing login, no notifier configured.
+     Rethrow database and network errors so the retry policy applies.
+   - If a web request hands work to a task, the request must still succeed when Trigger.dev is unreachable.
+     Add a scheduled sweep that picks up anything the hand-off missed, with an age limit, and make lost items
+     visible: alert once per item, not on every run.
+   - Treat every value from a public form as hostile:
+     - URLs a task fetches: http(s) only, no IP literals, check every address the host resolves to (inside
+       the connection&#x27;s DNS lookup) and every redirect against private, loopback, link-local and metadata
+       ranges. In Node, keep IPv4 and IPv6 ranges in separate BlockLists.
+     - Text in notifications: one line per field, length-limited; escape &amp;, &lt; and &gt; for Slack and send with
+       mrkdwn off; never include secrets such as promo codes.
+     - Logs and run output: outcomes and counts only, never submitted values.
+   - Reuse existing job code; call it from tasks. Put shared logic in a module with no Trigger.dev imports so
+     a local script can run it. Run Python with @trigger.dev/python (python.runScript plus pythonExtension).
+   - Find code that runs CREATE or ALTER on every run, and make it skip setup when the schema already exists.
+   - `trigger init` may put tasks in ./src/trigger and add an example task. Move the folder to match the
+     project and delete the example.
+   - Keep the Trigger.dev files out of the website build (for Vercel, .vercelignore). Trigger tasks from the
+     website by id (`tasks.trigger(&quot;task-id&quot;, ...)`), with no import of the task file. Prove the site builds
+     with those files removed.
+
+3. Prove it locally before Trigger.dev is involved.
+   - One script runs the same code as the tasks, as the same limited login, against the real data, with
+     stand-in email and Slack servers. It covers: a dry run that sends nothing, a send that fails and its retry,
+     a repeat run that is skipped, the login guard refusing the owner login, hostile input in every field, and
+     the sweep&#x27;s age limit. It removes its test rows.
+   - Show me the output. Confirm nothing was sent and nothing changed on live, by reading the database.
+
+4. Set up Trigger.dev.
+   - I create the account and project. Run `npx trigger.dev whoami` first, then ask me for the project ref.
+     Don&#x27;t repeat the account details it prints.
+   - Declarative schedules go live the moment you deploy. Don&#x27;t deploy until the variables they need are set,
+     and say when each will first fire.
+   - Don&#x27;t use the Vercel integration&#x27;s variable sync if it would copy the database owner&#x27;s address into
+     Trigger.dev; if I want it, have me deselect database variables first.
+   - Give me a table of every value: name, what to put in it, Secret or not, and the narrowest kind of token.
+     I create tokens myself and add them in the dashboard. Never upload a token from the shell.
+   - Open a pull request; check its preview build. Don&#x27;t push to main or merge unless I say so.
+   - Deploy with `npx trigger.dev deploy`.
+
+5. Test it.
+   - Start runs yourself with `npx trigger.dev tasks trigger &lt;id&gt; --env prod --payload &#x27;...&#x27; --wait` if the
+     installed CLI has it; otherwise ask me to click Test. Include one run that should be refused (no login)
+     to prove the guard.
+   - Verify each run by reading what it wrote in the database, and use `runs list` and `runs get &lt;id&gt;`.
+     Never read the CLI&#x27;s stored token to call the API yourself.
+   - Submit the real form once and follow it end to end: the row, the run, the email, the Slack message.
+
+6. Switch over only when I say so (if there was an old pipeline).
+   - The new pipeline writes live with a rows-only login. Prove it can change a row and can&#x27;t CREATE or ALTER.
+   - The old jobs keep running against a copy, with a login that can&#x27;t write live.
+   - A daily compare fails when live hasn&#x27;t refreshed in 36 hours or drifts more than 5% from the old one.
+   - Write down how to undo the switch.
+
+7. Alerts.
+   - Alerts are under Observability in the dashboard sidebar, per environment: pick Production first.
+   - Create a runs alert that fires on any failed run (threshold &gt; 0) and check the threshold after creating it.
+     Make sure it has a channel.
+   - New projects can&#x27;t create a failed-deploy alert. Say so, and suggest a CI notification if deploys run
+     from CI.
+
+Throughout:
+- Never print or commit secrets, database addresses, account or project IDs.
+- Review your own diff for security problems before the first push. If an automated reviewer flags each fix
+  in turn, stop, choose the design on purpose, and tell me which finding you&#x27;re not taking and why.
+- Don&#x27;t describe dashboard screens you haven&#x27;t seen as fact. If I can&#x27;t find something, ask for a screenshot,
+  and look for a CLI command that does the same thing.
+- At each stop, say what you verified and what you didn&#x27;t.
+</pre>
+  </div>
+  <p>Steps 0 to 3 of this version ran on freecreditguy as described. Steps 4 to 7 haven't yet: the deploy, the CLI-started runs and the alert are untested here.</p>
+
+  <h2>What's next</h2>
+  <ul class="plain">
+    <li>Accept Resend's terms, create the Slack webhook, add the secrets, and deploy.</li>
+    <li>Start each task with <code>tasks trigger --wait</code>, and see whether it removes the &ldquo;click Test&rdquo; step for good.</li>
+    <li>Submit the real form and follow it to my inbox and Slack, then set up the alert and merge.</li>
+    <li>Update this post with what breaks.</li>
+  </ul>
+
+  <script>
+    document.getElementById("copy-prompt").addEventListener("click", async (e) => {
+      const btn = e.currentTarget, pre = document.getElementById("migration-prompt");
+      try { await navigator.clipboard.writeText(pre.textContent); btn.textContent = "Copied"; }
+      catch { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = "Selected: press ⌘C"; }
+      setTimeout(() => { btn.textContent = "Copy prompt"; }, 2500);
+    });
+  </script>
+  <nav class="postnav" aria-label="Posts"><a href="../agentcamp-on-trigger/">← AgentCamp</a><a href="../">All projects →</a></nav>
+  <footer><a href="../">← All projects</a> · Written with Claude Code from the session's own record: prompts, commands, errors and test results. Prices and plan limits are from trigger.dev/pricing on December 4, 2026.</footer>
+</main>
+</html>

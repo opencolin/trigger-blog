@@ -1,11 +1,12 @@
 # Trigger.dev build logs
 
-Five real projects moved to Trigger.dev by a coding agent. The front page is a showcase of the projects, with a screenshot and use case for each, and a summary of the product feedback counted across all five. Each post covers every step, the prompts used, what broke, and product feedback for the Trigger.dev team.
+Six real projects moved to Trigger.dev by a coding agent. The front page is a showcase of the projects, with a screenshot and use case for each, and a summary of the product feedback counted across all six. Each post covers every step, the prompts used, what broke, and product feedback for the Trigger.dev team.
 
 Read them at https://trigger.blog/ (the old address, https://opencolin.github.io/trigger-blog/, redirects there).
 
 ## Posts
 
+- [freecreditguy on Trigger.dev: the migration prompt on a site with no jobs](freecreditguy-on-trigger/): two tasks for a company intake form, a least-privilege database login, eight rounds of security review, and a revised migration prompt; built and tested, not yet deployed (December 4, 2026)
 - [trigger.community on Trigger.dev: rebuilding AgentCamp](agentcamp-on-trigger/): a browser-based Linux machine's boot, keep-alive and cleanup moved to Trigger.dev tasks that call back to the app, so no task holds a secret (December 4, 2026)
 - [colin.chat on Trigger.dev, and the database that reset on every deploy](colin-chat-on-trigger/): an AI connector's email jobs, a production database that reset on every deploy, and a reusable migration prompt (December 4, 2026)
 - [bob.chat on Trigger.dev: a Slack agent, starting from the wrong prompt](bob-slack-agent-on-trigger/): the migration prompt on a project with no jobs, and the Slack agent we built instead (December 4, 2026)
