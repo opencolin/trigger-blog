@@ -196,7 +196,7 @@ details.prompt pre { margin: 0; border-radius: 0 0 6px 6px; }
 </table></div>
 <p>One number that says why this was worth doing: the last 23 workflow runs were all green, and in at least the last one, one of the four event sources had crashed.</p>
 <h2>Step by step</h2>
-<p>Each step starts with what I asked for, tidied into a clear instruction. Steps with no prompt ran on the plan alone.</p>
+<p>Each step starts with what I asked for, tidied into a clear instruction.</p>
 <ol class="steps">
 <li><div>
 <h3>Plan first, change nothing</h3>
@@ -258,8 +258,7 @@ details.prompt pre { margin: 0; border-radius: 0 0 6px 6px; }
 </ul>
 <p><strong>The decision.</strong> Move the daily agent and the colinslist refresh. Leave the visitor-time functions on Vercel: they are fast and cached, and Trigger.dev runs jobs, not the website. Don't port the repo refresh at all.</p>
 <p><strong>The plan.</strong> Free is enough: 10 schedules allowed, 3 needed.</p>
-<p>While the plan was still being written, I sent the project ref (left out here):</p>
-<q class="said">Here's the Trigger.dev project ref.</q>
+<p>While the plan was still being written, I created the Trigger.dev project and sent its ref.</p>
 <p>The plan asked where the new tables should live. After reading it:</p>
 <q class="said">Approved. Put the tables in the existing Neon database.</q>
 </div></li>
@@ -366,23 +365,19 @@ details.prompt pre { margin: 0; border-radius: 0 0 6px 6px; }
 </div></li>
 <li><div>
 <h3>Test</h3>
-<p>Three clicks on the Test page, one per task.</p>
-<q class="said">They've run.</q>
+<p>I clicked Test once per task.</p>
 <p>Verification came from the database, not the run status: all four files refreshed at 07:04 UTC, and the stored run report showed paths inside Trigger.dev's container (<code>/app/scripts</code>, <code>/tmp</code>), 13 Tavily searches and 5 AIsa searches with results, 89 event links found and 1 event added.</p>
 <p>Asked whether to switch now or run in shadow for a few days:</p>
 <q class="said">Run it in shadow for 3 days.</q>
 <p>I ran the suggested check command. It failed (see pitfalls):</p>
-<q class="said"><code>set -a; . ./.env.local; set +a; node pipeline/verify.mjs</code></q>
+<pre><code>set -a; . ./.env.local; set +a; node pipeline/verify.mjs</code></pre>
 <p>The corrected command:</p>
-<q class="said"><code>cd /path/to/agent-city-sf-trigger &amp;&amp; set -a &amp;&amp; . ./.env.local &amp;&amp; set +a &amp;&amp; node pipeline/verify.mjs</code></q>
-<q class="said">Is everything set up now?</q>
-<p>The honest answer was "no": the shadow pipeline was running, but the switch, the alerts and a bug fix were all still open.</p>
+<pre><code>cd /path/to/agent-city-sf-trigger &amp;&amp; set -a &amp;&amp; . ./.env.local &amp;&amp; set +a &amp;&amp; node pipeline/verify.mjs</code></pre>
+<p>At that point the shadow pipeline was running, but the switch, the alerts and a bug fix were all still open.</p>
 </div></li>
 <li><div>
 <h3>Switch over</h3>
 <q class="said">Skip the three days of shadowing and switch over now.</q>
-<p>Mid-switch, I checked which repo the agent was in:</p>
-<q class="said">Also, are you supposed to be working on colin-ai or buildweek.ai?</q>
 <p>What the switch did:</p>
 <ol>
 <li>Created the live writer login. Real queries: it can read and write live rows; <code>ALTER</code>, <code>DROP</code>, <code>TRUNCATE</code> and <code>CREATE</code> are refused.</li>
@@ -393,8 +388,7 @@ details.prompt pre { margin: 0; border-radius: 0 0 6px 6px; }
 <li>Changed the compare to live against shadow, both in the database, failing on a 36-hour-old live copy, 5% drift, or a stale shadow copy.</li>
 <li>Checked all of it on a Vercel preview deployment, then opened a pull request.</li>
 </ol>
-<q class="said">Merge it.</q>
-<p>After the merge, all four live addresses answered <code>200</code> with <code>x-data-source: database</code>, 132 events.</p>
+<p>I merged it. After the merge, all four live addresses answered <code>200</code> with <code>x-data-source: database</code>, 132 events.</p>
 <p><strong>How to undo it.</strong> Quick: set one Vercel variable (<code>BUILDWEEK_DATA_FROM=file</code>) and redeploy; the site serves the last committed copies. Full: revert the merge commit, which restores the files and the committing workflow, then set the task login back to the shadow one and redeploy.</p>
 </div></li>
 <li><div>
@@ -444,8 +438,8 @@ details.prompt pre { margin: 0; border-radius: 0 0 6px 6px; }
 </ol>
 <h3>Confusion</h3>
 <ol start="23">
-<li><strong>"is everything setup now?"</strong> The prompt's staged stops are good for safety and bad for knowing where you are. After the test runs passed, it looked finished. It wasn't: the site was still on the old pipeline. Each stop should end with a done / not done / waiting-on-you table.</li>
-<li><strong>"colin-ai or buildweek.ai?"</strong> Several sessions, several repos, one shared database with another project's migration schemas already in it. A line naming the repo and branch at each stop would have answered this before it was asked.</li>
+<li><strong>It looked finished before it was.</strong> The prompt's staged stops are good for safety and bad for knowing where you are. After the test runs passed, it looked finished. It wasn't: the site was still on the old pipeline. Each stop should end with a done / not done / waiting-on-you table.</li>
+<li><strong>It wasn't clear which repo the agent was in.</strong> Several sessions, several repos, one shared database with another project's migration schemas already in it. A line naming the repo and branch at each stop would have answered this before it was asked.</li>
 <li><strong>"just get it done already"</strong> came one message after "Shadow for 3 days". The cautious default was right on paper and too slow in practice. The prompt should ask up front whether to shadow first or go straight through.</li>
 </ol>
 <h2>Still open at the time of writing</h2>

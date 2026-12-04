@@ -163,7 +163,7 @@ details.prompt pre { margin: 0; border-radius: 0 0 6px 6px; }
 <p>The first row wasn't on the plan. The migration needed a copy of "the live data", and looking for it showed there wasn't any.</p>
 
 <h2>Step by step</h2>
-<p>Each step starts with what I asked for, tidied into a clear instruction. Button clicks and the terminal commands I ran are folded into the steps; the project ref and account names are left out.</p>
+<p>Each step starts with what I asked for, tidied into a clear instruction.</p>
 <ol class="steps">
   <li><div>
       <h3>Plan first, change nothing</h3>
@@ -261,14 +261,11 @@ $ turso db show colin-ai-prod --url
 $ turso db tokens create colin-ai-prod</code></pre></li>
         <li>The agent told me to untick Production on the integration's project connection in Vercel. I couldn't:
           <q class="said">I can't get this to work: Vercel won't let me untick Production.</q></li>
-        <li>It told me to disconnect the project from the integration instead. I couldn't do that either:
-          <q class="said">I still can't disconnect it from the project.</q></li>
+        <li>It told me to disconnect the project from the integration instead. I couldn't do that either.</li>
         <li>It found <code>vercel integration resource disconnect</code> in the CLI and asked to run it. I said yes. That worked first time, and the integration's variables disappeared from the project.</li>
         <li>I added <code>TURSO_DATABASE_URL</code> and <code>TURSO_AUTH_TOKEN</code> for Production by hand, redeployed, and asked the agent to check it.</li>
       </ol>
-      <p>Its reply was that it would pick up the checks automatically once the build finished, and then it stopped. I asked:</p>
-      <q class="said">What are you trying to say?</q>
-      <p>The agent then checked: <code>colin-ai-prod</code> had the app's 17 tables and its schema version after one page load, and no new <code>dpl-…</code> database appeared for that deploy.</p>
+      <p>Its reply was that it would pick up the checks automatically once the build finished, and then it stopped, so I asked it to check. It found that <code>colin-ai-prod</code> had the app's 17 tables and its schema version after one page load, and no new <code>dpl-…</code> database appeared for that deploy.</p>
       <p>Then the copy: <code>colin-ai-shadow</code>, made from <code>colin-ai-prod</code>, plus a read-only token on live and a full token on the copy, written straight into a gitignored file and never printed. The proof the brief asked for, a real INSERT with the read-only login, came back with:</p>
       <pre>OperationalError Operation was blocked: SQL write operations are forbidden (current session doesn't have write permission)</pre>
   </div></li>
@@ -318,9 +315,7 @@ $ turso db tokens create colin-ai-shadow</code></pre>
       <q class="said">Where is the alert?</q>
       <p>Alerts are under <strong>Observability</strong> in the sidebar, per environment. I created one with Ask Trigger, the dashboard's assistant. It came out as "Failed runs above 50 on all runs": more than 50 failed runs in 10 minutes. For jobs that run a few times a day that never fires, even though its counter already showed my test failure (1 / 50). The fix is to edit the threshold to more than 0.</p>
       <p>There's no way to alert on a failed deploy in a new project. The docs list "Deployment failure" only as a legacy alert, with its replacement "Coming soon".</p>
-      <p>Then I asked for this write-up:</p>
-      <q class="said">Write a blog post on how we moved this site to Trigger.dev: each step, the prompts I gave you, what broke and what confused us, as product feedback for the Trigger.dev founders. End it with a migration prompt others can reuse, and publish it to the trigger-blog repo.</q>
-      <p>While the agent was writing it, I sent two screenshots: the Logs page, and the alert I had created. They showed where Alerts lives, and that my alert would never fire.</p>
+      <p>I sent two screenshots, the Logs page and the alert I had created. They showed where Alerts lives, and that my alert would never fire.</p>
   </div></li>
 </ol>
 
@@ -372,7 +367,7 @@ $ turso db tokens create colin-ai-shadow</code></pre>
 <ol>
   <li><strong>It started in the wrong repo.</strong> The brief said "this project" and the session was in the leads repo, which has no scheduled jobs. It asked rather than guessed, which cost one round trip and saved a wrong plan.</li>
   <li><strong>It gave dashboard steps for screens it had never seen.</strong> "Untick Production" and "Disconnect" came from general Vercel docs, and neither worked. It should have looked for the CLI command first.</li>
-  <li><strong>It said "I'll pick up the checks automatically as soon as the build finishes" and stopped.</strong> I asked "what are you trying to say?". Waiting on a background job, it should have said plainly that the redeploy was still building and nothing was checked yet.</li>
+  <li><strong>It said "I'll pick up the checks automatically as soon as the build finishes" and stopped.</strong> I had to ask what it meant. Waiting on a background job, it should have said plainly that the redeploy was still building and nothing was checked yet.</li>
   <li><strong>It told me to create a "Deployment failure" alert</strong> before reading closely enough to see new projects can't.</li>
   <li><strong>It kept only the last 40 lines of the deploy log</strong>, so it couldn't confirm the synced variable.</li>
   <li><strong>It told me Alerts was "in the left sidebar"</strong> without knowing where. My screenshot settled it.</li>

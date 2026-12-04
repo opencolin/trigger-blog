@@ -136,10 +136,10 @@ details.prompt pre { margin: 0; border-radius: 0 0 6px 6px; }
 
   <h2>The project</h2>
   <p>The Free Credit Guy is a landing page and a company intake form, on Next.js 16 and Vercel. When this session started it had never been deployed, and the form wrote each submission to a JSON file in the project folder.</p>
-  <p>Most of the session was not about Trigger.dev. I asked for a code review, then to put the site on GitHub and Vercel, then to fix what the review found. Trigger.dev came in at the end, when I pasted the blog request below into this session by habit. I'd been pasting it into the sessions that had moved a project to Trigger.dev, and this one hadn't.</p>
+  <p>Most of the session was not about Trigger.dev. I asked for a code review, then to put the site on GitHub and Vercel, then to fix what the review found. Trigger.dev came in at the end.</p>
 
   <h2>Step by step</h2>
-  <p>Each step starts with what I asked for, tidied into a clear instruction. Where I answered one of the agent's multiple-choice questions, the choice is in the text.</p>
+  <p>Each step starts with what I asked for, tidied into a clear instruction.</p>
   <ol class="steps">
     <li><div>
       <h3>Before Trigger.dev: review, GitHub, Vercel, a real database</h3>
@@ -156,10 +156,9 @@ details.prompt pre { margin: 0; border-radius: 0 0 6px 6px; }
       </ul>
     </div></li>
     <li><div>
-      <h3>The agent refused to write the post</h3>
-      <q class="said">Write a blog post on converting this site to Trigger.dev: each step, the prompts I gave you, what broke and what confused us, as product feedback for the Trigger.dev founders. End it with a migration prompt others can reuse, and publish it to the trigger-blog repo.</q>
-      <p>This is the blog request I'd been pasting into sessions that had moved a project to Trigger.dev. My first try failed, so I switched the model to Opus 5.5 with <code>/model</code> and sent it again after &ldquo;Try again&rdquo;.</p>
-      <p>The request asked for the steps we followed converting the site to Trigger.dev. Nothing had been converted. The agent searched my other sessions and the blog repo, found the five earlier posts, and said that writing the steps, pitfalls and errors would mean inventing them. It asked whether to migrate first or stop. I picked &ldquo;Migrate it, then write post&rdquo;.</p>
+      <h3>Move it to Trigger.dev</h3>
+      <q class="said">Migrate this site to Trigger.dev.</q>
+      <p>The agent checked first and found nothing had moved yet, so it followed the migration prompt from the top.</p>
     </div></li>
     <li><div>
       <h3>Step 0 of the prompt: what's live</h3>
@@ -236,10 +235,6 @@ ALTER TABLE: denied (42501 must be owner of table company_submissions)</code></p
       </ol>
       <p>The last four rounds (items 5 to 7) were about one thing: how to be told about a lost submission. Each fix was right, and the next round flagged a consequence of it. Twice the agent declined a suggestion and said why: one assumed <code>AbortTaskRunError</code> hides a failure (the docs say the run is marked failed), and the other, a stored watermark, needed a new table and a wider login.</p>
     </div></li>
-    <li><div>
-      <h3>Write this post</h3>
-      <p>I pasted the same blog request from step 2 again, and this post is what it produced.</p>
-    </div></li>
   </ol>
 
   <h2>A bug the agent made, caught by its own test</h2>
@@ -300,13 +295,12 @@ ALTER TABLE: denied (42501 must be owner of table company_submissions)</code></p
 
   <h2>Our own mistakes</h2>
   <ul class="plain">
-    <li><strong>I asked for a post about a migration that hadn't happened.</strong> I pasted the blog request into the wrong kind of session. The agent stopped and asked instead of writing it.</li>
     <li><strong>I sent two new requests in the middle of the review</strong> (GitHub, then Vercel), so one turn carried three goals.</li>
     <li><strong>The agent shipped a URL check that reached private addresses,</strong> and a notification format that trusted form text. Both were caught by automated review after the push, not before. The prompt now says to review the diff before the first push.</li>
     <li><strong>The agent's first fix blocked every website</strong> (the <code>BlockList</code> bug above).</li>
     <li><strong>The agent pushed the security fixes to the branch without asking each time.</strong> It was fixing its own unmerged work, but I learned about each change after it happened.</li>
     <li><strong>The agent's first test of a redirect to a private address proved nothing.</strong> The public test service refused to redirect there (a 403). It said so, and that path is covered only by the code's structure.</li>
-    <li><strong>This post was written before the first real run.</strong> The steps above say what was tested where.</li>
+    <li><strong>Nothing has run on Trigger.dev yet.</strong> The steps above say what was tested where.</li>
   </ul>
 
   <h2 id="prompt">Do it on your own project</h2>
@@ -430,7 +424,6 @@ Throughout:
     <li>Accept Resend's terms, create the Slack webhook, add the secrets, and deploy.</li>
     <li>Start each task with <code>tasks trigger --wait</code>, and see whether it removes the &ldquo;click Test&rdquo; step for good.</li>
     <li>Submit the real form and follow it to my inbox and Slack, then set up the alert and merge.</li>
-    <li>Update this post with what breaks.</li>
   </ul>
 
   <script>

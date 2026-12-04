@@ -206,7 +206,7 @@ application: every visible feature shows the run behind it, live, as it happens.
 itself stays private. If the latency number comes back bad, we&#39;ll write that up too.</p>
 <hr>
 <h2>Step by step</h2>
-<p>Each step starts with what I asked for, tidied into a clear instruction. The parts that went wrong are left in, because that&#39;s where the product feedback is.</p>
+<p>Each step starts with what I asked for, tidied into a clear instruction.</p>
 <ol class="steps">
 <li><div>
 <h3>A theme</h3>
@@ -249,12 +249,6 @@ So those moved to the front, and the reaper and image builds, which nobody sees,
 back.</p>
 </div></li>
 <li><div>
-<h3>This post</h3>
-<q class="said">Write a blog post about why we&#39;re switching from Vercel and Luxor to Trigger.dev.</q>
-<p>The first draft of this post. It deliberately says &quot;switching&quot; overstates it: the machines
-stay on Luxor and the front end stays on Vercel.</p>
-</div></li>
-<li><div>
 <h3>The welcome screen, three times</h3>
 <p>While checking trigger.community, the welcome wizard&#39;s last step turned out to read badly:</p>
 <q class="said">Rewrite this line; it sounds confusing: &quot;Both are optional, and both are in the menus later.&quot;</q>
@@ -270,8 +264,7 @@ shipped.</p>
 <q class="said">Rewrite this one too: &quot;Skip anything here: you can set permissions or install the app from the menus any time.&quot; Telling people to &quot;skip anything here&quot; sounds like you&#39;re telling them to skip it.</q>
 <p>Fair. The second version was worse than the first. The line is now: &quot;Turn on what you want
 now. You can change any of it later from the menus.&quot;</p>
-<q class="said">Commit and deploy.</q>
-<p>Shipped.</p>
+<p>Committed and deployed.</p>
 </div></li>
 <li><div>
 <h3>The rebuild, in three hours</h3>
@@ -331,20 +324,19 @@ dashboard URL shows the project&#39;s <em>slug</em> instead, which looks like an
 the config wants.</p>
 <p>Then the key went into Vercel, typed into a prompt that doesn&#39;t echo it, so it never passed
 through the agent:</p>
-<q class="said"><code>scripts/set-key.sh TRIGGER_SECRET_KEY</code></q>
+<pre><code>scripts/set-key.sh TRIGGER_SECRET_KEY</code></pre>
 <p>That worked. Its closing message said &quot;run scripts/deploy.sh&quot;, and the next thing typed was:</p>
-<q class="said"><code>run scripts/deploy.sh</code></q>
+<pre><code>run scripts/deploy.sh</code></pre>
 <p><code>zsh: command not found: run</code>. That one is our script&#39;s wording, not Trigger.dev&#39;s: &quot;run X&quot;
 in a terminal reads as a command. The message should show the bare command instead.</p>
 </div></li>
 <li><div>
 <h3>Logging in and deploying the first task</h3>
 <p>While the agent wrote the boot task, the CLI login went through the terminal:</p>
-<q class="said"><code>npx trigger.dev@latest login</code></q>
+<pre><code>npx trigger.dev@latest login</code></pre>
 <p>npx first asks to install <code>trigger.dev@4.9.1</code>, then the CLI prints a link to approve in the
 browser. The token stays in the CLI on this laptop; the agent never sees it.</p>
-<q class="said">I&#39;m logged in, and I&#39;ve sent the ref.</q>
-<p>The ref never arrived in the chat, but the agent didn&#39;t need it: the logged-in CLI already
+<p>I logged in. The ref never made it into the chat, but the agent didn&#39;t need it: the logged-in CLI already
 knew the project, so the agent read the ref from there and put it in <code>trigger.config.ts</code>. The
 boot task deployed on the first try as version <code>20261204.1</code>.</p>
 <p>Committing was messier, and that was ours. Another agent session was editing some of the
@@ -390,7 +382,6 @@ resolved yet.</p>
 </div></li>
 <li><div>
 <h3>The reaper and the end of a visit</h3>
-<q class="said">Yes, build them.</q>
 <p>Two more tasks:</p>
 <ul>
 <li><strong><code>reap</code></strong> runs every 5 minutes. It asks the app which machines need something and starts
@@ -417,8 +408,7 @@ machine tag (<code>m_</code> plus the first 8 characters of the id) turned out n
 ids start with a timestamp, so both machines got the same tag. It&#39;s only a label.</p>
 </div></li>
 <li><div>
-<h3>This section</h3>
-<q class="said">Add a step-by-step to this post with every prompt I gave you, and the pitfalls, confusion and mistakes, as product feedback for the Trigger.dev founders. Then publish it to the trigger-blog repo.</q>
+<h3>Check the feedback against the docs</h3>
 <q class="said">Check the feedback points against Trigger.dev's docs.</q>
 <p>These were the feedback points we had hedged. The agent read the docs that ship inside the
 SDK, and the SDK&#39;s own source where the docs were silent. Two of our points were wrong

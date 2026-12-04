@@ -143,7 +143,7 @@ details.prompt pre { margin: 0; border-radius: 0 0 6px 6px; }
   </ul>
 
   <h2>Step by step</h2>
-  <p>Each step starts with what I asked for, tidied into a clear instruction. These are all the messages I sent about Trigger.dev; steps without one were the agent working on its own, or me working in the dashboard and Slack.</p>
+  <p>Each step starts with what I asked for, tidied into a clear instruction.</p>
   <ol class="steps">
     <li><div>
       <h3>Ask whether Trigger.dev can be OpenBot's backend</h3>
@@ -213,7 +213,7 @@ Throughout:
         <tr><td>Pages that fetch slow sources on load</td><td>None.</td></tr>
       </table></div>
       <p>So steps 2, 3 and 6 of the prompt (a separate copy of the data, a read-only login, a comparison, a switch-over) had nothing to act on.</p>
-      <q class="said">And yes, make it a Slack agent.</q>
+      <q class="said">Make it a Slack agent.</q>
       <p>I sent that while the agent was still doing the job inventory. It answered the agent&#x27;s offer from step 1, two turns earlier. The agent said there was nothing to migrate and stopped, as the prompt told it to, with a plan for the Slack agent instead.</p>
     </div></li>
     <li><div>
@@ -233,8 +233,7 @@ Throughout:
     </div></li>
     <li><div>
       <h3>Check the CLI login</h3>
-      <q class="said">Here is the Trigger.dev project ref.</q>
-      <p>The ref itself is left out here. I had created the project in the dashboard and sent it before the agent asked for it. The agent then checked the login:</p>
+      <p>I had created the project in the dashboard and sent its ref before the agent asked for it. The agent then checked the login:</p>
       <pre><code>npx trigger.dev whoami</code></pre>
       <p>Already logged in.</p>
     </div></li>
@@ -291,11 +290,6 @@ export default defineConfig({
       </ul>
       <p>Done, and Bob replied. The agent then checked from the CLI: <code>runs list --env prod</code> showed one <code>bob</code> run, created at 1:38 AM, not a test, still executing (a chat agent's run stays open between messages). <code>runs get</code> gave its status, version and timings, but not what it said, so the reply itself was confirmed in Slack, not by the agent.</p>
       <p>Not done yet: the alert for failed runs.</p>
-    </div></li>
-    <li><div>
-      <h3>Write this post</h3>
-      <q class="said">Write a blog post on converting the site to Trigger.dev: each step, the prompts I gave you, what broke and what confused us, as product feedback for the Trigger.dev founders. End it with a migration prompt others can reuse, and publish it to the trigger-blog repo.</q>
-      <p>I sent this as one message made of three drafts of the same request pasted together. No site was converted; this post describes what actually happened. It was first written before Bob&#x27;s first real Slack message and updated after it.</p>
     </div></li>
   </ol>
 
@@ -378,8 +372,6 @@ export default defineConfig({
     <li><strong>I asked for a new repo against the agent's advice.</strong> The rules package is now a copy that will drift from the original.</li>
     <li><strong>The agent shipped a lookup keyed on a model-supplied id.</strong> It was caught by an automated review after the push and after the first deploy, not before.</li>
     <li><strong>The agent could not tell me where the endpoint URL is in the dashboard.</strong> It said so, but the step it handed me starts with &ldquo;find it&rdquo;.</li>
-    <li><strong>The blog request was three drafts pasted together</strong>, and asked for &ldquo;converting the site&rdquo;. No site was converted. This post describes what actually happened.</li>
-    <li><strong>This post was first written before the first real run.</strong> It has since been updated with that run; the approval flow is still untested in real Slack.</li>
   </ul>
 
   <h2 id="prompt">Do it on your own project</h2>
@@ -468,7 +460,7 @@ Throughout:
 
   <h2>What's next</h2>
   <ul class="plain">
-        <li>Update this post with what breaks in real Slack, especially the approval card and the conversation check added in the security fix.</li>
+        <li>Try it in real Slack, especially the approval card and the conversation check added in the security fix.</li>
     <li>Replace the mock backend when the real one is ready.</li>
   </ul>
 

@@ -161,7 +161,7 @@ details.prompt pre { margin: 0; border-radius: 0 0 6px 6px; }
 </table></div>
 
 <h2>Step by step</h2>
-<p>Each step starts with what I asked for, Pacific time, tidied into a clear instruction you can reuse. I also clicked "yes" a few times, ran commands the agent gave me, and sent my phone number for the allowlist; those are left out, and the commands that failed are in the feedback. Fifteen prompts in all.</p>
+<p>Each step starts with what I asked for, Pacific time, tidied into a clear instruction.</p>
 
 <h2>Step 1: Read the original and map it</h2>
 <q class="said"><time>8:12 AM</time>Rebuild OpenInstinct (https://openinstinct.sh) on Trigger.dev.</q>
@@ -206,9 +206,8 @@ await agentTurn.trigger(
 
 <h2>Step 3: Provision the services</h2>
 <q class="said"><time>8:24 AM</time>Wire it up for real: provision the services and deploy it.</q>
-<q class="said"><time>8:25 AM</time>Here is the Trigger.dev project ref: proj_[redacted].</q>
 <q class="said"><time>8:33 AM</time>Use Neon and Kernel through the Vercel Marketplace. Instead of Vercel's AI Gateway, route the models through AISA with an AISA_API_KEY, and let the agent use AISA's data tools too. Skip Linq (iMessage) for now.</q>
-<p>The agent asked which provider to use for each service as one multiple-choice question; the third line above is what I typed into "Other". My answers changed the plan in one place: models and web data go through AISA instead of Vercel's AI Gateway, which added three tools that search AISA's data APIs, show their inputs, and quote before running.</p>
+<p>The agent asked which provider to use for each service as one multiple-choice question; the last line above is what I typed into "Other". My answers changed the plan in one place: models and web data go through AISA instead of Vercel's AI Gateway, which added three tools that search AISA's data APIs, show their inputs, and quote before running.</p>
 <ul class="plain">
   <li><strong>Neon Postgres</strong> through the Vercel Marketplace, from the CLI. The agent ran the Drizzle migration against it and checked a vault round trip, a profile write and a revision conflict.</li>
   <li><strong>Kernel</strong> through the Marketplace too. It stopped once: the integration needed its terms accepted in a browser, which I did.</li>
@@ -243,7 +242,7 @@ await agentTurn.trigger(
 <tr><td><code>web_fetch</code> to a cloud metadata address, localhost and <code>file:</code></td><td></td><td>All refused</td></tr>
 </tbody>
 </table></div>
-<q class="said"><time>8:50 AM</time>Add my phone number to the allowlist: [my number].</q>
+<p>I added my phone number to the allowlist.</p>
 <p>One false alarm: the browser worker reported "no h1" on example.com. Kernel's browser had been served a different page, not the one the agent expected. Not a bug.</p>
 
 <h2>Step 6: Review the security</h2>
@@ -283,13 +282,6 @@ await agentTurn.trigger(
   <li><strong>DNS by hand.</strong> The domains use Squarespace's DNS, which has no CLI, so the agent read the exact records from <code>vercel domains verify</code> (two A records for the apex, a CNAME for <code>www</code>) and wrote me step-by-step Squarespace instructions. I added them, and <code>dig</code> showed three of the four names resolving to Vercel.</li>
   <li><strong>Redirects.</strong> wasup.dog and both <code>www</code> names should land on wassup.dog. The agent first put host-based redirects in <code>vercel.json</code> and told me they worked without checking. They didn't: every name served the page with a 200. Setting the redirect on each domain in the project (<code>vercel api</code>, PATCH on the project's domain with <code>redirect</code> and a 308) did work.</li>
 </ul>
-<h2>Step 9: Write it up</h2>
-<q class="said"><time>8:56 AM</time>Write a blog post with the step-by-step we followed, the improvements, every prompt I gave you, and every pitfall, error and mistake, as product feedback for the Trigger.dev founders. Add a prompt others can use to migrate their own project. Publish it on trigger.blog.</q>
-<q class="said"><time>9:33 AM</time>Update the blog post to link to the new page.</q>
-<q class="said"><time>9:46 AM</time>The post barely mentions the new name. Use wassup.dog throughout.</q>
-<q class="said"><time>10:42 AM</time>Rewrite the prompts in this post as short, clear instructions someone could follow, like the colinslist post.</q>
-<p>The first edit only swapped the links and the screenshot; the second made wassup.dog the subject of the post; the third turned a raw transcript into the prompts above.</p>
-
 <h2 id="feedback">Pitfalls, confusion, errors and mistakes</h2>
 <h3>Feedback for Trigger.dev</h3>
 <div class="tickets">
