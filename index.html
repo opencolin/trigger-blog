@@ -2,368 +2,50 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>colinslist on Trigger.dev</title>
-<meta name="description" content="How colinslist moved its content pipeline to Trigger.dev, with the prompts, pitfalls and product feedback.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,600&display=swap">
+<title>Trigger.dev build logs</title>
+<meta name="description" content="Build logs from moving real projects to Trigger.dev: the prompts, the pitfalls and product feedback.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,600&display=swap">
 <style>
-/* Layout: one reading column, a run log down the margin of the steps, feedback set apart as tickets. */
 :root {
-  --bg: #f6f7f5; --surface: #ffffff; --fg: #1b2420; --muted: #5d6a64; --rule: #d9dfdb;
-  --accent: #1f6f5c; --accent-soft: #e2efe9; --warn: #9a5b12; --warn-soft: #f6ecdc; --bad: #a33a2f; --bad-soft: #f6e3e0;
-  --code-bg: #eef1ee;
+  --bg: #f6f7f5; --surface: #ffffff; --fg: #1b2420; --muted: #5d6a64; --rule: #d9dfdb; --accent: #1f6f5c;
   --f-display: "Fraunces", Georgia, serif;
   --f-body: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
   --f-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #121815; --surface: #19211d; --fg: #e3e9e5; --muted: #98a59f; --rule: #2c3732;
-  --accent: #6cc4a8; --accent-soft: #1d3029; --warn: #e0a95c; --warn-soft: #33281a; --bad: #ef8a7e; --bad-soft: #3a2220;
-  --code-bg: #1f2925; color-scheme: dark } }
+  --bg: #121815; --surface: #19211d; --fg: #e3e9e5; --muted: #98a59f; --rule: #2c3732; --accent: #6cc4a8; color-scheme: dark } }
 :root[data-theme="dark"] {
-  --bg: #121815; --surface: #19211d; --fg: #e3e9e5; --muted: #98a59f; --rule: #2c3732;
-  --accent: #6cc4a8; --accent-soft: #1d3029; --warn: #e0a95c; --warn-soft: #33281a; --bad: #ef8a7e; --bad-soft: #3a2220;
-  --code-bg: #1f2925; color-scheme: dark }
-body { background: var(--bg); color: var(--fg); font: 16px/1.65 var(--f-body); }
+  --bg: #121815; --surface: #19211d; --fg: #e3e9e5; --muted: #98a59f; --rule: #2c3732; --accent: #6cc4a8; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font: 16px/1.65 var(--f-body); margin: 0; }
 main { max-width: 44rem; margin: 0 auto; padding-block: 3rem 5rem;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-h1, h2, h3 { text-wrap: balance; line-height: 1.2; }
-h1 { font: 600 clamp(2rem, 6vw, 2.9rem)/1.1 var(--f-display); margin: .4rem 0 1rem; letter-spacing: -.01em; }
-h2 { font: 600 1.55rem/1.25 var(--f-display); margin: 3.2rem 0 .8rem; }
-h3 { font-size: 1.05rem; font-weight: 600; margin: 1.8rem 0 .4rem; }
-p, li { max-width: 65ch; }
-a { color: var(--accent); }
 .kicker { font: 500 .78rem var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-.lede { font-size: 1.12rem; color: var(--fg); }
-.meta { color: var(--muted); font-size: .9rem; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: .7rem 0; margin: 1.6rem 0; display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; }
-code, .mono { font-family: var(--f-mono); font-size: .88em; }
-code { background: var(--code-bg); padding: .1em .35em; border-radius: 4px; }
-pre { background: var(--code-bg); padding: .9rem 1rem; border-radius: 6px; overflow-x: auto; font: .84rem/1.55 var(--f-mono); }
-pre code { background: none; padding: 0; }
-.tablewrap { overflow-x: auto; margin: 1rem 0; }
-table { border-collapse: collapse; width: 100%; font-size: .92rem; font-variant-numeric: tabular-nums; }
-th, td { text-align: left; padding: .5rem .6rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
-th { font-weight: 600; color: var(--muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; }
-td.num, th.num { text-align: right; }
-
-/* Prompts: the user's own words, as a transcript */
-.prompts { list-style: none; padding: 0; margin: 1.2rem 0; display: grid; gap: .55rem; }
-.prompts li { display: grid; grid-template-columns: 5.2rem 1fr; gap: .8rem; max-width: none; }
-.prompts time { font: .8rem/1.9 var(--f-mono); color: var(--muted); }
-.prompts q { quotes: none; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: .45rem .75rem; display: block; min-width: 0; overflow-wrap: anywhere; }
-.prompts .note { display: block; color: var(--muted); font-size: .85rem; margin-top: .25rem; }
-
-/* Steps: a real sequence, so numbered */
-ol.steps { counter-reset: s; list-style: none; padding: 0; margin: 1.2rem 0; display: grid; gap: 1.4rem; }
-ol.steps > li { counter-increment: s; display: grid; grid-template-columns: 2.2rem 1fr; gap: .9rem; max-width: none; }
-ol.steps > li::before { content: counter(s); font: 600 1.05rem/1.6 var(--f-mono); color: var(--accent); text-align: right; }
-ol.steps > li > div { min-width: 0; }
-ol.steps h3 { margin: 0 0 .25rem; }
-
-/* Feedback tickets: severity in form, not just words */
-.tickets { display: grid; gap: .9rem; margin: 1.2rem 0; }
-.ticket { background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: .9rem 1rem; min-width: 0; }
-.ticket h3 { margin: 0 0 .35rem; display: flex; gap: .6rem; align-items: baseline; flex-wrap: wrap; }
-.ticket p { margin: .35rem 0; }
-.pill { font: 500 .7rem var(--f-mono); letter-spacing: .06em; text-transform: uppercase; padding: .15rem .45rem; border-radius: 3px; white-space: nowrap; }
-.pill.high { background: var(--bad-soft); color: var(--bad); }
-.pill.mid { background: var(--warn-soft); color: var(--warn); }
-.pill.low { background: var(--accent-soft); color: var(--accent); }
-.ask { font-size: .92rem; color: var(--muted); }
-.ask strong { color: var(--fg); font-weight: 600; }
-
-q.said { quotes: none; display: block; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: .5rem .8rem; margin: .4rem 0 .6rem; font-size: .95rem; overflow-wrap: anywhere; max-width: 65ch; }
-q.said time { display: block; font: .74rem var(--f-mono); color: var(--muted); letter-spacing: .04em; margin-bottom: .1rem; }
-.promptbox { position: relative; margin: 1rem 0; }
-.promptbox pre { white-space: pre-wrap; overflow-wrap: anywhere; padding-top: 2.6rem; max-height: 32rem; overflow-y: auto; border: 1px solid var(--rule); }
-.copy { position: absolute; top: .55rem; right: .55rem; font: 500 .8rem var(--f-body); background: var(--accent); color: var(--bg); border: 0; border-radius: 4px; padding: .35rem .7rem; cursor: pointer; }
-.copy:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
-.callout { background: var(--accent-soft); border-radius: 6px; padding: .9rem 1rem; margin: 1.4rem 0; }
-.callout p { margin: 0; }
-ul.plain { padding-left: 1.2rem; }
-ul.plain li { margin: .3rem 0; }
-footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule); color: var(--muted); font-size: .88rem; }
-@media (max-width: 480px) {
-  .prompts li { grid-template-columns: 1fr; gap: .15rem; }
-  ol.steps > li { grid-template-columns: 1.6rem 1fr; gap: .6rem; }
-}
+h1 { font: 600 clamp(2rem, 6vw, 2.9rem)/1.1 var(--f-display); margin: .4rem 0 1rem; letter-spacing: -.01em; text-wrap: balance; }
+p { max-width: 65ch; }
+a { color: var(--accent); }
+ul.posts { list-style: none; padding: 0; margin: 2.2rem 0 0; border-top: 1px solid var(--rule); }
+ul.posts li { padding: 1.1rem 0; border-bottom: 1px solid var(--rule); }
+ul.posts time { font: .8rem var(--f-mono); color: var(--muted); }
+ul.posts h2 { font: 600 1.35rem/1.25 var(--f-display); margin: .2rem 0 .35rem; }
+ul.posts h2 a { color: var(--fg); text-decoration: none; }
+ul.posts h2 a:hover { color: var(--accent); }
+ul.posts p { margin: 0; color: var(--muted); }
+footer { margin-top: 3rem; color: var(--muted); font-size: .88rem; }
 </style>
-
 <main>
-  <div class="kicker">Build log · December 3, 2026</div>
-  <h1>colinslist on Trigger.dev</h1>
-  <p class="lede">I moved the daily content jobs behind <a href="https://colinslist.org">colinslist.org</a> to Trigger.dev in under two hours, working with Claude Code. First the new version ran beside the live site on its own copy of the data. Then it took over the live site, and the old jobs kept running on a copy, so the two are still compared every day. This is every step we took, with the prompts I typed at each one, and everything that went wrong, written up as feedback for the Trigger.dev team.</p>
+  <div class="kicker">Build logs</div>
+  <h1>Moving real projects to Trigger.dev</h1>
+  <p>Each post is one migration, done with a coding agent: every step, the prompts I typed, what broke, and product feedback for the Trigger.dev team.</p>
 
-  <div class="meta">
-    <span>Colin Lowenberg</span>
-    <span>Agent: Claude Code (Opus 5.5)</span>
-    <span>Trigger.dev SDK 4.9.1</span>
-    <span>Elapsed: 8:09 PM → 10:03 PM PT</span>
-  </div>
-
-  <h2>Why move at all</h2>
-  <p>colinslist is a directory of the Bay Area tech scene: about 37,000 listings of companies, investors, founders, jobs, events and tools. Its content was kept fresh by jobs spread across three systems, none of which told me when something broke:</p>
-  <div class="tablewrap"><table>
-    <thead><tr><th>Content</th><th>Ran on</th><th>Problem</th></tr></thead>
-    <tbody>
-      <tr><td>YC directory, AI agents, job boards</td><td>3 Vercel scheduled functions</td><td>Time limit, no retry, no alert on failure</td></tr>
-      <tr><td>Dev tools, open source, agent data files</td><td>A GitHub Action running Python that commits JSON to the repo</td><td>Data lives in git; the site redeploys every day for a data change</td></tr>
-      <tr><td>Events, bounties, forward deployed jobs</td><td>Fetched when a visitor loads the page</td><td>A slow source slows the page</td></tr>
-    </tbody>
-  </table></div>
-  <p>The next thing I want to build is a content pipeline that re-checks 14,000 companies, reads news sources and pauses for my approval on anything uncertain. That needs long-running jobs, retries and a human-in-the-loop wait, which is what Trigger.dev sells.</p>
-
-  <h2>The rule: build it in parallel</h2>
-  <p>I didn't want to break a live site to try a new tool. So v2 runs next to v1, not instead of it:</p>
-  <ul class="plain">
-    <li>v2 writes to its own Postgres schema, <code>v2</code>, through a database login that can read the live tables but gets <code>permission denied</code> if it tries to write them.</li>
-    <li>Every task checks which login it's connected as before doing anything, and refuses to run as anyone else.</li>
-    <li>A daily task compares v1 with v2, listing by listing, and saves the report.</li>
-    <li>The v2 website is a Vercel preview on a <code>v2</code> branch, pointed at the v2 schema.</li>
+  <ul class="posts">
+    <!-- Newest first. Each post lives in its own folder as index.html. -->
+    <li>
+      <time datetime="2026-12-03">December 3, 2026</time>
+      <h2><a href="colinslist-on-trigger/">colinslist on Trigger.dev</a></h2>
+      <p>Moving a directory site's daily jobs off Vercel functions and a GitHub Action, running old and new side by side, then switching over.</p>
+    </li>
   </ul>
 
-  <h2>Step by step</h2>
-  <p>Each step starts with what I typed to the agent, word for word, Pacific time. Only three prompts asked for real work. The others were questions about the Trigger.dev dashboard, which is part of the feedback below.</p>
-  <ol class="steps">
-    <li><div>
-      <h3>Plan before code</h3>
-      <q class="said"><time>8:09 PM</time>put together a plan to rebuild colinslist using trigger.dev</q>
-      <p>The agent read Trigger.dev's docs and pricing, then mapped which of colinslist's jobs Trigger.dev would replace and which it wouldn't. Its first point was that Trigger.dev runs jobs, not websites: the site, database and chat bot stay on Vercel and Neon. The plan had five steps: move the three daily jobs, move the Python scripts and get data out of git, move the live fetchers to schedules, build the new content pipeline, add approvals. This post covers the first two.</p>
-    </div></li>
-    <li><div>
-      <h3>Make an isolated v2 database</h3>
-      <q class="said"><time>8:18 PM</time>let's build the new version in parallel so we don't break the existing site and we can run both in parallel to compare and eval</q>
-      <p>That one sentence drove steps 2 through 6, with no further prompts from me. No Neon API key was on hand, so instead of a Neon branch the agent made a separate Postgres role whose <code>search_path</code> is a new <code>v2</code> schema. It copied the 37,250 listings, 28,494 YC records and 1,215 events into it, and confirmed the role is refused when it writes to the live tables.</p>
-    </div></li>
-    <li><div>
-      <h3>Let the Python scripts write somewhere other than the repo</h3>
-      <p>Each <code>fetch-*.py</code> script got a <code>DATA_DIR</code> setting, so it can write its JSON to a scratch folder instead of <code>client/public</code>. A new <code>datasets</code> table holds each file as JSON, and the site serves it at <code>/api/data/&lt;name&gt;</code>, falling back to the old static file if the database has no copy.</p>
-    </div></li>
-    <li><div>
-      <h3>Write the Trigger.dev tasks</h3>
-      <p>Four scheduled tasks in one file, each calling the same import code v1 uses, at the same times as v1:</p>
-<pre><code>refresh-data-files   0 10 * * *    4 Python scripts, then load AI agents
-refresh-yc           30 11 * * *   YC directory → 24,017 listings
-refresh-job-boards   15 12 * * *   RevOps and DevRel jobs from 135 boards
-compare-v1-v2        0 13 * * *    v1 vs v2 report, saved daily</code></pre>
-      <p>The Python ran through <code>@trigger.dev/python</code>'s <code>python.runScript</code> and the build extension, with no rewrite. Retries are per task: three with back-off for the imports, one for the data refresh, since rerunning it repeats a few hundred requests to each source.</p>
-    </div></li>
-    <li><div>
-      <h3>Run the whole pipeline locally first</h3>
-      <p>Before Trigger.dev was involved, a local script ran the same four steps against the v2 schema. Result: every section had the same number of listings in v1 and v2. The only miss was open source, which needs a GitHub token that wasn't set locally.</p>
-    </div></li>
-    <li><div>
-      <h3>Push a v2 preview</h3>
-      <p>Branch <code>v2</code> deploys to a Vercel preview with a branch-scoped <code>DATABASE_URL</code> pointing at the v2 login. The agent confirmed the preview serves data files from the v2 database, not from git.</p>
-    </div></li>
-    <li><div>
-      <h3>Create the Trigger.dev project (me)</h3>
-      <q class="said"><time>9:22 PM</time>Project created</q>
-      <p>The one step the agent couldn't do: create an account and project. I did it in the dashboard, then pasted the project ref.</p>
-    </div></li>
-    <li><div>
-      <h3>Deploy</h3>
-      <p>It turned out the Trigger.dev CLI on my machine was already logged in from an earlier project, so <code>npx trigger.dev deploy</code> just worked and shipped version <code>20261204.1</code>. The deploy also uploaded the v2 database address as a secret.</p>
-    </div></li>
-    <li><div>
-      <h3>Test a task from the dashboard (me)</h3>
-      <q class="said"><time>9:28 PM</time>did i do it right?</q>
-      <p>The agent couldn't start a run itself (see feedback), so I clicked Test and sent a screenshot. <code>compare-v1-v2</code> finished in 2.8 seconds after a 5-second queue. I wasn't sure it had worked, because of the placeholder payload. The agent checked the database and found the report the run saved.</p>
-    </div></li>
-    <li><div>
-      <h3>Add a GitHub token (me)</h3>
-      <q class="said"><time>9:28 PM</time>how do i do this? "Add a read-only GitHub token as GITHUB_TOKEN under Environment Variables → Production, so the open source refresh doesn't fail."</q>
-      <p>The open source script reads GitHub star counts, so it needs a token. The agent walked me through making a fine-grained, public, read-only token on GitHub and adding it as a Secret in Production.</p>
-    </div></li>
-    <li><div>
-      <h3>Test the data refresh (me)</h3>
-      <q class="said"><time>9:32 PM</time>where do i find refresh-data-files</q>
-      <p>The agent watched the v2 database while the run went. All four files were saved within about five minutes, open source included, and the 999 AI agents were reloaded into listings.</p>
-    </div></li>
-    <li><div>
-      <h3>Make Trigger.dev the live pipeline, keep v1 as the shadow</h3>
-      <q class="said"><time>9:57 PM</time>let's migrate to using trigger.dev as the main process used on the website but keep v1 running to see how it performs over time</q>
-      <p>This flipped the roles instead of retiring v1. Two new database logins:</p>
-      <ul class="plain">
-        <li>A pipeline login for Trigger.dev: adds and changes rows in the live tables, but can't drop or alter them.</li>
-        <li>A v1 login for the old Vercel jobs: writes only its own copy in a <code>v1</code> schema, made from the live data at switch-over.</li>
-      </ul>
-      <p>Each job checks which login it got and refuses to run as any other, so a v1 job can't touch the live site even if someone redeploys an old config. The daily comparison now reads v1 against live, for the three sources both pipelines refresh. Main fast-forwarded to the v2 branch and Trigger.dev deployed version <code>20261204.2</code>.</p>
-    </div></li>
-    <li><div>
-      <h3>Check it in production</h3>
-      <p>Locally, the YC import ran as the pipeline login and rebuilt all 24,017 live YC listings unchanged. In production, the agent ran v1's agents job once with <code>vercel schedules invoke</code>: it wrote the v1 copy and left live data untouched. The live data pages now serve what Trigger.dev saved; open source shows its 1,262 projects. The first scheduled Trigger.dev runs against the live site are the next morning, 10:00 to 12:15 UTC.</p>
-    </div></li>
-  </ol>
-
-  <h2>What improved</h2>
-  <div class="tablewrap"><table>
-    <thead><tr><th></th><th>v1</th><th>v2 on Trigger.dev</th></tr></thead>
-    <tbody>
-      <tr><td>Where jobs run</td><td>Vercel functions + a GitHub Action</td><td>One project, four tasks</td></tr>
-      <tr><td>Time limit per job</td><td>Vercel function limit</td><td>Set per task (15–30 min here)</td></tr>
-      <tr><td>Retries</td><td>None</td><td>Per task, with back-off</td></tr>
-      <tr><td>Data files</td><td>Committed to git, daily redeploy</td><td>In the database, no redeploy</td></tr>
-      <tr><td>Seeing a run</td><td>Vercel logs and Actions logs</td><td>One trace per run, a span per Python script</td></tr>
-      <tr><td>Knowing it's right</td><td>n/a</td><td>A saved v1 vs live report every day</td></tr>
-      <tr><td>What a job may touch</td><td>The owner login, full rights</td><td>Rows only; v1 locked to its copy</td></tr>
-    </tbody>
-  </table></div>
-  <p>First comparison, from the deployed task:</p>
-  <div class="tablewrap"><table>
-    <thead><tr><th>Source</th><th class="num">v1</th><th class="num">v2</th><th class="num">Only in one</th></tr></thead>
-    <tbody>
-      <tr><td>YC directory</td><td class="num">24,017</td><td class="num">24,017</td><td class="num">0</td></tr>
-      <tr><td>AI agents</td><td class="num">999</td><td class="num">999</td><td class="num">0</td></tr>
-      <tr><td>Job boards</td><td class="num">169</td><td class="num">169</td><td class="num">0</td></tr>
-      <tr><td>Jobs with a salary</td><td class="num">4,212</td><td class="num">4,212</td><td class="num">—</td></tr>
-    </tbody>
-  </table></div>
-  <div class="callout"><p>Since the switch-over, the live site is fed by Trigger.dev, but a visitor sees the same listings as before. This was groundwork. The visible wins come with the content pipeline and approvals, which need long runs and human-in-the-loop waits.</p></div>
-  <h3>Failure alerts</h3>
-  <p>Alerts only fire when a run fails, so the daily comparison was changed to fail on purpose, after saving its report, when the live pipeline goes quiet or wrong:</p>
-  <ul class="plain">
-    <li>a source or data file not refreshed in 36 hours, or gone entirely</li>
-    <li>a source more than 5% apart from v1, or a data file under 70% of v1's size</li>
-    <li>v1's side unreadable, so nothing can be compared</li>
-  </ul>
-  <p>One alert in the dashboard, for failed task runs and failed deploys, then covers all four tasks. Creating the alert was a dashboard-only step.</p>
-
-  <h2>Feedback for Trigger.dev</h2>
-  <p>Ordered by how much each one cost us. Most are about an AI agent doing the work while a person clicks the dashboard, which I expect will be a common way people set up Trigger.dev.</p>
-  <div class="tickets">
-    <div class="ticket">
-      <h3><span class="pill high">Blocker</span>An agent can deploy, but can't run or check a task</h3>
-      <p>After deploying, the agent wanted to trigger <code>compare-v1-v2</code> once and read the result. The CLI has no command to start a run or read one. The only way was the REST API with an environment secret key, which meant pulling the token the CLI had saved in <code>~/.config/trigger/config.json</code>. Claude Code's own safety check blocked reading another tool's stored token, correctly. So I had to click Test and send screenshots, and the agent read the database to see whether it worked.</p>
-      <p class="ask"><strong>Ask:</strong> <code>trigger.dev run &lt;task&gt; --env prod --wait</code> and <code>trigger.dev runs get &lt;id&gt;</code>, authenticated by the existing CLI login, printing status and output. That closes the deploy → verify loop for agents without anyone handling keys.</p>
-    </div>
-    <div class="ticket">
-      <h3><span class="pill high">Blocker</span>Creating the project needs a human</h3>
-      <p>Expected, since it creates an account. But the agent didn't know the CLI was already logged in, so it asked me to create the project and paste the ref. It found out later with <code>whoami</code>.</p>
-      <p class="ask"><strong>Ask:</strong> <code>trigger.dev init --create-project &lt;name&gt;</code> when the CLI is already logged in, and have <code>deploy</code> offer to create the project when the config's ref doesn't exist.</p>
-    </div>
-    <div class="ticket">
-      <h3><span class="pill mid">Security</span>syncEnvVars makes it easy to upload the wrong secret</h3>
-      <p>We first used <code>syncEnvVars</code> to upload the database address and <code>GITHUB_TOKEN</code> from the deploying shell. A security review flagged that whatever token happens to be in that shell gets uploaded, possibly a personal token with far wider access, and it silently overwrites the value set in the dashboard. We narrowed it to the one database login and moved <code>GITHUB_TOKEN</code> to the dashboard.</p>
-      <p class="ask"><strong>Ask:</strong> show which variables a deploy will sync and whether each would overwrite a dashboard value, and warn when a value looks like a personal access token.</p>
-    </div>
-    <div class="ticket">
-      <h3><span class="pill mid">Security</span>A secret was visible while I pasted it</h3>
-      <p>The new variable form had Reveal switched on while I pasted a GitHub token, so the token showed in plain text on screen, even though the field was marked Secret.</p>
-      <p class="ask"><strong>Ask:</strong> default Reveal to off when the value type is Secret.</p>
-    </div>
-    <div class="ticket">
-      <h3><span class="pill mid">Confusing</span>The test payload looks like something I had to fill in</h3>
-      <p>The Test page pre-fills a schedule payload with <code>"scheduleId": "sched_1234"</code> and <code>"type": "IMPERATIVE"</code>. My first question after a successful run was "did i do it right?", because it looked like I'd left placeholder values.</p>
-      <p class="ask"><strong>Ask:</strong> for scheduled tasks, label it "Run now as if scheduled", or hide the payload behind an Advanced toggle.</p>
-    </div>
-    <div class="ticket">
-      <h3><span class="pill low">Navigation</span>I couldn't find the task or the variables</h3>
-      <p>I asked "where do i find refresh-data-files" and how to add a variable. Environment Variables sits below the fold in the sidebar, under Observability, and a task can be tested from two places (Tasks, or the Test page) that don't obviously connect.</p>
-      <p class="ask"><strong>Ask:</strong> a Run button on each row of the Tasks list, and Environment Variables in the top group of the sidebar.</p>
-    </div>
-    <div class="ticket">
-      <h3><span class="pill low">Noise</span>"Needs attention 3" for a production-only setup</h3>
-      <p>All three variables showed as needing attention because they only exist in Production. For a project that only deploys to Production, that's expected, but it reads as a problem.</p>
-      <p class="ask"><strong>Ask:</strong> only flag a variable missing from an environment that has deploys.</p>
-    </div>
-    <div class="ticket">
-      <h3><span class="pill low">Noise</span>Unexplained variable and build warnings</h3>
-      <p><code>PYTHON_BIN_PATH</code> appeared in my variables after the first deploy, with no note that the Python extension added it. The deploy log ended with three <code>UndefinedVar</code> Docker warnings (<code>$SSL_CERT_FILE</code>, <code>$REQUESTS_CA_BUNDLE</code>, <code>$PIP_CERT</code>), which look like my mistake but come from the generated Dockerfile.</p>
-      <p class="ask"><strong>Ask:</strong> mark system-added variables as such, and silence warnings from the platform's own Dockerfile.</p>
-    </div>
-  </div>
-
-  <h3>What worked well</h3>
-  <ul class="plain">
-    <li><code>python.runScript</code> ran unmodified standard-library scripts, and threw on a non-zero exit, which is what we needed to keep the last good copy of a file.</li>
-    <li>The run view showed each Python script as its own span, with our log lines between them. "Still going" was easy to read.</li>
-    <li>Declarative schedules in code (<code>schedules.task({ cron })</code>) went live on deploy, with nothing to set up in a UI.</li>
-    <li>The deploy worked first time, Docker build included.</li>
-  </ul>
-
-  <h2>Our own mistakes</h2>
-  <p>Not Trigger.dev's fault, but part of the real story:</p>
-  <ul class="plain">
-    <li><strong>A database address with <code>&amp;</code> broke shell loading.</strong> The connection string's query string has an <code>&amp;</code>, so sourcing it unquoted from <code>.env.local</code> failed. Fixed by quoting the value.</li>
-    <li><strong>Wrong method on the old Neon driver.</strong> The agent called <code>sql.query()</code>, which this version of <code>@neondatabase/serverless</code> doesn't have. Fixed by calling <code>sql(text, params)</code>.</li>
-    <li><strong>Postgres refused to create the schema for the new role</strong> (<code>must be able to SET ROLE</code>). Fixed by creating it as the owner and granting the role usage.</li>
-    <li><strong>Top-level <code>await</code> failed the type-check</strong> in the local runner script. Fixed by leaving that script out of the type-checked files, like the repo's other scripts.</li>
-    <li><strong>The preview built before its database setting existed.</strong> The branch-scoped <code>DATABASE_URL</code> was added after the push, so we had to push again to redeploy.</li>
-    <li><strong>The first local run skipped open source</strong> because no GitHub token was set. We used the local <code>gh</code> login for one local run only and didn't upload it anywhere.</li>
-    <li><strong>The import changed table structure on every run.</strong> The YC import ran <code>CREATE TABLE IF NOT EXISTS</code> and <code>ALTER TABLE … ADD COLUMN IF NOT EXISTS</code> each time, which only the table owner may do. Giving Trigger.dev a rows-only login meant first making the import skip that setup when the tables already exist.</li>
-    <li><strong>A schema grant from the wrong login</strong> (<code>permission denied for schema v1</code>). The v1 login tried to give the pipeline access to a schema it didn't own. The setup script stopped before saving the new passwords, so it had to run again with the owner making the grant.</li>
-    <li><strong>An open question:</strong> the Trigger.dev run saved 1,262 open source projects, 15 fewer than the local run an hour earlier. Not explained yet; tomorrow's comparison will show if it persists.</li>
-  </ul>
-
-  <h2>Do it on your own project</h2>
-  <p>This prompt carries everything above, including the mistakes, so your agent can skip them. Paste it into Claude Code (or another coding agent) at the root of your project. It plans first and stops for your go-ahead before changing anything.</p>
-  <div class="promptbox">
-    <button type="button" id="copy-prompt" class="copy">Copy prompt</button>
-<pre id="migration-prompt">Migrate this project's background and scheduled jobs to Trigger.dev (v4 SDK), without risking the live site.
-
-1. Plan first, change nothing yet.
-   - List every job: cron functions, CI workflows that fetch or commit data, scripts run by hand, and pages that fetch from slow sources when a visitor loads them.
-   - For each: what it reads, what it writes, how often, how long it runs, and what happens today when it fails.
-   - Say which ones Trigger.dev should run and which should stay where they are. Trigger.dev runs jobs, not the website.
-   - Check Trigger.dev's current docs and pricing, and say which plan the number of schedules needs.
-   - Stop and show me the plan before building anything.
-
-2. Build the new version beside the old one, not instead of it.
-   - Give the new pipeline its own copy of the data: a separate database schema or branch.
-   - Use a database login that can read the live data but gets "permission denied" if it writes it. Prove that with a real query.
-   - Have every task check which login it connected as, and refuse to run as any other.
-   - Reuse the existing job code; call it from Trigger.dev tasks rather than rewriting it.
-   - Run existing Python with @trigger.dev/python (python.runScript plus the pythonExtension build extension).
-   - Data files committed to git by a job move into a database table, served by an API route that falls back to the old file.
-   - Find any job code that runs CREATE or ALTER on every run. It needs the table owner, so make it skip that setup when the tables already exist.
-
-3. Prove it locally before Trigger.dev is involved.
-   - Write a script that runs the same steps as the tasks, against the new copy.
-   - Add a compare step: counts per section and per source, rows on one side only, freshness of each data file.
-   - Show me the comparison.
-
-4. Set up Trigger.dev.
-   - I have to create the account and project myself. First run `npx trigger.dev whoami` to see whether the CLI is already logged in, then ask me for the project ref.
-   - Use syncEnvVars only for the one database address the tasks need.
-   - Tell me to add any other secret (API tokens) in the dashboard by hand, as a Secret, with the narrowest scope that works. Never upload a token from your shell.
-   - Deploy with `npx trigger.dev deploy`.
-
-5. Test it.
-   - The CLI can't start a run yet, so ask me to click Test on each task in the dashboard. Tell me exactly where it is: Tasks in the sidebar, or the Test page.
-   - Verify each run by reading what it wrote in the database. Don't trust the status alone.
-   - Don't read the CLI's stored login token to call the API yourself.
-
-6. Switch over only when I say so.
-   - Then the new pipeline writes the live data, with a login that can change rows but not drop or alter tables.
-   - The old jobs keep running, but against a copy, with a login that can't write live.
-   - Each job refuses to run without its own login.
-   - Keep the daily comparison running. Make it fail when the live pipeline hasn't refreshed in 36 hours or drifts more than 5% from the old one, so Trigger.dev's failure alert covers it.
-   - Explain how to undo the switch.
-
-7. Alerts.
-   - Walk me through creating an alert in the dashboard for failed task runs and failed deploys. That has to be done by hand.
-
-Throughout:
-- Never print or commit secrets or database addresses. Quote values in .env files: connection strings often contain &amp;.
-- Tell me at each step what you verified and what you didn't.</pre>
-  </div>
-  <p>I'm trying it on another project next and will update this post with what breaks.</p>
-
-  <h2>What's next</h2>
-  <ul class="plain">
-    <li>Read the daily v1 vs live comparisons for a week or so.</li>
-    <li>Retire v1: remove the Vercel schedules, the GitHub Action and the <code>v1</code> copy.</li>
-    <li>Then the interesting part: news sources, the rolling company re-check, and approval waits before anything goes live.</li>
-  </ul>
-
-  <script>
-    document.getElementById("copy-prompt").addEventListener("click", async (e) => {
-      const btn = e.currentTarget, pre = document.getElementById("migration-prompt");
-      try { await navigator.clipboard.writeText(pre.textContent); btn.textContent = "Copied"; }
-      catch { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = "Selected: press ⌘C"; }
-      setTimeout(() => { btn.textContent = "Copy prompt"; }, 2500);
-    });
-  </script>
-  <footer>Written with Claude Code from the session's own record: prompts, commands, errors and run results. Times are Pacific; run times are from the Trigger.dev dashboard and the v2 database.</footer>
+  <footer>By Colin Lowenberg · <a href="https://github.com/opencolin/trigger-blog">Source on GitHub</a></footer>
 </main>
 </html>

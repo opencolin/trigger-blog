@@ -1,7 +1,17 @@
-# colinslist on Trigger.dev
+# Trigger.dev build logs
 
-A step-by-step account of moving [colinslist](https://colinslist.org)'s content pipeline from Vercel jobs and a GitHub Action to Trigger.dev. It covers the prompts used along the way, the mistakes and confusion, the switch-over, failure alerts, and product feedback for Trigger.dev.
+Build logs from moving real projects to Trigger.dev with a coding agent. Each post covers every step, the prompts used, what broke, and product feedback for the Trigger.dev team.
 
-It also has a reusable prompt for running the same migration on your own project.
+Read them at https://opencolin.github.io/trigger-blog/
 
-Open `index.html` in a browser to read it.
+## Posts
+
+- [colinslist on Trigger.dev](colinslist-on-trigger/): moving colinslist.org's daily jobs off Vercel functions and a GitHub Action (December 3, 2026)
+
+## Adding a post
+
+1. Make a folder named after the post, with the post as `index.html` inside it.
+2. Add it to the top of the list in the root `index.html` and to the list above.
+3. Before pushing, check the post has no secrets, database addresses, project IDs or private data.
+
+GitHub Pages publishes `main` as it is, with no build step.
