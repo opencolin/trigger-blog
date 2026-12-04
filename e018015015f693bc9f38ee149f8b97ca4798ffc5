@@ -1,0 +1,37 @@
+README.md
+  s_f71588ca6a3ee4::t_16d5bc4d2e2f32 10
+disney-trip-on-trigger/index.html
+  s_f71588ca6a3ee4::t_9f323aeb883e50 388
+index.html
+  s_f71588ca6a3ee4::t_78343f78e26341 287,289-290,297
+lead-crm-on-trigger/index.html
+  s_f71588ca6a3ee4::t_6017053dabdf9b 5,113-114,124,143-144,170,175,181,188,199-203,227,398
+revops-agent-on-trigger/index.html
+  s_6c847927c1b274::t_a711f81222e104 519
+what-i-learned/index.html
+  s_f71588ca6a3ee4::t_5baea9182651ac 140,205,208,336,342,353,357
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e018015015f693bc9f38ee149f8b97ca4798ffc5",
+  "prompts": {},
+  "sessions": {
+    "s_6c847927c1b274": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "53c4486a-1a55-4845-b6fa-1af94dc43731",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    },
+    "s_f71588ca6a3ee4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4a39d1b3-df0f-41ec-b46c-e1b1e86d20c4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    }
+  }
+}

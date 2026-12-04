@@ -1,0 +1,29 @@
+.gstack/browse-audit.jsonl
+  s_97eef921ca2ba1::t_02e488045bd44b 1-2
+.gstack/browse.json
+  s_97eef921ca2ba1::t_df609265cb1ded 1-9
+README.md
+  s_97eef921ca2ba1::t_0054fffa866118 9
+bob-slack-agent-on-trigger/index.html
+  s_97eef921ca2ba1::t_67feaece9a7348 1-455
+index.html
+  s_97eef921ca2ba1::t_ec0919be217023 42-46
+.gstack/browse-network.log
+  s_97eef921ca2ba1::t_60dbc04813551d 1-6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "fb863a72e2e84a4dd4dc2eb796f2092a29c6935f",
+  "prompts": {},
+  "sessions": {
+    "s_97eef921ca2ba1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a5509cfd-8e45-4f79-a656-a1baf3a3ba50",
+        "model": "unknown"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    }
+  }
+}

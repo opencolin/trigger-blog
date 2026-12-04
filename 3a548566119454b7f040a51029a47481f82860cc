@@ -1,0 +1,19 @@
+revops-agent-on-trigger/index.html
+  s_6c847927c1b274::t_844a8264be92a8 214,259
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "3a548566119454b7f040a51029a47481f82860cc",
+  "prompts": {},
+  "sessions": {
+    "s_6c847927c1b274": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "53c4486a-1a55-4845-b6fa-1af94dc43731",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    }
+  }
+}

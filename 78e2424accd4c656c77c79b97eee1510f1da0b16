@@ -1,0 +1,21 @@
+colin-chat-on-trigger/index.html
+  s_a465c557e78f05::t_82295007b8e107 144,309-322,355-356,378,390,403,405,410,483-488,491-493
+colin-chat-on-trigger/migration-prompt.txt
+  s_a465c557e78f05::t_f675fd2d34e204 73-78,81-83
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "78e2424accd4c656c77c79b97eee1510f1da0b16",
+  "prompts": {},
+  "sessions": {
+    "s_a465c557e78f05": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e2da375c-b6a7-4335-ad15-f99f7097cc67",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    }
+  }
+}

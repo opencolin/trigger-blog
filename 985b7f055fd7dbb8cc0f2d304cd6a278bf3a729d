@@ -1,0 +1,23 @@
+README.md
+  s_97eef921ca2ba1::t_0054fffa866118 9
+bob-slack-agent-on-trigger/index.html
+  s_97eef921ca2ba1::t_67feaece9a7348 1-455
+index.html
+  s_97eef921ca2ba1::t_ec0919be217023 42-46
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "985b7f055fd7dbb8cc0f2d304cd6a278bf3a729d",
+  "prompts": {},
+  "sessions": {
+    "s_97eef921ca2ba1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a5509cfd-8e45-4f79-a656-a1baf3a3ba50",
+        "model": "unknown"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    }
+  }
+}

@@ -1,0 +1,25 @@
+README.md
+  s_976d13e1a5e5d4::t_45b057630e42f0 10
+freecreditguy-on-trigger/index.html
+  s_976d13e1a5e5d4::t_cb1c5e677e3c7d 453
+index.html
+  s_976d13e1a5e5d4::t_0cb57f29c62ba9 55,59-61
+openinstinct-on-trigger/index.html
+  s_976d13e1a5e5d4::t_a6db326b1d92fd 5-6,120-121,127,146,181-185,284-294,325,336-337,352
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "5687d038a6f6b0c530d5a30d5d439e2a4d5448d8",
+  "prompts": {},
+  "sessions": {
+    "s_976d13e1a5e5d4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7f0e268f-3964-4776-8d15-68fa8bc2d17f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    }
+  }
+}

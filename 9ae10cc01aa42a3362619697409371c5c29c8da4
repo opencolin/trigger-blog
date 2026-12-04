@@ -1,0 +1,31 @@
+README.md
+  s_aab88246e64028::t_49bf5308efac80 9
+agentcamp-on-trigger/index.html
+  s_2708240a33c23f::t_b91a503a70a2a6 1-481
+index.html
+  s_aab88246e64028::t_a5fff380a2b7c9 42-46
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "9ae10cc01aa42a3362619697409371c5c29c8da4",
+  "prompts": {},
+  "sessions": {
+    "s_2708240a33c23f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7a47b7e3-c993-4e2f-a920-d734ffab7a5e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    },
+    "s_aab88246e64028": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e013bffd-bc48-4677-8235-3d9d20210e9a",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    }
+  }
+}

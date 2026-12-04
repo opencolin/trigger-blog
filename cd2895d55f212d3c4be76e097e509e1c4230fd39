@@ -1,0 +1,35 @@
+freecreditguy-on-trigger/migration-prompt.txt
+  s_8dab9b1015ec66::t_06345b6406fb0a 1-108
+README.md
+  s_8dab9b1015ec66::t_9504382ab7a8d0 3,9
+agentcamp-on-trigger/index.html
+  s_8dab9b1015ec66::t_6784dfbb935dd2 118,541
+bob-slack-agent-on-trigger/index.html
+  s_8dab9b1015ec66::t_ffdf489cae8963 110
+buildweek-on-trigger/index.html
+  s_8dab9b1015ec66::t_c00a2bd5e828cb 118
+colin-chat-on-trigger/index.html
+  s_8dab9b1015ec66::t_d2680ce060ded6 118
+colinslist-on-trigger/index.html
+  s_8dab9b1015ec66::t_efc0029f9734f7 111
+freecreditguy-on-trigger/index.html
+  s_8dab9b1015ec66::t_e3dd65f24382e0 1-456
+index.html
+  s_8dab9b1015ec66::t_36e1eb3c88f37f 5-6,78-79,81,85,161-174,177,184-185,190,195,200,205,210,215,220,225,230,235,240,243-253,256,270
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "cd2895d55f212d3c4be76e097e509e1c4230fd39",
+  "prompts": {},
+  "sessions": {
+    "s_8dab9b1015ec66": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "fab21c6b-3d95-494d-87a1-21f5f3a41bd5",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    }
+  }
+}

@@ -1,0 +1,27 @@
+README.md
+  s_39f9f2739a6102::t_fd185a224763f8 12
+index.html
+  s_39f9f2739a6102::t_cd81188cb371df 280
+revops-agent-on-trigger/index.html
+  s_39f9f2739a6102::t_937a98d103b062 114,136,268-282,288,301,324-328,341,348,465-467,508
+revops-agent-on-trigger/migration-prompt.txt
+  s_39f9f2739a6102::t_b400b18fab17f7 108-110
+what-i-learned/index.html
+  s_39f9f2739a6102::t_36008a549357fd 139,243
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "7fa9fc5d332d9e91fbcae4b50741050b2af7383f",
+  "prompts": {},
+  "sessions": {
+    "s_39f9f2739a6102": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4d3d8d97-09f3-4e16-98f3-5009f9032ce0",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    }
+  }
+}

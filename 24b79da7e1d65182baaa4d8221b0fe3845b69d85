@@ -1,0 +1,21 @@
+bob-slack-agent-on-trigger/index.html
+  s_6c847927c1b274::t_b837709103c558 113,135,292,298,300-301,306,314,385,470,474
+index.html
+  s_6c847927c1b274::t_b837709103c558 78,137
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "24b79da7e1d65182baaa4d8221b0fe3845b69d85",
+  "prompts": {},
+  "sessions": {
+    "s_6c847927c1b274": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "53c4486a-1a55-4845-b6fa-1af94dc43731",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    }
+  }
+}

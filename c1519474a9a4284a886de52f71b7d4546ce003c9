@@ -1,0 +1,29 @@
+agentcamp-on-trigger/index.html
+  s_6c847927c1b274::t_7cbdddc175c547 118
+colin-chat-on-trigger/index.html
+  s_6c847927c1b274::t_7cbdddc175c547 118
+bob-slack-agent-on-trigger/index.html
+  s_6c847927c1b274::t_7cbdddc175c547 110
+index.html
+  s_6c847927c1b274::t_7cbdddc175c547 53-57,79,92,94,101,106,108,115,120,122,129,134,136,143,148,150,157
+colinslist-on-trigger/index.html
+  s_6c847927c1b274::t_7cbdddc175c547 111
+buildweek-on-trigger/index.html
+  s_6c847927c1b274::t_7cbdddc175c547 118
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c1519474a9a4284a886de52f71b7d4546ce003c9",
+  "prompts": {},
+  "sessions": {
+    "s_6c847927c1b274": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "53c4486a-1a55-4845-b6fa-1af94dc43731",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    }
+  }
+}

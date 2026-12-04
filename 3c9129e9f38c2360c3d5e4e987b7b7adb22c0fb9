@@ -1,0 +1,21 @@
+index.html
+  s_6c847927c1b274::t_47903876674e42 78-79,82,102-106,153
+what-we-learned/index.html
+  s_6c847927c1b274::t_47903876674e42 80,143-144
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "3c9129e9f38c2360c3d5e4e987b7b7adb22c0fb9",
+  "prompts": {},
+  "sessions": {
+    "s_6c847927c1b274": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "53c4486a-1a55-4845-b6fa-1af94dc43731",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    }
+  }
+}

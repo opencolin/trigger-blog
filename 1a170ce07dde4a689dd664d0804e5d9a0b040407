@@ -1,0 +1,21 @@
+index.html
+  s_6c847927c1b274::t_8dc0eb2c32ddf9 75-83,102-165,384-385
+migration-prompt.txt
+  s_6c847927c1b274::t_8dc0eb2c32ddf9 1-47
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "1a170ce07dde4a689dd664d0804e5d9a0b040407",
+  "prompts": {},
+  "sessions": {
+    "s_6c847927c1b274": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "53c4486a-1a55-4845-b6fa-1af94dc43731",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    }
+  }
+}

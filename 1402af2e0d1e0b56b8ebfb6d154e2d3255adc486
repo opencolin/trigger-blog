@@ -1,0 +1,21 @@
+index.html
+  s_976d13e1a5e5d4::t_83e0defba3f675 176,178-179,185
+openinstinct-on-trigger/index.html
+  s_976d13e1a5e5d4::t_0c20b693d43d9e 118,130-131,143
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "1402af2e0d1e0b56b8ebfb6d154e2d3255adc486",
+  "prompts": {},
+  "sessions": {
+    "s_976d13e1a5e5d4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7f0e268f-3964-4776-8d15-68fa8bc2d17f",
+        "model": "unknown"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    }
+  }
+}

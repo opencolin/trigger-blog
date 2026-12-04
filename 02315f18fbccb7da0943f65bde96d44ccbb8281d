@@ -1,0 +1,35 @@
+openinstinct-on-trigger/migration-prompt.txt
+  s_976d13e1a5e5d4::t_6c65ab7a866953 1-82
+README.md
+  s_976d13e1a5e5d4::t_fd6f78cca21222 3,9
+agentcamp-on-trigger/index.html
+  s_976d13e1a5e5d4::t_ed76cd627c36e7 118,140,541
+bob-slack-agent-on-trigger/index.html
+  s_976d13e1a5e5d4::t_ef90b21668b16c 110,132
+buildweek-on-trigger/index.html
+  s_976d13e1a5e5d4::t_16d79ce2543d5d 118,140
+colin-chat-on-trigger/index.html
+  s_976d13e1a5e5d4::t_e1951948661d5a 118,140
+colinslist-on-trigger/index.html
+  s_976d13e1a5e5d4::t_7bec3fda084d4b 111,133
+index.html
+  s_976d13e1a5e5d4::t_a9c9517e5bb58c 5-6,78-79,81,85,161-174,177,184-185,190,195,200,205,210,215,220,225,228-242,245,250,255,260,270,275
+openinstinct-on-trigger/index.html
+  s_976d13e1a5e5d4::t_63bb8a8f24729b 1-431
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "02315f18fbccb7da0943f65bde96d44ccbb8281d",
+  "prompts": {},
+  "sessions": {
+    "s_976d13e1a5e5d4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7f0e268f-3964-4776-8d15-68fa8bc2d17f",
+        "model": "unknown"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    }
+  }
+}

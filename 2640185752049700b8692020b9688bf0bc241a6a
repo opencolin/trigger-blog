@@ -1,0 +1,22 @@
+README.md
+  s_2708240a33c23f::t_cb51fd0940a532 1-7
+index.html
+  s_2708240a33c23f::t_0e97e04f6e4cf7 1-4,6,135,161,187-188,251,356,369
+  s_2708240a33c23f::t_31400d5b160fa1 5,7-134,136-160,162-186,189-250,252-355,357-368
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "2640185752049700b8692020b9688bf0bc241a6a",
+  "prompts": {},
+  "sessions": {
+    "s_2708240a33c23f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7a47b7e3-c993-4e2f-a920-d734ffab7a5e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": null
+    }
+  }
+}

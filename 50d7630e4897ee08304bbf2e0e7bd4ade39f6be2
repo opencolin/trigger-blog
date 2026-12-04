@@ -1,0 +1,25 @@
+index.html
+  s_395e7686b1d2f1::t_6a39fa94d579a3 43-46
+  s_395e7686b1d2f1::t_eacdae9cf3ff9c 42
+README.md
+  s_395e7686b1d2f1::t_6a39fa94d579a3 9
+buildweek-on-trigger/index.html
+  s_395e7686b1d2f1::t_6a39fa94d579a3 1-166,171-172,177,179-180,182-183,186-188,193,204,206,211,214-521
+  s_395e7686b1d2f1::t_07b598ed93d98a 167-170,173-176,178,181,184-185,189-192,194-203,205,207-210,212-213
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "50d7630e4897ee08304bbf2e0e7bd4ade39f6be2",
+  "prompts": {},
+  "sessions": {
+    "s_395e7686b1d2f1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "83bb902a-ed88-4913-999f-3beb434506e6",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    }
+  }
+}
