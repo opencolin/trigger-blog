@@ -115,7 +115,7 @@ details.prompt pre { margin: 0; border-radius: 0 0 6px 6px; }
 </style>
 
 <main>
-  <nav class="topnav" aria-label="Site"><a href="../">← All projects</a><span>Project 3 of 7 · <a href="https://colin.chat">Visit colin.chat ↗</a></span></nav>
+  <nav class="topnav" aria-label="Site"><a href="../">← All projects</a><span><a href="https://colin.chat">Visit colin.chat ↗</a></span></nav>
   <div class="kicker">Build log · December 4, 2026</div>
   <h1>colin.chat on Trigger.dev, and the database that reset on every deploy</h1>
   <p class="lede">The third migration with the same prompt. colin.chat is a Boardy-style AI connector: a chat page plus background jobs that email people. Moving its jobs to Trigger.dev turned up something worse than a flaky cron: production had no stable database at all. Every prompt I gave the agent is below, word for word, with every pitfall, wrong turn and mistake, written up as product feedback for the Trigger.dev team.</p>
@@ -137,7 +137,7 @@ details.prompt pre { margin: 0; border-radius: 0 0 6px 6px; }
       <li><strong>Fix the alert defaults.</strong> Ask Trigger drafted a "&gt; 50 failed runs" alert that would never fire, and new projects can't alert on a failed deploy.</li>
       <li><strong>Say what a deploy did.</strong> End it with the tasks, schedules (and next run time) and synced variables, and let schedules be deployed switched off.</li>
     </ol>
-    <p><a href="#feedback">All feedback from this project</a> · <a href="../#feedback">Feedback across all five projects</a></p>
+    <p><a href="#feedback">All feedback from this project</a> · <a href="../#feedback">Feedback across all projects</a></p>
   </section>
 
 <div class="callout"><p><strong>Where it stands:</strong> steps 1–5 are done and verified. Step 7 (alerts) is half done: the failed-runs alert exists but needed its threshold fixed, and Trigger.dev can't alert on failed deploys for new projects. Step 6, the switchover, hasn't happened. The code is on a branch, not yet merged.</p></div>
@@ -490,6 +490,6 @@ Throughout:
     });
   </script>
   <nav class="postnav" aria-label="Posts"><a href="../buildweek-on-trigger/">← buildweek.ai</a><a href="../bob-slack-agent-on-trigger/">bob.chat →</a></nav>
-  <footer><a href="../">← All projects</a> · Written with Claude Code from the session's own record: prompts, commands, errors and run results. Tokens, database addresses, account and project IDs, and the sponsor companies' names are left out.</footer>
+  <footer><a href="../">← All projects</a> · Unofficial personal site, not affiliated with or endorsed by Trigger.dev. · Written with Claude Code from the session's own record: prompts, commands, errors and run results. Tokens, database addresses, account and project IDs, and the sponsor companies' names are left out.</footer>
 </main>
 </html>

@@ -1,6 +1,6 @@
-# Trigger.dev build logs
+# Colin's projects on Trigger.dev
 
-Seven real projects moved to Trigger.dev by a coding agent. The front page is a showcase of the projects, with a screenshot and use case for each, and a summary of the product feedback counted across all seven. Each post covers every step, the prompts used, what broke, and product feedback for the Trigger.dev team.
+My personal projects built on or moved to Trigger.dev, mostly with a coding agent. This is an unofficial personal site: it isn't the Trigger.dev blog and isn't affiliated with or endorsed by Trigger.dev. The front page is a showcase of the projects, with a screenshot and use case for each, and a summary of the product feedback counted across them. Each post covers every step, the prompts used, what broke, and product feedback for the Trigger.dev team.
 
 Read them at https://trigger.blog/ (the old address, https://opencolin.github.io/trigger-blog/, redirects there).
 
@@ -18,7 +18,7 @@ Read them at https://trigger.blog/ (the old address, https://opencolin.github.io
 
 1. Make a folder named after the post, with the post as `index.html` inside it.
 2. Add a project card to the root `index.html`, with a screenshot in `img/` (1400 px wide JPEG), and add it to the list above.
-   Update the post navigation (`topnav` and `postnav`) in the neighbouring posts, and the cross-project feedback table if the post adds to it.
+   Link it from the previous post's `postnav`, and in the cross-project feedback table add a square for it to every row and update the "N of M" counts.
 3. Before pushing, check the post has no secrets, database addresses, project IDs or private data.
 
 GitHub Pages publishes `main` as it is, with no build step, at trigger.blog. The `CNAME` file holds the domain; its DNS is in Vercel (the `dablclub` team), pointing at GitHub Pages. Keep `CNAME` in the repo.

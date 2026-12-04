@@ -107,7 +107,7 @@ details.prompt pre { margin: 0; border-radius: 0 0 6px 6px; }
 .postnav a { text-decoration: none; }
 </style>
 <main>
-  <nav class="topnav" aria-label="Site"><a href="../">← All projects</a><span>Project 4 of 7 · <a href="https://bob.chat">Visit bob.chat ↗</a></span></nav>
+  <nav class="topnav" aria-label="Site"><a href="../">← All projects</a><span><a href="https://bob.chat">Visit bob.chat ↗</a></span></nav>
   <div class="kicker">Build log · December 4, 2026</div>
   <h1>bob.chat on Trigger.dev: a Slack agent, starting from the wrong prompt</h1>
   <p class="lede">The <a href="../colinslist-on-trigger/">colinslist post</a> ended with a prompt for migrating a project's jobs to Trigger.dev, and a promise to try it on another project. This is one of those tests, on a project that turned out to have no jobs to migrate. The prompt's first step found nothing, and we built a Slack agent on Trigger.dev instead. It is deployed, and at 1:38 AM on December 4 it answered its first real Slack message. Its approval buttons have not yet been tried in real Slack, and this post says so wherever that matters.</p>
@@ -129,7 +129,7 @@ details.prompt pre { margin: 0; border-radius: 0 0 6px 6px; }
       <li><strong>Tell the tool who approved, and let us limit who may.</strong> Anyone in the thread can click Approve, and the clicker isn't passed on.</li>
       <li><strong>Print the webhook endpoint URL after deploy.</strong> The Slack app can't be created without it, and neither the docs nor the CLI say where it is.</li>
     </ol>
-    <p><a href="#feedback">All feedback from this project</a> · <a href="../#feedback">Feedback across all five projects</a></p>
+    <p><a href="#feedback">All feedback from this project</a> · <a href="../#feedback">Feedback across all projects</a></p>
   </section>
 
   <div class="callout"><p><strong>Update, December 4, 1:40 AM:</strong> the Slack app is set up and Bob answered its first real message, through a production run of version <code>20261204.2</code> started by Slack rather than a dashboard test. Still unconfirmed in production: an approval card, a click by the wrong person, and the failure alert.</p></div>
@@ -484,6 +484,6 @@ Throughout:
     });
   </script>
   <nav class="postnav" aria-label="Posts"><a href="../colin-chat-on-trigger/">← colin.chat</a><a href="../agentcamp-on-trigger/">AgentCamp →</a></nav>
-  <footer><a href="../">← All projects</a> · Written with Claude Code from the session's own record: prompts, commands, errors and test results. Prices and plan limits are from trigger.dev/pricing on December 3, 2026.</footer>
+  <footer><a href="../">← All projects</a> · Unofficial personal site, not affiliated with or endorsed by Trigger.dev. · Written with Claude Code from the session's own record: prompts, commands, errors and test results. Prices and plan limits are from trigger.dev/pricing on December 3, 2026.</footer>
 </main>
 </html>

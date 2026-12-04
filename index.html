@@ -2,8 +2,8 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Seven projects on Trigger.dev</title>
-<meta name="description" content="Seven real projects moved to Trigger.dev by a coding agent: what each app does, what runs on Trigger.dev, and the product feedback they add up to.">
+<title>Colin's projects on Trigger.dev</title>
+<meta name="description" content="Colin Lowenberg's personal projects built on Trigger.dev: the apps, how each was built or moved over with a coding agent, and product feedback. Unofficial; not affiliated with Trigger.dev.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,600&display=swap">
 <style>
 :root {
@@ -31,6 +31,8 @@ p { max-width: 65ch; }
 a { color: var(--accent); }
 code { font-family: var(--f-mono); font-size: .88em; }
 
+.unofficial { background: var(--warn-soft); color: var(--fg); border-radius: 6px; padding: .6rem .9rem; margin: 0 0 1.6rem; font-size: .9rem; max-width: none; }
+.unofficial strong { color: var(--warn); }
 .stats { display: flex; flex-wrap: wrap; gap: .5rem 2rem; margin: 1.6rem 0 0; padding: .8rem 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); color: var(--muted); font-size: .9rem; }
 .stats b { color: var(--fg); font: 600 1.05rem var(--f-mono); margin-right: .3rem; }
 
@@ -74,13 +76,13 @@ footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule
 @media (max-width: 480px) { .project dl { grid-template-columns: 1fr; gap: 0 0; } .project dd { margin-bottom: .4rem; } }
 </style>
 <main>
-  <div class="kicker">Build logs · December 2026</div>
-  <h1>Seven real projects, moved to Trigger.dev by a coding agent</h1>
-  <p class="lede">I run AI events in San Francisco and build the sites around them. Over two days I had Claude Code move the background work of six of those projects onto Trigger.dev, and rebuild one open source agent on it, while I clicked whatever the agent couldn't. All seven are real apps. Each card links to the app itself and to its build log: every prompt I typed, what broke, and product feedback for the Trigger.dev team.</p>
+  <p class="unofficial" role="note"><strong>Unofficial:</strong> a personal site about my own projects. Not the Trigger.dev blog, and not affiliated with or endorsed by Trigger.dev. Their official blog is at <a href="https://trigger.dev/blog">trigger.dev/blog</a>.</p>
+  <div class="kicker">Colin Lowenberg · personal projects</div>
+  <h1>Colin's projects on Trigger.dev</h1>
+  <p class="lede">I run AI events in San Francisco and build the apps around them. These are the ones I've built or moved onto Trigger.dev, mostly by having Claude Code do the work while I clicked whatever it couldn't. Every one is a real app. Each card links to the app itself and to its build log: every prompt I typed, what broke, and product feedback for the Trigger.dev team. More are on the way.</p>
   <div class="stats">
     <span><b>7</b>projects</span>
     <span><b>4</b>running live on Trigger.dev</span>
-    <span><b>2</b>days</span>
     <span><b>1</b>Slack agent</span>
     <span>Trigger.dev SDK <b>4.9.1–4.9.2</b></span>
   </div>
@@ -188,7 +190,7 @@ footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule
 
   </div>
 
-  <h2 id="feedback">For the Trigger.dev team: what the seven projects add up to</h2>
+  <h2 id="feedback">For the Trigger.dev team: what the projects add up to so far</h2>
   <p>Each post has its own feedback. This is the same feedback counted across projects, so it's clear which problems are one-offs and which every project hits. The pattern: an agent can write, build and deploy a Trigger.dev project on its own. It stalls wherever the next step only exists in the dashboard.</p>
   <div class="tablewrap"><table>
     <thead><tr><th>Issue</th><th>Hit in</th><th>Ask</th></tr></thead>
@@ -299,6 +301,6 @@ footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule
   <h2>Try it on your own project</h2>
   <p>Each post ends with the migration prompt as it stood after that project. For an agent, or anything that waits on a person, use the prompt in the <a href="openinstinct-on-trigger/#prompt">OpenInstinct post</a> (also as <a href="openinstinct-on-trigger/migration-prompt.txt">plain text</a>). The newest is in the <a href="freecreditguy-on-trigger/#prompt">freecreditguy post</a> (also as <a href="freecreditguy-on-trigger/migration-prompt.txt">plain text</a>); it adds rules for values from a public form and for the newer CLI commands. For a chat or Slack agent, use the prompt in the <a href="bob-slack-agent-on-trigger/#prompt">bob.chat post</a>.</p>
 
-  <footer>By Colin Lowenberg · Written with Claude Code from each session's own record · Screenshots taken December 4, 2026 · <a href="https://github.com/opencolin/trigger-blog">Source on GitHub</a></footer>
+  <footer>By Colin Lowenberg · Unofficial personal site, not affiliated with Trigger.dev · Written with Claude Code from each session's own record · Screenshots taken December 4, 2026 · <a href="https://github.com/opencolin/trigger-blog">Source on GitHub</a></footer>
 </main>
 </html>

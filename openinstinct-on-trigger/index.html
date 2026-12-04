@@ -115,7 +115,7 @@ details.prompt pre { margin: 0; border-radius: 0 0 6px 6px; }
 </style>
 
 <main>
-  <nav class="topnav" aria-label="Site"><a href="../">← All projects</a><span>Project 7 of 7 · <a href="https://wassup.dog">Visit wassup.dog ↗</a></span></nav>
+  <nav class="topnav" aria-label="Site"><a href="../">← All projects</a><span><a href="https://wassup.dog">Visit wassup.dog ↗</a></span></nav>
   <div class="kicker">Build log · December 4, 2026</div>
   <h1>OpenInstinct on Trigger.dev: an iMessage agent that waits for your OK</h1>
   <p class="lede">OpenInstinct is an open source assistant that lives in your iMessage thread and does chores on real websites in a cloud browser, asking before it buys anything. It runs on Vercel's Eve agent framework and a once-a-minute cron. I asked Claude Code to rebuild it on Trigger.dev, wire it up to real services and deploy it. That took about 45 minutes and 14 prompts. Every prompt is below, word for word, with every error, wrong turn and mistake, written up as product feedback for the Trigger.dev team.</p>
@@ -137,7 +137,7 @@ details.prompt pre { margin: 0; border-radius: 0 0 6px 6px; }
       <li><strong>Keep the project ref out of source by default.</strong> It sits in <code>trigger.config.ts</code>, so it went to GitHub with the first commit, and the repo had to go private again.</li>
       <li><strong>Let <code>env set</code> read a secret without putting it on the command line</strong>, and let <code>runs get</code> print a run's output and metadata.</li>
     </ol>
-    <p><a href="#feedback">All feedback from this project</a> · <a href="../#feedback">Feedback across all seven projects</a></p>
+    <p><a href="#feedback">All feedback from this project</a> · <a href="../#feedback">Feedback across all projects</a></p>
   </section>
 
 <div class="callout"><p><strong>Where it stands:</strong> the tasks are deployed to Trigger.dev production (third version) and the webhook and vault server is on Vercel. Real model calls, a real cloud browser and a real database were tested end to end through a test task. The iMessage provider (Linq) isn't connected yet, so nobody can text it. It has its own landing page at <a href="https://wassup.dog">wassup.dog</a>. The GitHub repo is private while its history is cleaned of deployment details.</p></div>
@@ -426,6 +426,6 @@ Throughout:
     });
   </script>
   <nav class="postnav" aria-label="Posts"><a href="../freecreditguy-on-trigger/">← The Free Credit Guy</a><a href="../">All projects →</a></nav>
-  <footer><a href="../">← All projects</a> · Written with Claude Code from the session's own record: prompts, commands, errors and run results. Keys, my phone number and email, the project ref, and the deployment's address and team are left out.</footer>
+  <footer><a href="../">← All projects</a> · Unofficial personal site, not affiliated with or endorsed by Trigger.dev. · Written with Claude Code from the session's own record: prompts, commands, errors and run results. Keys, my phone number and email, the project ref, and the deployment's address and team are left out.</footer>
 </main>
 </html>

@@ -115,7 +115,7 @@ details.prompt pre { margin: 0; border-radius: 0 0 6px 6px; }
 </style>
 
 <main>
-  <nav class="topnav" aria-label="Site"><a href="../">← All projects</a><span>Project 2 of 7 · <a href="https://buildweek.ai">Visit buildweek.ai ↗</a></span></nav>
+  <nav class="topnav" aria-label="Site"><a href="../">← All projects</a><span><a href="https://buildweek.ai">Visit buildweek.ai ↗</a></span></nav>
   <div class="kicker">Build log · December 4, 2026</div>
   <h1>buildweek.ai on Trigger.dev</h1>
   <p class="lede">The second migration, and a test of the prompt the first one produced. I moved the daily jobs behind <a href="https://buildweek.ai">buildweek.ai</a> from a GitHub Action that committed JSON files to Trigger.dev tasks that write Postgres. Every prompt I typed is quoted as typed, typos included. The pitfalls are written as product feedback for the Trigger.dev team, and the prompt at the end has this run's lessons folded in.</p>
@@ -137,7 +137,7 @@ details.prompt pre { margin: 0; border-radius: 0 0 6px 6px; }
       <li><strong>Document the Python extension.</strong> The image's Python version had to be read from the Containerfile, and <code>runScript</code> passes the whole task environment, database address included, to Python.</li>
       <li><strong>Close the gaps that fail quietly.</strong> No failed-deploy alert for new projects, and <code>syncEnvVars</code>'s record form is never secret.</li>
     </ol>
-    <p><a href="#feedback">All feedback from this project</a> · <a href="../#feedback">Feedback across all five projects</a></p>
+    <p><a href="#feedback">All feedback from this project</a> · <a href="../#feedback">Feedback across all projects</a></p>
   </section>
 
 <p>buildweek.ai is a static page on Vercel. Its data (Bay Area builder events, plus bounties, jobs and startup programs pulled from colinslist.org) was refreshed once a day by a GitHub Actions workflow that ran Python scripts and committed JSON files to <code>main</code>. Every commit redeployed the site.</p>
@@ -550,6 +550,6 @@ Throughout:
     });
   </script>
   <nav class="postnav" aria-label="Posts"><a href="../colinslist-on-trigger/">← colinslist.org</a><a href="../colin-chat-on-trigger/">colin.chat →</a></nav>
-  <footer><a href="../">← All projects</a> · Written with Claude Code from the session's own record: prompts, commands, errors and run results. The project ref and local paths are left out.</footer>
+  <footer><a href="../">← All projects</a> · Unofficial personal site, not affiliated with or endorsed by Trigger.dev. · Written with Claude Code from the session's own record: prompts, commands, errors and run results. The project ref and local paths are left out.</footer>
 </main>
 </html>

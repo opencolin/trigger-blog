@@ -107,7 +107,7 @@ details.prompt pre { margin: 0; border-radius: 0 0 6px 6px; }
 .postnav a { text-decoration: none; }
 </style>
 <main>
-  <nav class="topnav" aria-label="Site"><a href="../">← All projects</a><span>Project 6 of 7 · <a href="https://freecreditguy.vercel.app">Visit freecreditguy ↗</a></span></nav>
+  <nav class="topnav" aria-label="Site"><a href="../">← All projects</a><span><a href="https://freecreditguy.vercel.app">Visit freecreditguy ↗</a></span></nav>
   <div class="kicker">Build log · December 4, 2026</div>
   <h1>freecreditguy on Trigger.dev: the migration prompt on a site with no jobs, and eight rounds of security review</h1>
   <p class="lede">The <a href="../colin-chat-on-trigger/">colin.chat post</a> ended with a migration prompt and a promise to test it on another project. This is that test, on a small Next.js site that had no background jobs at all. The prompt's first step caught that, and we added the one job the site was missing: checking each company submission and telling me about it by email and Slack. The tasks are built, reviewed and tested end to end on my machine. <strong>They are not on Trigger.dev yet</strong>: the deploy waits on three dashboard steps that are mine to do. This post says so wherever it matters, and will be updated after the first real run.</p>
@@ -129,7 +129,7 @@ details.prompt pre { margin: 0; border-radius: 0 0 6px 6px; }
       <li><strong>The Vercel integration would copy the database owner's address into Trigger.dev.</strong> It syncs every non-sensitive Vercel variable, and Neon's Marketplace install sets <code>DATABASE_URL</code> as the owner login. We left the integration off.</li>
       <li><strong>There's no way to raise an alert without failing a run.</strong> To be told about a lost submission we had to fail the hourly sweep, and four review rounds went into deciding when.</li>
     </ol>
-    <p><a href="#feedback">All feedback from this project</a> · <a href="../#feedback">Feedback across all seven projects</a></p>
+    <p><a href="#feedback">All feedback from this project</a> · <a href="../#feedback">Feedback across all projects</a></p>
   </section>
 
   <div class="callout"><p><strong>Status, December 4, 8:46 AM:</strong> two tasks on a branch with an open pull request, tested locally against the real database with stand-in email and Slack servers. Not done: Resend's terms (they need a browser), the Slack webhook, the secrets in both dashboards, the deploy, a run on Trigger.dev, the alert, and the merge.</p></div>
@@ -451,6 +451,6 @@ Throughout:
     });
   </script>
   <nav class="postnav" aria-label="Posts"><a href="../agentcamp-on-trigger/">← AgentCamp</a><a href="../openinstinct-on-trigger/">OpenInstinct →</a></nav>
-  <footer><a href="../">← All projects</a> · Written with Claude Code from the session's own record: prompts, commands, errors and test results. Prices and plan limits are from trigger.dev/pricing on December 4, 2026.</footer>
+  <footer><a href="../">← All projects</a> · Unofficial personal site, not affiliated with or endorsed by Trigger.dev. · Written with Claude Code from the session's own record: prompts, commands, errors and test results. Prices and plan limits are from trigger.dev/pricing on December 4, 2026.</footer>
 </main>
 </html>
