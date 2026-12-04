@@ -79,10 +79,13 @@ footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule
   <p class="unofficial" role="note"><strong>Unofficial:</strong> a personal site about my own projects. Not the Trigger.dev blog, and not affiliated with or endorsed by Trigger.dev. Their official blog is at <a href="https://trigger.dev/blog">trigger.dev/blog</a>.</p>
   <div class="kicker">Colin Lowenberg · personal projects</div>
   <h1>Colin's projects on Trigger.dev</h1>
-  <p class="lede">I run AI events in San Francisco and build the apps around them. These are the ones I've built or moved onto Trigger.dev, mostly by having Claude Code do the work while I clicked whatever it couldn't. Every one is a real app. Each card links to the app itself and to its build log: every prompt I typed, what broke, and product feedback for the Trigger.dev team. More are on the way.</p>
+  <p class="lede">I run AI events in San Francisco and build the apps around them. These are the ones we've moved onto Trigger.dev, or built on it from scratch: me and Claude Code, working as a pair. Each took between 45 minutes and three hours, which says a lot about how quick Trigger.dev is to adopt.</p>
+  <p>It wasn't hands-off. I picked what to move and what to leave alone, and set one rule for every migration: never put the live app at risk. The new pipeline runs beside the old one on its own copy of the data, with a database login that can't touch what it shouldn't, and a daily comparison has to agree before anything switches over. I made the calls along the way, from what to cut to fit three hours to when to go live. Working that way turned up problems the old setups had hidden: a daily job that stayed green for 23 runs while one of its sources crashed, a production database that reset on every deploy, and a cleanup job that failed for hours while reporting success.</p>
+  <p>Each card links to the live app and to its build log: every prompt I typed, what broke, and product feedback for the Trigger.dev team. More are on the way.</p>
   <div class="stats">
     <span><b>7</b>projects</span>
     <span><b>4</b>running live on Trigger.dev</span>
+    <span><b>45 min–3 h</b>per project</span>
     <span><b>1</b>Slack agent</span>
     <span>Trigger.dev SDK <b>4.9.1–4.9.2</b></span>
   </div>
@@ -98,6 +101,7 @@ footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule
         <dl>
           <dt>On Trigger.dev</dt><dd>Four daily tasks: refresh the data files (Python, unchanged), the YC directory, 135 job boards, and a v1-vs-live comparison that fails when the data goes stale or drifts.</dd>
           <dt>Replaced</dt><dd>Three Vercel cron functions and a GitHub Action that committed JSON to git.</dd>
+          <dt>Time</dt><dd>Under 2 hours (8:09 to 10:03 PM), switchover to live included.</dd>
           <dt>Status</dt><dd><span class="status live">Live</span> Trigger.dev feeds the site; the old jobs run on a copy for comparison.</dd>
         </dl>
         <div class="actions"><a class="visit" href="https://colinslist.org">Visit colinslist.org ↗</a><a class="read" href="colinslist-on-trigger/">Read the build log →</a></div>
@@ -112,6 +116,7 @@ footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule
         <dl>
           <dt>On Trigger.dev</dt><dd>Three scheduled tasks: the daily events agent (Python with Tavily and an LLM), the colinslist slices, and a live-vs-shadow compare.</dd>
           <dt>Replaced</dt><dd>A GitHub Action that committed JSON to <code>main</code> and redeployed the site every day. It had been green for 23 runs while one source crashed daily.</dd>
+          <dt>Time</dt><dd>About 1½ hours, from the plan to the merged switchover.</dd>
           <dt>Status</dt><dd><span class="status live">Live</span> Data served from Postgres at the old addresses; the old workflow runs into a shadow copy.</dd>
         </dl>
         <div class="actions"><a class="visit" href="https://buildweek.ai">Visit buildweek.ai ↗</a><a class="read" href="buildweek-on-trigger/">Read the build log →</a></div>
@@ -126,6 +131,7 @@ footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule
         <dl>
           <dt>On Trigger.dev</dt><dd>Python tasks for offers, the weekly sponsor report and the bounce check, each refusing to run without its own database login, plus a copy pipeline that predicts the live run and never sends.</dd>
           <dt>Replaced</dt><dd>Two Vercel crons that called routes on the website.</dd>
+          <dt>Time</dt><dd>About 2 hours to deployed and tested; the switchover waits on a merge.</dd>
           <dt>Status</dt><dd><span class="status part">Tested</span> Deployed and verified; switchover pending. Found on the way: production's database reset on every deploy.</dd>
         </dl>
         <div class="actions"><a class="visit" href="https://colin.chat">Visit colin.chat ↗</a><a class="read" href="colin-chat-on-trigger/">Read the build log →</a></div>
@@ -140,6 +146,7 @@ footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule
         <dl>
           <dt>On Trigger.dev</dt><dd>One <code>chat.agent</code> on the <code>slack()</code> channel, with approvals as Slack buttons that only the requester can click, and rules enforced in code.</dd>
           <dt>Replaced</dt><dd>Nothing yet: it had no jobs to migrate. This prototype is a candidate backend instead of OpenBot.</dd>
+          <dt>Time</dt><dd>About 2 hours from the first question to deployed, with 129 tests.</dd>
           <dt>Status</dt><dd><span class="status live">Live</span> Answered its first real Slack message on December 4; approvals not yet tried in real Slack.</dd>
         </dl>
         <div class="actions"><a class="visit" href="https://bob.chat">Visit bob.chat ↗</a><a class="read" href="bob-slack-agent-on-trigger/">Read the build log →</a></div>
@@ -154,6 +161,7 @@ footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule
         <dl>
           <dt>On Trigger.dev</dt><dd>A boot run with live progress in the page, a delayed end-of-visit run per visitor, and a 5-minute reaper that starts one run per machine. Tasks hold no secrets: each step calls back to the app.</dd>
           <dt>Replaced</dt><dd>Route handlers and a Vercel cron whose cleanup job failed for hours while reporting success.</dd>
+          <dt>Time</dt><dd>3 hours, on purpose: the full rebuild plan was 5 to 7 weeks, so we cut it to what fit.</dd>
           <dt>Status</dt><dd><span class="status live">Live</span> Boots and reaping on trigger.community run on Trigger.dev; chat and approvals still to come.</dd>
         </dl>
         <div class="actions"><a class="visit" href="https://trigger.community">Visit trigger.community ↗</a><a class="read" href="agentcamp-on-trigger/">Read the build log →</a></div>
@@ -168,6 +176,7 @@ footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule
         <dl>
           <dt>On Trigger.dev</dt><dd>A task that checks each submission's links and codes and notifies by email and Slack, as a login that can set four columns and nothing else, plus an hourly sweep that alerts once per lost submission.</dd>
           <dt>Replaced</dt><dd>Nothing: it had no jobs. The prompt's first step caught that, and we added the one job the site was missing.</dd>
+          <dt>Time</dt><dd>About 45 minutes to built, reviewed and tested; the deploy waits on dashboard steps.</dd>
           <dt>Status</dt><dd><span class="status part">Built</span> Tested locally against the real database after eight rounds of security review; not deployed yet.</dd>
         </dl>
         <div class="actions"><a class="visit" href="https://freecreditguy.vercel.app">Visit the site ↗</a><a class="read" href="freecreditguy-on-trigger/">Read the build log →</a></div>
@@ -182,6 +191,7 @@ footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule
         <dl>
           <dt>On Trigger.dev</dt><dd>One run per text, approvals as waitpoint tokens that sleep up to a day for free, the browser sub-agent as a child task, per-conversation queues, and a schedule per user-made job. Models and web data through AISA.</dd>
           <dt>Replaced</dt><dd>Vercel's Eve agent framework and a once-a-minute Vercel cron with lease tables.</dd>
+          <dt>Time</dt><dd>About 45 minutes and 14 prompts.</dd>
           <dt>Status</dt><dd><span class="status part">Tested</span> Deployed and tested end to end with real models, browser and database; the iMessage line isn't connected yet.</dd>
         </dl>
         <div class="actions"><a class="visit" href="https://wassup.dog">Visit wassup.dog ↗</a><a class="read" href="openinstinct-on-trigger/">Read the build log →</a></div>
