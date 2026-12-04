@@ -110,7 +110,7 @@ details.prompt pre { margin: 0; border-radius: 0 0 6px 6px; }
   <nav class="topnav" aria-label="Site"><a href="../">← All projects</a><span>Project 4 of 5</span></nav>
   <div class="kicker">Build log · December 4, 2026</div>
   <h1>bob.chat on Trigger.dev: a Slack agent, starting from the wrong prompt</h1>
-  <p class="lede">The <a href="../colinslist-on-trigger/">colinslist post</a> ended with a prompt for migrating a project's jobs to Trigger.dev, and a promise to try it on another project. This is one of those tests, on a project that turned out to have no jobs to migrate. The prompt's first step found nothing, and we built a Slack agent on Trigger.dev instead. It is deployed. It has not yet answered a real Slack message, and this post says so wherever that matters.</p>
+  <p class="lede">The <a href="../colinslist-on-trigger/">colinslist post</a> ended with a prompt for migrating a project's jobs to Trigger.dev, and a promise to try it on another project. This is one of those tests, on a project that turned out to have no jobs to migrate. The prompt's first step found nothing, and we built a Slack agent on Trigger.dev instead. It is deployed, and at 1:38 AM on December 4 it answered its first real Slack message. Its approval buttons have not yet been tried in real Slack, and this post says so wherever that matters.</p>
 
   <div class="meta">
     <span>Colin Lowenberg</span>
@@ -132,7 +132,7 @@ details.prompt pre { margin: 0; border-radius: 0 0 6px 6px; }
     <p><a href="#feedback">All feedback from this project</a> · <a href="../#feedback">Feedback across all five projects</a></p>
   </section>
 
-  <div class="callout"><p><strong>Status at the time of writing:</strong> built, tested offline, pushed to a private repo and deployed twice. Not done: the Slack app, the two secrets, the first real message, and the failure alert. Nothing below about Slack or the model is confirmed in production.</p></div>
+  <div class="callout"><p><strong>Update, December 4, 1:40 AM:</strong> the Slack app is set up and Bob answered its first real message, through a production run of version <code>20261204.2</code> started by Slack rather than a dashboard test. Still unconfirmed in production: an approval card, a click by the wrong person, and the failure alert.</p></div>
 
   <h2>The project</h2>
   <p>Bob is an AI coworker for small teams that lives in Slack. The project had three parts before this started:</p>
@@ -289,20 +289,21 @@ export default defineConfig({
       <p>An automated review of the first commit flagged the approval card store. The card was looked up by a request id alone, and that id comes from the model's tool call. A conversation that got the model to name another conversation's request id could have been shown that request's details. The fix keys cards by conversation as well and deletes them once decided. Tests passed again and the agent deployed version 20261204.2.</p>
     </div></li>
     <li><div>
-      <h3>Still to do (me)</h3>
+      <h3>Set up Slack and send the first message (me)</h3>
       <ul class="plain">
         <li>Find the <code>slack</code> endpoint's URL in the dashboard.</li>
         <li>Create the Slack app from the manifest with that URL, and install it.</li>
         <li>Add the bot token and the model key in the dashboard, each as a Secret.</li>
         <li>Paste the Slack signing secret into the endpoint's settings and click Verify in Slack.</li>
-        <li>Message Bob, then have the agent read what the run recorded.</li>
-        <li>Create the alert for failed runs and failed deploys.</li>
+        <li>Message Bob.</li>
       </ul>
+      <p>Done, and Bob replied. The agent then checked from the CLI: <code>runs list --env prod</code> showed one <code>bob</code> run, created at 1:38 AM, not a test, still executing (a chat agent's run stays open between messages). <code>runs get</code> gave its status, version and timings, but not what it said, so the reply itself was confirmed in Slack, not by the agent.</p>
+      <p>Not done yet: the alert for failed runs.</p>
     </div></li>
   </ol>
 
   <h2>What improved</h2>
-  <p>The fair comparison is with Bob on OpenBot, the version I was running the day before. One column has been used for real and the other has not, and the last row says which.</p>
+  <p>The fair comparison is with Bob on OpenBot, the version I was running the day before. Both have now been used for real; the last row says how far.</p>
   <div class="tablewrap"><table>
     <tr><th></th><th>Bob on OpenBot</th><th>Bob on Trigger.dev</th></tr>
     <tr><td>Where the rules live</td><td>In the system prompt only</td><td>In code, with 46 tests</td></tr>
@@ -310,7 +311,7 @@ export default defineConfig({
     <tr><td>Slack</td><td>Through a separate early-access connector with a manual link code</td><td>A built-in Slack connector</td></tr>
     <tr><td>Running it</td><td>Seven Docker containers on my laptop plus a hosted service for threads and memory</td><td>One <code>deploy</code> command</td></tr>
     <tr><td>Waiting for a reply or approval</td><td>Containers stay up</td><td>Not billed, according to the docs</td></tr>
-    <tr><td>Used for real</td><td>Yes: it reached the model from its web app</td><td>Not yet: no real Slack message or model call</td></tr>
+    <tr><td>Used for real</td><td>Yes: it reached the model from its web app</td><td>Yes: it answered a real Slack message on December 4. Approvals not yet tried in Slack</td></tr>
   </table></div>
   <p>What I gave up: OpenBot's web app, its sandboxed browser and file tools, and its built-in memory.</p>
 
@@ -381,7 +382,7 @@ export default defineConfig({
     <li><strong>The agent shipped a lookup keyed on a model-supplied id.</strong> It was caught by an automated review after the push and after the first deploy, not before.</li>
     <li><strong>The agent could not tell me where the endpoint URL is in the dashboard.</strong> It said so, but the step it handed me starts with &ldquo;find it&rdquo;.</li>
     <li><strong>The blog request was three drafts pasted together</strong>, and asked for &ldquo;converting the site&rdquo;. No site was converted. This post describes what actually happened.</li>
-    <li><strong>This post was written before the first real run.</strong> The comparison table has an untested column.</li>
+    <li><strong>This post was first written before the first real run.</strong> It has since been updated with that run; the approval flow is still untested in real Slack.</li>
   </ul>
 
   <h2 id="prompt">Do it on your own project</h2>
@@ -466,12 +467,11 @@ Throughout:
 - Tell me at each step what you verified and what you didn&#x27;t.
 </pre>
   </div>
-  <p>Path A is unchanged from the colinslist post, where it was used for real. Path B has only been through the build and deploy described here.</p>
+  <p>Path A is unchanged from the colinslist post, where it was used for real. Path B has been through the build and deploy described here and one real Slack conversation.</p>
 
   <h2>What's next</h2>
   <ul class="plain">
-    <li>Finish the Slack setup and send Bob its first message.</li>
-    <li>Update this post with what breaks in real Slack, especially the approval card and the conversation check added in the security fix.</li>
+        <li>Update this post with what breaks in real Slack, especially the approval card and the conversation check added in the security fix.</li>
     <li>Replace the mock backend when the real one is ready.</li>
   </ul>
 
