@@ -1,0 +1,23 @@
+README.md
+  s_cfccc7c80628ea::t_01c2122b4fe3d0 9
+disney-trip-on-trigger/index.html
+  s_cfccc7c80628ea::t_b5e04226f72de2 122,135,151
+index.html
+  s_cfccc7c80628ea::t_baaa0cea068e23 304
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "900c12cd3c99ff8d5e7739e2f8da6b09ef9031df",
+  "prompts": {},
+  "sessions": {
+    "s_cfccc7c80628ea": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4d967313-591f-4f81-bfbd-6adef3686946",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    }
+  }
+}
