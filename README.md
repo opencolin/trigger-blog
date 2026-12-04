@@ -6,6 +6,7 @@ Read them at https://opencolin.github.io/trigger-blog/
 
 ## Posts
 
+- [A Slack agent on Trigger.dev, starting from the wrong prompt](bob-slack-agent-on-trigger/): the migration prompt on a project with no jobs, and the Slack agent we built instead (December 4, 2026)
 - [buildweek.ai on Trigger.dev](buildweek-on-trigger/): moving buildweek.ai's daily job off a GitHub Action that committed JSON to git, with a reusable migration prompt (December 4, 2026)
 - [colinslist on Trigger.dev](colinslist-on-trigger/): moving colinslist.org's daily jobs off Vercel functions and a GitHub Action (December 3, 2026)
 
