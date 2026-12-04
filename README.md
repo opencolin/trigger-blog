@@ -6,6 +6,7 @@ Read them at https://trigger.blog/ (the old address, https://opencolin.github.io
 
 ## Posts
 
+- [A Disney trip planner on Trigger.dev: live park data from three scheduled jobs](disney-trip-on-trigger/): park hours, a 524-place catalogue and a daily what's-on list that used to be typed by hand, on three schedules writing to Vercel Blob; the AI key moved from Anthropic to AISA midway; each task run once, with a migration prompt for jobs that keep data fresh (December 4, 2026)
 - [A private lead CRM on Trigger.dev: the code we thought was lost, and the caches that were](lead-crm-on-trigger/): a private CRM's hand-run data refresh rebuilt as score, build and swap tasks; caches recovered from the published database, an upstream that dropped data, and a migration prompt for jobs that rebuild a database; built and run locally, not deployed (December 4, 2026)
 - [What I learned building on Trigger.dev](what-i-learned/): the launch post: what the site is, a line on each project, the migration prompt and how it grew, lessons learned, and the feedback table (December 4, 2026)
 - [RevOps Agent Factory on Trigger.dev: five Python agents on schedules in 20 minutes, with no rewrite](revops-agent-on-trigger/): RevOps agents that only ran by hand, put on schedules with python.runScript; deployed, not yet run, with a revised migration prompt (December 4, 2026)

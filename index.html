@@ -298,13 +298,28 @@ footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule
       </div>
     </article>
 
+    <article class="project">
+      <a class="shot" href="disney-trip-on-trigger/" aria-label="Read the Disney trip planner build log"><img src="img/disney-trip.jpg" alt="The Disney trip planner on a phone, showing a demo trip with made-up names, beside the what's-on file a Trigger.dev task wrote: dated Walt Disney World events, each with its source" width="1400" height="875" loading="lazy"></a>
+      <div class="body">
+        <h3><a href="disney-trip-on-trigger/">Disney trip planner</a> <span class="site">not public yet</span></h3>
+        <p>A Walt Disney World site I built for one family week, turning into a planner anyone can use. Its park hours, rides and holiday events were typed in by hand; a planner for any week needs them live.</p>
+        <dl>
+          <dt>On Trigger.dev</dt><dd>Three schedules writing JSON to Vercel Blob: park hours every 6 hours, a 524-place catalogue nightly, and a daily what's-on list from web searches and Claude, through AISA. Each keeps the last good file when a source fails.</dd>
+          <dt>Replaced</dt><dd>Typing it in, and a scraper run on my laptop.</dd>
+          <dt>Time</dt><dd>About 50 minutes and five prompts.</dd>
+          <dt>Status</dt><dd><span class="status part">Tested</span> Deployed; each task run once and its data read back. No failed-run alert yet, and the app doesn't read the data yet.</dd>
+        </dl>
+        <div class="actions"><a class="read" href="disney-trip-on-trigger/">Read the build log →</a></div>
+      </div>
+    </article>
+
   </div>
 
   <h2 id="feedback">Posts</h2>
   <article class="project postcard">
     <div class="body">
       <h3><a href="what-i-learned/">What I learned building on Trigger.dev</a></h3>
-      <p>A line on each project, the migration prompt and how it grew, nine lessons, and product feedback for the Trigger.dev team counted across all nine projects.</p>
+      <p>A line on each project, the migration prompt and how it grew, nine lessons, and product feedback for the Trigger.dev team counted across all ten projects.</p>
       <div class="actions"><a class="visit" href="what-i-learned/">Read the post →</a></div>
     </div>
   </article>
