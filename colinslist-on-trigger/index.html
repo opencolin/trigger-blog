@@ -155,16 +155,16 @@ details.prompt pre { margin: 0; border-radius: 0 0 6px 6px; }
   </ul>
 
   <h2>Step by step</h2>
-  <p>Each step starts with what I typed to the agent, word for word, Pacific time. Only three prompts asked for real work. The others were questions about the Trigger.dev dashboard, which is part of the feedback below.</p>
+  <p>Each step starts with what I asked for, Pacific time, tidied into a clear instruction. Only three prompts asked for real work. The others were questions about the Trigger.dev dashboard, which is part of the feedback below.</p>
   <ol class="steps">
     <li><div>
       <h3>Plan before code</h3>
-      <q class="said"><time>8:09 PM</time>put together a plan to rebuild colinslist using trigger.dev</q>
+      <q class="said"><time>8:09 PM</time>Put together a plan to rebuild colinslist on Trigger.dev.</q>
       <p>The agent read Trigger.dev's docs and pricing, then mapped which of colinslist's jobs Trigger.dev would replace and which it wouldn't. Its first point was that Trigger.dev runs jobs, not websites: the site, database and chat bot stay on Vercel and Neon. The plan had five steps: move the three daily jobs, move the Python scripts and get data out of git, move the live fetchers to schedules, build the new content pipeline, add approvals. This post covers the first two.</p>
     </div></li>
     <li><div>
       <h3>Make an isolated v2 database</h3>
-      <q class="said"><time>8:18 PM</time>let's build the new version in parallel so we don't break the existing site and we can run both in parallel to compare and eval</q>
+      <q class="said"><time>8:18 PM</time>Build the new version in parallel, so we don't break the live site and can run both side by side to compare them.</q>
       <p>That one sentence drove steps 2 through 6, with no further prompts from me. No Neon API key was on hand, so instead of a Neon branch the agent made a separate Postgres role whose <code>search_path</code> is a new <code>v2</code> schema. It copied the 37,250 listings, 28,494 YC records and 1,215 events into it, and confirmed the role is refused when it writes to the live tables.</p>
     </div></li>
     <li><div>
@@ -190,7 +190,7 @@ compare-v1-v2        0 13 * * *    v1 vs v2 report, saved daily</code></pre>
     </div></li>
     <li><div>
       <h3>Create the Trigger.dev project (me)</h3>
-      <q class="said"><time>9:22 PM</time>Project created</q>
+      <q class="said"><time>9:22 PM</time>I created the project. Here is the ref.</q>
       <p>The one step the agent couldn't do: create an account and project. I did it in the dashboard, then pasted the project ref.</p>
     </div></li>
     <li><div>
@@ -199,22 +199,22 @@ compare-v1-v2        0 13 * * *    v1 vs v2 report, saved daily</code></pre>
     </div></li>
     <li><div>
       <h3>Test a task from the dashboard (me)</h3>
-      <q class="said"><time>9:28 PM</time>did i do it right?</q>
+      <q class="said"><time>9:28 PM</time>I ran the test from the dashboard. Did it work?</q>
       <p>The agent couldn't start a run itself (see feedback), so I clicked Test and sent a screenshot. <code>compare-v1-v2</code> finished in 2.8 seconds after a 5-second queue. I wasn't sure it had worked, because of the placeholder payload. The agent checked the database and found the report the run saved.</p>
     </div></li>
     <li><div>
       <h3>Add a GitHub token (me)</h3>
-      <q class="said"><time>9:28 PM</time>how do i do this? "Add a read-only GitHub token as GITHUB_TOKEN under Environment Variables → Production, so the open source refresh doesn't fail."</q>
+      <q class="said"><time>9:28 PM</time>Walk me through adding a read-only GitHub token as <code>GITHUB_TOKEN</code> in Production.</q>
       <p>The open source script reads GitHub star counts, so it needs a token. The agent walked me through making a fine-grained, public, read-only token on GitHub and adding it as a Secret in Production.</p>
     </div></li>
     <li><div>
       <h3>Test the data refresh (me)</h3>
-      <q class="said"><time>9:32 PM</time>where do i find refresh-data-files</q>
+      <q class="said"><time>9:32 PM</time>Where do I find the <code>refresh-data-files</code> task to test it?</q>
       <p>The agent watched the v2 database while the run went. All four files were saved within about five minutes, open source included, and the 999 AI agents were reloaded into listings.</p>
     </div></li>
     <li><div>
       <h3>Make Trigger.dev the live pipeline, keep v1 as the shadow</h3>
-      <q class="said"><time>9:57 PM</time>let's migrate to using trigger.dev as the main process used on the website but keep v1 running to see how it performs over time</q>
+      <q class="said"><time>9:57 PM</time>Make Trigger.dev the main pipeline for the live site, and keep v1 running so we can compare them over time.</q>
       <p>This flipped the roles instead of retiring v1. Two new database logins:</p>
       <ul class="plain">
         <li>A pipeline login for Trigger.dev: adds and changes rows in the live tables, but can't drop or alter them.</li>
@@ -248,7 +248,7 @@ compare-v1-v2        0 13 * * *    v1 vs v2 report, saved daily</code></pre>
       <tr><td>YC directory</td><td class="num">24,017</td><td class="num">24,017</td><td class="num">0</td></tr>
       <tr><td>AI agents</td><td class="num">999</td><td class="num">999</td><td class="num">0</td></tr>
       <tr><td>Job boards</td><td class="num">169</td><td class="num">169</td><td class="num">0</td></tr>
-      <tr><td>Jobs with a salary</td><td class="num">4,212</td><td class="num">4,212</td><td class="num">—</td></tr>
+      <tr><td>Jobs with a salary</td><td class="num">4,212</td><td class="num">4,212</td><td class="num">n/a</td></tr>
     </tbody>
   </table></div>
   <div class="callout"><p>Since the switch-over, the live site is fed by Trigger.dev, but a visitor sees the same listings as before. This was groundwork. The visible wins come with the content pipeline and approvals, which need long runs and human-in-the-loop waits.</p></div>

@@ -148,7 +148,7 @@ forking AgentCamp and rebuilding its backend on Trigger.dev, at
 <p>Three things from the last week, none of them exotic.</p>
 <p><strong>A cleanup job failed for hours and nobody knew.</strong> Every five minutes a function sweeps our
 workspaces and pauses or ends idle machines. When an API key it depended on stopped working,
-every run logged one line — <code>list: sandbox: unauthorized</code> — and returned success. We found it
+every run logged one line, <code>list: sandbox: unauthorized</code>, and returned success. We found it
 by accident while checking something else.</p>
 <p><strong>Two of our three machine pools were dead, and visitors just saw &quot;starting…&quot;.</strong> The claim
 path tries each workspace in turn and logs a warning when one refuses. With two refusing and
@@ -205,18 +205,14 @@ number we need to see before the claim path ships.</p>
 application: every visible feature shows the run behind it, live, as it happens. The code
 itself stays private. If the latency number comes back bad, we&#39;ll write that up too.</p>
 <hr>
-<h2>How we&#39;re building it: the log so far</h2>
-<p>AgentCamp is built by one person talking to a coding agent (Claude Code). Below is every
-prompt from the Trigger.dev part of that conversation, word for word and in order, with what
-happened after each one. The parts that went wrong are left in, because that&#39;s where the
-product feedback is.</p>
-<h3>1. A theme</h3>
-<blockquote>
-<p>create a theme for <a href="https://trigger.dev/">https://trigger.dev/</a></p>
-</blockquote>
-<blockquote>
-<p>deploy it to <a href="https://trigger.community/">https://trigger.community/</a> <em>(sent mid-task)</em></p>
-</blockquote>
+<h2>Step by step</h2>
+<p>Each step starts with what I asked for, tidied into a clear instruction. The parts that went wrong are left in, because that&#39;s where the product feedback is.</p>
+<ol class="steps">
+<li><div>
+<h3>A theme</h3>
+<q class="said">Create a theme for <a href="https://trigger.dev/">trigger.dev</a>.</q>
+<p>Sent while the theme was still being built:</p>
+<q class="said">Deploy it to <a href="https://trigger.community/">trigger.community</a>.</q>
 <p>The agent read trigger.dev&#39;s site and built a <code>trigger</code> theme: charcoal ground, lime accent,
 indigo for code, Geist and Geist Mono, 4px corners. It also added a <code>trigger.community</code> brand
 that wears the theme, then deployed. Two mistakes along the way, both ours:</p>
@@ -229,13 +225,12 @@ other brands&#39; icons that nobody had asked to change, so those had to be put 
 </ul>
 <p>A visual check afterwards found the wallpaper reads green more than green-and-indigo, plus a
 stray yellow icon tile. Both are still open.</p>
-<h3>2. Two plans</h3>
-<blockquote>
-<p>put together a plan to build trigger.dev as an app / agent on agentcamp</p>
-</blockquote>
-<blockquote>
-<p>put together an alternative plan to fork agentcamp and rebuild it using trigger.dev <em>(sent mid-task)</em></p>
-</blockquote>
+</div></li>
+<li><div>
+<h3>Two plans</h3>
+<q class="said">Put together a plan to build Trigger.dev as an app or agent on AgentCamp.</q>
+<p>Sent while that plan was still being written:</p>
+<q class="said">Put together an alternative plan: fork AgentCamp and rebuild it on Trigger.dev.</q>
 <p>The two plans:</p>
 <ul>
 <li><strong>The app plan:</strong> a Trigger window on the desktop that signs the visitor in with the real
@@ -247,48 +242,40 @@ Luxor machines. 5–7 weeks to parity.</li>
 </ul>
 <p>One mistake: the first draft of the rebuild plan quoted a test count the agent had never
 actually measured. It was caught on review and removed.</p>
-<blockquote>
-<p>the goal is a Trigger.dev showcase</p>
-</blockquote>
+<q class="said">The goal is a Trigger.dev showcase.</q>
 <p>That settled the main open question in the plan. If the point is a showcase, what matters is
 what a visitor can <em>see</em> Trigger.dev doing: live boot progress, a Runs window, durable chat.
 So those moved to the front, and the reaper and image builds, which nobody sees, moved to the
 back.</p>
-<h3>3. This post</h3>
-<blockquote>
-<p>let&#39;s write a blog post about why we are switching from vercel/luxor to trigger.</p>
-</blockquote>
+</div></li>
+<li><div>
+<h3>This post</h3>
+<q class="said">Write a blog post about why we&#39;re switching from Vercel and Luxor to Trigger.dev.</q>
 <p>The first draft of this post. It deliberately says &quot;switching&quot; overstates it: the machines
 stay on Luxor and the front end stays on Vercel.</p>
-<h3>4. The welcome screen, three times</h3>
+</div></li>
+<li><div>
+<h3>The welcome screen, three times</h3>
 <p>While checking trigger.community, the welcome wizard&#39;s last step turned out to read badly:</p>
-<blockquote>
-<p>&quot;Both are optional, and both are in the menus later.&quot; this sounds confusing</p>
-</blockquote>
+<q class="said">Rewrite this line; it sounds confusing: &quot;Both are optional, and both are in the menus later.&quot;</q>
 <p>The agent rewrote it as &quot;Skip anything here: you can set permissions or install the app from
 the menus any time.&quot; Then, while that change was waiting:</p>
-<blockquote>
-<p>i can&#39;t tell these are buttons, and the hover is a little strange</p>
-</blockquote>
+<q class="said">Make these look like buttons, and fix the hover. Right now I can&#39;t tell they&#39;re buttons, and the hover is a little strange.</q>
 <p>In the Trigger theme, the secondary buttons had the same fill as the rows they sat on, so
 they read as plain words. The description tooltip opened <em>above</em> the row, covered the
 section&#39;s own heading, and was an inverted white slab in an otherwise dark theme. The fix was
 a lighter fill with a visible edge, and a tooltip that opens below the row after a 0.4 s
 pause, in the page&#39;s own colours. A separate agent checked it in a browser before anything
 shipped.</p>
-<blockquote>
-<p>&quot;Skip anything here: you can set permissions or install the app from the menus any time.&quot; wtf?? that&#39;s crazy, telling them to &quot;Skip anything here&quot; sounds like you are telling them to skip it</p>
-</blockquote>
+<q class="said">Rewrite this one too: &quot;Skip anything here: you can set permissions or install the app from the menus any time.&quot; Telling people to &quot;skip anything here&quot; sounds like you&#39;re telling them to skip it.</q>
 <p>Fair. The second version was worse than the first. The line is now: &quot;Turn on what you want
 now. You can change any of it later from the menus.&quot;</p>
-<blockquote>
-<p>Commit and deploy</p>
-</blockquote>
+<q class="said">Commit and deploy.</q>
 <p>Shipped.</p>
-<h3>5. The rebuild, in three hours</h3>
-<blockquote>
-<p>do the rebuild but do it super fast. come up with a plan to do it all in the next 3 hours.</p>
-</blockquote>
+</div></li>
+<li><div>
+<h3>The rebuild, in three hours</h3>
+<q class="said">Do the rebuild, and do it fast. Plan it so it all gets done in the next 3 hours.</q>
 <p>5–7 weeks doesn&#39;t fit in 3 hours, so the plan was cut around three decisions:</p>
 <ul>
 <li><strong>No fork yet.</strong> trigger.community is already one brand of the same app, so the Trigger.dev
@@ -317,11 +304,11 @@ carries that visitor&#39;s tag.</li>
 <li>A crafted step name of <code>__proto__</code> would have crashed the check (an <code>in</code> test on a plain
 object). It now uses <code>Object.hasOwn</code>.</li>
 </ul>
-<h3>6. Setting up the account</h3>
-<p>This is the part that&#39;s most useful to Trigger.dev, so it&#39;s quoted exactly.</p>
-<blockquote>
-<p>trigger is complicated... what do i select when creating the api key?</p>
-</blockquote>
+</div></li>
+<li><div>
+<h3>Setting up the account</h3>
+<p>This is the part that&#39;s most useful to Trigger.dev.</p>
+<q class="said">Trigger.dev is complicated. What do I select when creating the API key?</q>
 <p>The &quot;New API key&quot; dialog offers nine access presets in three groups: No restrictions;
 Trigger only and Task operator; and Observer, Operator, Webhooks only, Waitpoints only,
 Deploy only and Variables only. A permissions table sits beside them. A first-time user
@@ -333,9 +320,7 @@ No restrictions for now, to narrow later.</p>
 <p>The page was also on the <strong>Development</strong> environment. The key was going into Vercel
 production, so it needed the Production one. The environment shows as a small pink word next
 to the dialog&#39;s title.</p>
-<blockquote>
-<p>do i replace the root key?</p>
-</blockquote>
+<q class="said">Do I replace the root key?</q>
 <p>The Production API keys page of a brand-new project opens with a yellow banner: &quot;Root keys
 are being phased out. Replace yours with API keys you can limit and revoke one at a time.&quot; It
 has a &quot;Replace root key…&quot; button, and the project&#39;s only existing key is badged &quot;Legacy&quot;.
@@ -346,25 +331,19 @@ dashboard URL shows the project&#39;s <em>slug</em> instead, which looks like an
 the config wants.</p>
 <p>Then the key went into Vercel, typed into a prompt that doesn&#39;t echo it, so it never passed
 through the agent:</p>
-<blockquote>
-<p>scripts/set-key.sh TRIGGER_SECRET_KEY</p>
-</blockquote>
+<q class="said"><code>scripts/set-key.sh TRIGGER_SECRET_KEY</code></q>
 <p>That worked. Its closing message said &quot;run scripts/deploy.sh&quot;, and the next thing typed was:</p>
-<blockquote>
-<p>run scripts/deploy.sh</p>
-</blockquote>
+<q class="said"><code>run scripts/deploy.sh</code></q>
 <p><code>zsh: command not found: run</code>. That one is our script&#39;s wording, not Trigger.dev&#39;s: &quot;run X&quot;
 in a terminal reads as a command. The message should show the bare command instead.</p>
-<h3>7. Logging in and deploying the first task</h3>
+</div></li>
+<li><div>
+<h3>Logging in and deploying the first task</h3>
 <p>While the agent wrote the boot task, the CLI login went through the terminal:</p>
-<blockquote>
-<p>npx trigger.dev@latest login</p>
-</blockquote>
+<q class="said"><code>npx trigger.dev@latest login</code></q>
 <p>npx first asks to install <code>trigger.dev@4.9.1</code>, then the CLI prints a link to approve in the
 browser. The token stays in the CLI on this laptop; the agent never sees it.</p>
-<blockquote>
-<p>Logged in, ref sent</p>
-</blockquote>
+<q class="said">I&#39;m logged in, and I&#39;ve sent the ref.</q>
 <p>The ref never arrived in the chat, but the agent didn&#39;t need it: the logged-in CLI already
 knew the project, so the agent read the ref from there and put it in <code>trigger.config.ts</code>. The
 boot task deployed on the first try as version <code>20261204.1</code>.</p>
@@ -388,7 +367,9 @@ trigger.community.</li>
 <p>The review also suggested a second shared secret between the task and the app. We left that
 out: nobody can start a run without our secret key, and the app reads every run back before
 trusting a call that names it.</p>
-<h3>8. The first live boot</h3>
+</div></li>
+<li><div>
+<h3>The first live boot</h3>
 <p>A separate agent opened trigger.community in a fresh browser and watched:</p>
 <ul>
 <li><strong>Page to running machine:</strong> 12 seconds, inside the 10–16 seconds the old path takes.</li>
@@ -406,10 +387,10 @@ normal wait; the 12-second visit wasn&#39;t timed separately. And the menubar&#3
 should show the run&#39;s live step (&quot;starting&quot;, &quot;installing&quot;), never appeared for the checking
 agent. It may be hidden in this theme, or the boot may have been too quick for it. Neither is
 resolved yet.</p>
-<h3>9. The reaper and the end of a visit</h3>
-<blockquote>
-<p>Yes, build them</p>
-</blockquote>
+</div></li>
+<li><div>
+<h3>The reaper and the end of a visit</h3>
+<q class="said">Yes, build them.</q>
 <p>Two more tasks:</p>
 <ul>
 <li><strong><code>reap</code></strong> runs every 5 minutes. It asks the app which machines need something and starts
@@ -434,26 +415,20 @@ confirmed what each run did from its tags and from the machines themselves.</p>
 one), and an archive or an end through the new path, as opposed to a pause. Also, the short
 machine tag (<code>m_</code> plus the first 8 characters of the id) turned out not to be unique: Luxor
 ids start with a timestamp, so both machines got the same tag. It&#39;s only a label.</p>
-<h3>10. This section</h3>
-<blockquote>
-<p>let&#39;s update our blog post with a step-by-step including every prompt i&#39;ve said to you, and document all the pitfalls and confusion and errors and mistakes, that way we can have good product feedback for the trigger.dev founders</p>
-</blockquote>
-<blockquote>
-<p>update the blog with the latest from the conversation nested above</p>
-</blockquote>
-<blockquote>
-<p>commit the blog post to this repo : <a href="https://github.com/opencolin/trigger-blog">https://github.com/opencolin/trigger-blog</a> and publish it as a github page</p>
-</blockquote>
-<blockquote>
-<p>check them against Trigger.dev&#39;s docs</p>
-</blockquote>
-<p>&quot;Them&quot; were the feedback points we had hedged. The agent read the docs that ship inside the
+</div></li>
+<li><div>
+<h3>This section</h3>
+<q class="said">Add a step-by-step to this post with every prompt I gave you, and the pitfalls, confusion and mistakes, as product feedback for the Trigger.dev founders. Then publish it to the trigger-blog repo.</q>
+<q class="said">Check the feedback points against Trigger.dev's docs.</q>
+<p>These were the feedback points we had hedged. The agent read the docs that ship inside the
 SDK, and the SDK&#39;s own source where the docs were silent. Two of our points were wrong
 (items 7 and 10 below), and two got sharper (6 and 8). The corrections are in place, not
 deleted, so you can see what we got wrong.</p>
 <p>Where it stands: boots and reaping on trigger.community run on Trigger.dev, and the tasks are
 at version <code>20261204.2</code>. Still to come: <code>chat.agent</code>, human-in-the-loop approval, and an
 answer on the queue wait.</p>
+</div></li>
+</ol>
 <h2 id="feedback">Notes for the Trigger.dev team</h2>
 <p>Most of this was smooth. What helped, and what didn&#39;t:</p>
 <p><strong>What worked well</strong></p>

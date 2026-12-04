@@ -118,7 +118,7 @@ details.prompt pre { margin: 0; border-radius: 0 0 6px 6px; }
   <nav class="topnav" aria-label="Site"><a href="../">← All projects</a><span><a href="https://buildweek.ai">Visit buildweek.ai ↗</a></span></nav>
   <div class="kicker">Build log · December 4, 2026</div>
   <h1>buildweek.ai on Trigger.dev</h1>
-  <p class="lede">The second migration, and a test of the prompt the first one produced. I moved the daily jobs behind <a href="https://buildweek.ai">buildweek.ai</a> from a GitHub Action that committed JSON files to Trigger.dev tasks that write Postgres. Every prompt I typed is quoted as typed, typos included. The pitfalls are written as product feedback for the Trigger.dev team, and the prompt at the end has this run's lessons folded in.</p>
+  <p class="lede">The second migration, and a test of the prompt the first one produced. I moved the daily jobs behind <a href="https://buildweek.ai">buildweek.ai</a> from a GitHub Action that committed JSON files to Trigger.dev tasks that write Postgres. Every prompt I typed is here, tidied into a clear instruction. The pitfalls are written as product feedback for the Trigger.dev team, and the prompt at the end has this run's lessons folded in.</p>
 
   <div class="meta">
     <span>Colin Lowenberg</span>
@@ -195,8 +195,13 @@ details.prompt pre { margin: 0; border-radius: 0 0 6px 6px; }
 </tbody>
 </table></div>
 <p>One number that says why this was worth doing: the last 23 workflow runs were all green, and in at least the last one, one of the four event sources had crashed.</p>
-<h2>Step 1: Plan first, change nothing</h2>
-<p><strong>Prompt:</strong> the <a href="../colinslist-on-trigger/#prompt">colinslist prompt</a>, reworded for this project.</p>
+<h2>Step by step</h2>
+<p>Each step starts with what I asked for, tidied into a clear instruction. Steps with no prompt ran on the plan alone.</p>
+<ol class="steps">
+<li><div>
+<h3>Plan first, change nothing</h3>
+<q class="said">Migrate the buildweek.ai project's background and scheduled jobs to Trigger.dev (v4 SDK), without risking the live site. Follow these steps in order, and stop where a step says to.</q>
+<p>That is the first line of the <a href="../colinslist-on-trigger/#prompt">colinslist prompt</a>, reworded for this project. The full prompt as pasted:</p>
 <details class="prompt"><summary>Show the prompt as pasted</summary><pre class="typed">Migrate the buildweek.ai project&#x27;s background and scheduled jobs to Trigger.dev (v4 SDK), without risking the live site. Follow these steps in order, and stop where a step says to.
 
 1. **Plan first; change nothing yet.**
@@ -253,15 +258,13 @@ details.prompt pre { margin: 0; border-radius: 0 0 6px 6px; }
 </ul>
 <p><strong>The decision.</strong> Move the daily agent and the colinslist refresh. Leave the visitor-time functions on Vercel: they are fast and cached, and Trigger.dev runs jobs, not the website. Don't port the repo refresh at all.</p>
 <p><strong>The plan.</strong> Free is enough: 10 schedules allowed, 3 needed.</p>
-<p><strong>Prompt</strong> (sent while the plan was still being written):</p>
-<blockquote>
-<p>trigger proj ref proj_… (the real ref, left out here)</p>
-</blockquote>
-<p><strong>Prompt</strong> (after reading the plan, answering "where should the new tables live?"):</p>
-<blockquote>
-<p>Approve, existing Neon</p>
-</blockquote>
-<h2>Step 2: Build it beside the old one</h2>
+<p>While the plan was still being written, I sent the project ref (left out here):</p>
+<q class="said">Here's the Trigger.dev project ref.</q>
+<p>The plan asked where the new tables should live. After reading it:</p>
+<q class="said">Approved. Put the tables in the existing Neon database.</q>
+</div></li>
+<li><div>
+<h3>Build it beside the old one</h3>
 <p>Nothing on <code>main</code> changed during this step. The work went on a branch.</p>
 <ol>
 <li><strong>Two schemas</strong> in the Neon database: <code>buildweek</code> (to become live) and <code>buildweek_shadow</code> (the new pipeline's own copy). Two tables in each: <code>files</code> (one row per data file) and <code>rows</code> (one row per event, bounty, job or program).</li>
@@ -304,7 +307,9 @@ details.prompt pre { margin: 0; border-radius: 0 0 6px 6px; }
   },
 });
 </code></pre>
-<h2>Step 3: Prove it locally</h2>
+</div></li>
+<li><div>
+<h3>Prove it locally</h3>
 <p>A local script runs the same steps as the tasks, starting Python with a child process instead of <code>python.runScript</code>, then compares the shadow copy with what the live site serves.</p>
 <div class="tablewrap"><table>
 <thead>
@@ -353,42 +358,31 @@ details.prompt pre { margin: 0; border-radius: 0 0 6px 6px; }
 </tbody>
 </table></div>
 <p>The local run also turned up the bug described under "Pitfalls" below.</p>
-<h2>Step 4: Deploy</h2>
+</div></li>
+<li><div>
+<h3>Deploy</h3>
 <p><code>npx trigger.dev whoami</code> showed the CLI was already logged in. <code>npx trigger.dev deploy --dry-run</code> built the bundle without deploying, which let us read the generated Containerfile. Then <code>npx trigger.dev deploy</code>.</p>
 <p>By hand, in the dashboard: Environment Variables → Add new → <code>TAVILY_API_KEY</code> and <code>AISA_API_KEY</code>, Production only, "Secret value" on.</p>
-<h2>Step 5: Test</h2>
+</div></li>
+<li><div>
+<h3>Test</h3>
 <p>Three clicks on the Test page, one per task.</p>
-<p><strong>Prompt:</strong></p>
-<blockquote>
-<p>they've run</p>
-</blockquote>
+<q class="said">They've run.</q>
 <p>Verification came from the database, not the run status: all four files refreshed at 07:04 UTC, and the stored run report showed paths inside Trigger.dev's container (<code>/app/scripts</code>, <code>/tmp</code>), 13 Tavily searches and 5 AIsa searches with results, 89 event links found and 1 event added.</p>
-<p><strong>Prompt</strong> (asked "switch now, or shadow for a few days?"):</p>
-<blockquote>
-<p>Shadow for 3 days</p>
-</blockquote>
-<p><strong>Prompt</strong> (running the suggested check command; it failed, see pitfalls):</p>
-<blockquote>
-<p><code>set -a; . ./.env.local; set +a; node pipeline/verify.mjs</code></p>
-</blockquote>
-<p><strong>Prompt</strong> (the corrected command):</p>
-<blockquote>
-<p><code>cd /path/to/agent-city-sf-trigger &amp;&amp; set -a &amp;&amp; . ./.env.local &amp;&amp; set +a &amp;&amp; node pipeline/verify.mjs</code></p>
-</blockquote>
-<p><strong>Prompt:</strong></p>
-<blockquote>
-<p>is everything setup now?</p>
-</blockquote>
+<p>Asked whether to switch now or run in shadow for a few days:</p>
+<q class="said">Run it in shadow for 3 days.</q>
+<p>I ran the suggested check command. It failed (see pitfalls):</p>
+<q class="said"><code>set -a; . ./.env.local; set +a; node pipeline/verify.mjs</code></q>
+<p>The corrected command:</p>
+<q class="said"><code>cd /path/to/agent-city-sf-trigger &amp;&amp; set -a &amp;&amp; . ./.env.local &amp;&amp; set +a &amp;&amp; node pipeline/verify.mjs</code></q>
+<q class="said">Is everything set up now?</q>
 <p>The honest answer was "no": the shadow pipeline was running, but the switch, the alerts and a bug fix were all still open.</p>
-<h2>Step 6: Switch over</h2>
-<p><strong>Prompt:</strong></p>
-<blockquote>
-<p>just get it done already</p>
-</blockquote>
-<p><strong>Prompt</strong> (mid-switch):</p>
-<blockquote>
-<p>also are you supposed to be working on colin-ai or buildweek.ai?</p>
-</blockquote>
+</div></li>
+<li><div>
+<h3>Switch over</h3>
+<q class="said">Skip the three days of shadowing and switch over now.</q>
+<p>Mid-switch, I checked which repo the agent was in:</p>
+<q class="said">Also, are you supposed to be working on colin-ai or buildweek.ai?</q>
 <p>What the switch did:</p>
 <ol>
 <li>Created the live writer login. Real queries: it can read and write live rows; <code>ALTER</code>, <code>DROP</code>, <code>TRUNCATE</code> and <code>CREATE</code> are refused.</li>
@@ -399,14 +393,15 @@ details.prompt pre { margin: 0; border-radius: 0 0 6px 6px; }
 <li>Changed the compare to live against shadow, both in the database, failing on a 36-hour-old live copy, 5% drift, or a stale shadow copy.</li>
 <li>Checked all of it on a Vercel preview deployment, then opened a pull request.</li>
 </ol>
-<p><strong>Prompt:</strong></p>
-<blockquote>
-<p>Merge it</p>
-</blockquote>
+<q class="said">Merge it.</q>
 <p>After the merge, all four live addresses answered <code>200</code> with <code>x-data-source: database</code>, 132 events.</p>
 <p><strong>How to undo it.</strong> Quick: set one Vercel variable (<code>BUILDWEEK_DATA_FROM=file</code>) and redeploy; the site serves the last committed copies. Full: revert the merge commit, which restores the files and the committing workflow, then set the task login back to the shadow one and redeploy.</p>
-<h2>Step 7: Alerts</h2>
+</div></li>
+<li><div>
+<h3>Alerts</h3>
 <p>Dashboard → Alerts (Production) → ⋮ → Channels → Add channel. Then New alert → Runs → "Any run failing". Because the compare task fails on stale or drifting data, that one alert covers a crash, a stall and a divergence.</p>
+</div></li>
+</ol>
 <h2 id="feedback">Pitfalls, confusion, errors and mistakes</h2>
 <h3>Feedback for Trigger.dev</h3>
 <ol>

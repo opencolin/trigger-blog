@@ -138,32 +138,15 @@ details.prompt pre { margin: 0; border-radius: 0 0 6px 6px; }
   <p>The Free Credit Guy is a landing page and a company intake form, on Next.js 16 and Vercel. When this session started it had never been deployed, and the form wrote each submission to a JSON file in the project folder.</p>
   <p>Most of the session was not about Trigger.dev. I asked for a code review, then to put the site on GitHub and Vercel, then to fix what the review found. Trigger.dev came in at the end, when I pasted the blog request below into this session by habit. I'd been pasting it into the sessions that had moved a project to Trigger.dev, and this one hadn't.</p>
 
-  <h2>Every prompt I typed</h2>
-  <p>All of my messages in this session, in order and unedited, apart from the project ref, which is masked. Three are answers to the agent's multiple-choice questions; I've given the choice I picked.</p>
-  <ol class="steps">
-    <li><div><q class="said">review this project</q></div></li>
-    <li><div><q class="said">push it to github</q> <span class="note">Sent while the review was still running.</span></div></li>
-    <li><div><q class="said">push it to vercel from github</q> <span class="note">Also mid-review.</span></div></li>
-    <li><div><q class="said">Yes, fix it</q> <span class="note">A button, answering &ldquo;Fix the intake form so submissions are actually stored?&rdquo;</span></div></li>
-    <li><div><q class="said">Neon Postgres (Recommended)</q> <span class="note">Picked from the agent's question about which database to set up.</span></div></li>
-    <li><div>
-      <p>The blog request, pasted. My first try failed, so I switched the model to Opus 5.5 with <code>/model</code> and sent it again after &ldquo;Try again&rdquo;:</p>
-      <details class="prompt"><summary>Show the request as pasted</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere">let's write a blog post with a step-by-step instructions that we followed converting the site to trigger.dev, showing the improvements, and including every prompt i've said to you, and document all the pitfalls and confusion and errors and mistakes, that way we can have good product feedback for the trigger.dev founders let's update our blog post with a step-by-step including every prompt i've said to you, and document all the pitfalls and confusion and errors and mistakes, that way we can have good product feedback for the trigger.dev founders let's add a prompt to the blog post that will help other setup their migration to trigger. i'll use it on another project to test it
-
-commit the blog post to this repo : https://github.com/opencolin/trigger-blog
-
-and publish it as a github page</pre></details>
-    </div></li>
-    <li><div><q class="said">Migrate it, then write post</q> <span class="note">Picked when the agent pointed out that nothing here had been converted to Trigger.dev, and asked whether to migrate first or stop.</span></div></li>
-    <li><div><q class="said">1. email and slack<br>2. no<br>3. proj_…</q> <span class="note">Answers to the plan's three questions: how to notify me, whether to give preview and local development their own database, and the project ref.</span></div></li>
-    <li><div><p>The same blog request, pasted again, which is what produced this post.</p></div></li>
-  </ol>
-  <p>The security reviews below were not prompts. They arrived on their own after each push, from an automated reviewer in Claude Code and from a review bot on the pull request.</p>
-
   <h2>Step by step</h2>
+  <p>Each step starts with what I asked for, tidied into a clear instruction. Where I answered one of the agent's multiple-choice questions, the choice is in the text.</p>
   <ol class="steps">
     <li><div>
       <h3>Before Trigger.dev: review, GitHub, Vercel, a real database</h3>
+      <q class="said">Review this project.</q>
+      <q class="said">Push it to GitHub.</q>
+      <q class="said">Deploy it to Vercel from GitHub.</q>
+      <p>I sent the second and third while the review was still running. When the agent asked whether to fix the intake form so submissions were actually stored, I clicked yes, and picked Neon Postgres, its recommendation, when it asked which database to set up.</p>
       <ul class="plain">
         <li>The build failed on my machine: <code>lightningcss</code>'s native binary folder was empty. A clean <code>npm ci</code> didn't fix it; deleting the <code>.next</code> cache did. Nothing was wrong in the repo.</li>
         <li>A zero-byte <code>.git/index.lock</code> from August blocked every commit. No git process was running, so the agent removed it.</li>
@@ -174,7 +157,9 @@ and publish it as a github page</pre></details>
     </div></li>
     <li><div>
       <h3>The agent refused to write the post</h3>
-      <p>My blog request asked for &ldquo;the step-by-step instructions that we followed converting the site to trigger.dev&rdquo;. Nothing had been converted. The agent searched my other sessions and the blog repo, found the five earlier posts, and said that writing the steps, pitfalls and errors would mean inventing them. It asked whether to migrate first or stop. I picked migrate.</p>
+      <q class="said">Write a blog post on converting this site to Trigger.dev: each step, the prompts I gave you, what broke and what confused us, as product feedback for the Trigger.dev founders. End it with a migration prompt others can reuse, and publish it to the trigger-blog repo.</q>
+      <p>This is the blog request I'd been pasting into sessions that had moved a project to Trigger.dev. My first try failed, so I switched the model to Opus 5.5 with <code>/model</code> and sent it again after &ldquo;Try again&rdquo;.</p>
+      <p>The request asked for the steps we followed converting the site to Trigger.dev. Nothing had been converted. The agent searched my other sessions and the blog repo, found the five earlier posts, and said that writing the steps, pitfalls and errors would mean inventing them. It asked whether to migrate first or stop. I picked &ldquo;Migrate it, then write post&rdquo;.</p>
     </div></li>
     <li><div>
       <h3>Step 0 of the prompt: what's live</h3>
@@ -193,6 +178,8 @@ and publish it as a github page</pre></details>
         <tr><td><code>sweep-unprocessed</code></td><td>Hourly schedule</td><td>Hands off anything the route couldn't (Trigger.dev down, key missing)</td></tr>
       </table></div>
       <p>It also said which steps of the prompt didn't fit: three database logins and a copy of the data for a table with no rows, and a &ldquo;switch over&rdquo; with nothing to switch from. The Free plan fits: 10 schedules (this needs 1), $5 a month of credit, $0.000025 a run plus compute. Its catches: logs are kept for 1 day, and alerts go to 1 destination.</p>
+      <p>The plan ended with three questions: how to notify me, whether to give preview and local development their own database, and the Trigger.dev project ref. I gave the ref and answered the other two:</p>
+      <q class="said">Notify me by email and Slack. Don't give preview and local development their own database.</q>
     </div></li>
     <li><div>
       <h3>Install the SDK</h3>
@@ -237,7 +224,7 @@ ALTER TABLE: denied (42501 must be owner of table company_submissions)</code></p
     </div></li>
     <li><div>
       <h3>Eight rounds of security review</h3>
-      <p>Each push was reviewed automatically: seven rounds from the reviewer in Claude Code, and one from the review bot on the pull request. Every round found something real:</p>
+      <p>These weren't prompts from me. Each push was reviewed automatically: seven rounds from the reviewer in Claude Code, and one from the review bot on the pull request. Every round found something real:</p>
       <ol>
         <li><strong>The URL check could reach private addresses.</strong> It only looked at the hostname's text, so a public name that resolves to a private address, or a redirect to one, was fetched. Fixed: every resolved address is checked inside the connection's own DNS lookup, and each redirect is checked again.</li>
         <li><strong>Form text could break the email and ping Slack.</strong> A company name with a line break could add a line to the email; <code>&lt;!channel&gt;</code> would ping everyone. Fixed: each field is flattened to one line and shortened, and Slack text is escaped. The form now rejects line breaks in one-line fields. The task also logged submitted URLs; now it logs outcomes only.</li>
@@ -248,6 +235,10 @@ ALTER TABLE: denied (42501 must be owner of table company_submissions)</code></p
         <li><strong>The alert and the hand-off could swallow each other</strong> (two rounds): a failed hand-off skipped the lost-submission check, and then the alert skipped the hand-off's retry. Fixed, with an explicit retry policy.</li>
       </ol>
       <p>The last four rounds (items 5 to 7) were about one thing: how to be told about a lost submission. Each fix was right, and the next round flagged a consequence of it. Twice the agent declined a suggestion and said why: one assumed <code>AbortTaskRunError</code> hides a failure (the docs say the run is marked failed), and the other, a stored watermark, needed a new table and a wider login.</p>
+    </div></li>
+    <li><div>
+      <h3>Write this post</h3>
+      <p>I pasted the same blog request from step 2 again, and this post is what it produced.</p>
     </div></li>
   </ol>
 

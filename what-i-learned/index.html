@@ -125,7 +125,7 @@ h3 { font: 600 1.15rem/1.3 var(--f-display); margin: 2rem 0 .4rem; }
   </section>
 
   <h2 id="site">What this site is</h2>
-  <p>Each project gets a build log: the prompts I typed, what broke, what we got wrong ourselves, and a ticket list of product feedback. They're written from each session's own record, not from memory, and they say what was verified and what wasn't. The <a href="../">front page</a> shows the apps themselves, with screenshots and links, because the point is working software, not a write-up. It's my own site, not Trigger.dev's, and more projects are coming.</p>
+  <p>Each project gets a build log: the prompts I typed, what broke, what we got wrong ourselves, and a ticket list of product feedback. They're written from each session's own record, and they say what was verified and what wasn't. The <a href="../">front page</a> shows the apps themselves, with screenshots and links, because the apps are the point. It's my own site, and more projects are coming.</p>
 
   <h2 id="projects">The projects, in a line each</h2>
   <ul class="plist">
@@ -140,7 +140,7 @@ h3 { font: 600 1.15rem/1.3 var(--f-display); margin: 2rem 0 .4rem; }
   </ul>
 
   <h2 id="prompt">The prompt</h2>
-  <p>Every migration started from the same prompt, pasted at the root of the project. It does three things a hurried migration skips: it plans before it changes anything, it builds the new pipeline beside the live one instead of over it, and it proves the new one right against the old one before anything switches. Paste it into Claude Code, or another coding agent. It will stop and show you its plan first.</p>
+  <p>Every migration started from the same prompt, pasted at the root of the project. It plans before it changes anything, builds the new pipeline beside the live one, and checks the new one against the old before anything switches over. Paste it into Claude Code, or another coding agent. It will stop and show you its plan first.</p>
   <p><button type="button" id="copy-prompt" class="copy">Copy prompt</button> &nbsp;<a href="../migration-prompt.txt">View as text</a></p>
 <pre id="migration-prompt" hidden>Migrate this project's background and scheduled jobs to Trigger.dev (v4 SDK), without risking the live site. Follow these steps in order, and stop where a step says to.
 
@@ -205,12 +205,12 @@ h3 { font: 600 1.15rem/1.3 var(--f-display); margin: 2rem 0 .4rem; }
 
   <h2 id="lessons">What we learned</h2>
   <ol class="lessons">
-    <li><strong>Build it beside the live app, never instead of it.</strong> Every migration ran the new pipeline on its own copy of the data first, with a database login that gets "permission denied" if it writes to the live data. We proved that with a real query rather than trusting the grants.</li>
+    <li><strong>Build it beside the live app.</strong> Every migration ran the new pipeline on its own copy of the data first, with a database login that gets "permission denied" if it writes to the live data. We proved that with a real query.</li>
     <li><strong>A green run proves nothing. Read what it wrote.</strong> buildweek's workflow stayed green for 23 runs while one of its sources crashed every day. AgentCamp's cleanup job failed for hours while returning success. So the rule became: check each run by reading what it wrote.</li>
     <li><strong>Make the check fail when it should.</strong> Trigger.dev alerts on failed runs, so the daily comparison fails on purpose when the live data goes stale for 36 hours or drifts more than 5% from the old pipeline. One review caught a compare that passed because its baseline had died: a monitor that fails open.</li>
-    <li><strong>Plan first, change nothing.</strong> On bob.chat I ran a migration prompt on a project with nothing to migrate. Because the first step only plans, that cost a few minutes, not a pile of invented work.</li>
+    <li><strong>Plan first, change nothing.</strong> On bob.chat I ran a migration prompt on a project with nothing to migrate. Because the first step only plans, that cost only a few minutes.</li>
     <li><strong>Find out where the live data really is.</strong> colin.chat's production database was a fresh, empty branch on every deploy. Nothing important was lost yet, but once its offers went on, the opt-out list would have reset with every push.</li>
-    <li><strong>Review before the push, not after.</strong> Automated security review caught real bugs: a fallback address built from the request's Host header, a URL check that reached private addresses, a lookup keyed on an id the model supplied. Twice it was after the push. The prompt now says to review the diff first.</li>
+    <li><strong>Review the diff before you push.</strong> Automated security review caught real bugs: a fallback address built from the request's Host header, a URL check that reached private addresses, a lookup keyed on an id the model supplied. Twice it was after the push. The prompt now says to review the diff first.</li>
     <li><strong>Keep secrets out of the shell.</strong> <code>syncEnvVars</code> uploads whatever token is in the deploying shell. We narrowed it to the one database address and added every other secret in the dashboard by hand, as a Secret, with the narrowest scope.</li>
     <li><strong>Ask for one thing at a time.</strong> Some of the mistakes were mine: a new request sent mid-task, so one turn carried two goals; a question that could mean two things.</li>
     <li><strong>Cut the scope to fit, and say so.</strong> AgentCamp's full plan was five to seven weeks. We built the three-hour slice that mattered most and wrote down what isn't done.</li>

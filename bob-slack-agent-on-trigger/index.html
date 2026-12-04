@@ -142,12 +142,19 @@ details.prompt pre { margin: 0; border-radius: 0 0 6px 6px; }
     <li>A local copy of OpenBot, an open-source agent app, with Bob configured as a bot in it.</li>
   </ul>
 
-  <h2>Every prompt I typed</h2>
-  <p>These are all the messages I sent about Trigger.dev, in order and unedited, apart from the project ref, which is masked.</p>
+  <h2>Step by step</h2>
+  <p>Each step starts with what I asked for, tidied into a clear instruction. These are all the messages I sent about Trigger.dev; steps without one were the agent working on its own, or me working in the dashboard and Slack.</p>
   <ol class="steps">
-    <li><div><q class="said">let&#x27;s investigate using trigger.dev as the backend for our openbot</q></div></li>
     <li><div>
-      <p>The migration prompt from the colinslist post, with one sentence added at the top: &ldquo;Create a new github repo.&rdquo;</p>
+      <h3>Ask whether Trigger.dev can be OpenBot's backend</h3>
+      <q class="said">Let's investigate using Trigger.dev as the backend for our OpenBot.</q>
+      <p>The agent read Trigger.dev's docs index and ten pages, and OpenBot's docs for outside agents. Its answer split my question in two. Behind OpenBot: no, because OpenBot only accepts an AG-UI endpoint and Trigger.dev agents don't speak AG-UI. Instead of OpenBot: yes, because Trigger.dev has a Slack connector with streaming replies, approval buttons and durable sessions that are not billed while they wait.</p>
+      <p>It offered to prototype the second reading. I didn't answer that yet.</p>
+    </div></li>
+    <li><div>
+      <h3>Paste the migration prompt</h3>
+      <q class="said">Migrate this project&#x27;s background and scheduled jobs to Trigger.dev (v4 SDK), without risking the live site. Create a new GitHub repo.</q>
+      <p>That is the first line of the migration prompt from the colinslist post. I pasted the whole prompt, with &ldquo;Create a new github repo&rdquo; added at the top.</p>
       <details class="prompt"><summary>Show the prompt as pasted</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere">Migrate this project&#x27;s background and scheduled jobs to Trigger.dev (v4 SDK), without risking the live site. Create a new github repo.
 
 1. Plan first, change nothing yet.
@@ -195,26 +202,6 @@ details.prompt pre { margin: 0; border-radius: 0 0 6px 6px; }
 Throughout:
 - Never print or commit secrets or database addresses. Quote values in .env files: connection strings often contain &amp;.
 - Tell me at each step what you verified and what you didn&#x27;t.</pre></details>
-    </div></li>
-    <li><div><q class="said">And yes, make it a slack agent.<span class="note">Sent while the agent was still working on the prompt above. It answered a question from two turns earlier.</span></q></div></li>
-    <li><div><q class="said">New repo</q></div></li>
-    <li><div><q class="said">proj_•••••••••••••••••••• is the trigger project ref<span class="note">Sent before the agent had asked for it.</span></q></div></li>
-    <li><div><q class="said">let&#x27;s write a blog post with a step-by-step instructions that we followed converting the site to trigger.dev, showing the improvements, and including every prompt i&#x27;ve said to you, and document all the pitfalls and confusion and errors and mistakes, that way we can have good product feedback for the trigger.dev founders let&#x27;s update our blog post with a step-by-step including every prompt i&#x27;ve said to you, and document all the pitfalls and confusion and errors and mistakes, that way we can have good product feedback for the trigger.dev founders let&#x27;s add a prompt to the blog post that will help other setup their migration to trigger. i&#x27;ll use it on another project to test it
-
-commit the blog post to this repo : https://github.com/opencolin/trigger-blog
-
-and publish it as a github page<span class="note">Three drafts of the same request, pasted as one message.</span></q></div></li>
-  </ol>
-
-  <h2>Step by step</h2>
-  <ol class="steps">
-    <li><div>
-      <h3>Ask whether Trigger.dev can be OpenBot's backend</h3>
-      <p>The agent read Trigger.dev's docs index and ten pages, and OpenBot's docs for outside agents. Its answer split my question in two. Behind OpenBot: no, because OpenBot only accepts an AG-UI endpoint and Trigger.dev agents don't speak AG-UI. Instead of OpenBot: yes, because Trigger.dev has a Slack connector with streaming replies, approval buttons and durable sessions that are not billed while they wait.</p>
-      <p>It offered to prototype the second reading. I didn't answer that yet.</p>
-    </div></li>
-    <li><div>
-      <h3>Paste the migration prompt</h3>
       <p>Step 1 of the prompt is &ldquo;list every job&rdquo;. The agent searched the site repo, the monorepo and the working folder for cron configs, CI workflows, Python, database use and scripts. It found:</p>
       <div class="tablewrap"><table>
         <tr><th>What the prompt expects</th><th>What the project has</th></tr>
@@ -225,7 +212,9 @@ and publish it as a github page<span class="note">Three drafts of the same reque
         <tr><td>A live database</td><td>None.</td></tr>
         <tr><td>Pages that fetch slow sources on load</td><td>None.</td></tr>
       </table></div>
-      <p>So steps 2, 3 and 6 of the prompt (a separate copy of the data, a read-only login, a comparison, a switch-over) had nothing to act on. The agent said so and stopped, as the prompt told it to, with a plan for the Slack agent instead.</p>
+      <p>So steps 2, 3 and 6 of the prompt (a separate copy of the data, a read-only login, a comparison, a switch-over) had nothing to act on.</p>
+      <q class="said">And yes, make it a Slack agent.</q>
+      <p>I sent that while the agent was still doing the job inventory. It answered the agent&#x27;s offer from step 1, two turns earlier. The agent said there was nothing to migrate and stopped, as the prompt told it to, with a plan for the Slack agent instead.</p>
     </div></li>
     <li><div>
       <h3>Check pricing</h3>
@@ -239,12 +228,15 @@ and publish it as a github page<span class="note">Three drafts of the same reque
     </div></li>
     <li><div>
       <h3>Decide where the code lives</h3>
-      <p>My prompt said to create a new GitHub repo. The agent pointed out that the agent needs <code>@bob/core</code>, which lives in the monorepo, and that a new repo means copying it. It recommended a folder in the monorepo. I chose the new repo anyway.</p>
+      <q class="said">Use a new repo.</q>
+      <p>My migration prompt had said to create a new GitHub repo. The agent pointed out that the agent needs <code>@bob/core</code>, which lives in the monorepo, and that a new repo means copying it. It recommended a folder in the monorepo. I chose the new repo anyway.</p>
     </div></li>
     <li><div>
       <h3>Check the CLI login</h3>
+      <q class="said">Here is the Trigger.dev project ref.</q>
+      <p>The ref itself is left out here. I had created the project in the dashboard and sent it before the agent asked for it. The agent then checked the login:</p>
       <pre><code>npx trigger.dev whoami</code></pre>
-      <p>Already logged in. I had created the project in the dashboard and sent the project ref.</p>
+      <p>Already logged in.</p>
     </div></li>
     <li><div>
       <h3>Build</h3>
@@ -299,6 +291,11 @@ export default defineConfig({
       </ul>
       <p>Done, and Bob replied. The agent then checked from the CLI: <code>runs list --env prod</code> showed one <code>bob</code> run, created at 1:38 AM, not a test, still executing (a chat agent's run stays open between messages). <code>runs get</code> gave its status, version and timings, but not what it said, so the reply itself was confirmed in Slack, not by the agent.</p>
       <p>Not done yet: the alert for failed runs.</p>
+    </div></li>
+    <li><div>
+      <h3>Write this post</h3>
+      <q class="said">Write a blog post on converting the site to Trigger.dev: each step, the prompts I gave you, what broke and what confused us, as product feedback for the Trigger.dev founders. End it with a migration prompt others can reuse, and publish it to the trigger-blog repo.</q>
+      <p>I sent this as one message made of three drafts of the same request pasted together. No site was converted; this post describes what actually happened. It was first written before Bob&#x27;s first real Slack message and updated after it.</p>
     </div></li>
   </ol>
 
