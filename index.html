@@ -284,15 +284,15 @@ footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule
     </article>
 
     <article class="project">
-      <a class="shot" href="lead-crm-on-trigger/" aria-label="Read the lead CRM build log"><img src="img/lead-crm.jpg" alt="Diagram of the lead CRM's refresh: an upstream lead database feeds a score task and a build task on Trigger.dev, ending in a manual swap with rollback" width="1400" height="875" loading="lazy"></a>
+      <a class="shot" href="lead-crm-on-trigger/" aria-label="Read the lead CRM build log"><img src="img/lead-crm.jpg" alt="Diagram of the lead CRM's pipeline: an upstream lead database feeds a score task and a build task on Trigger.dev, ending in a checked swap with rollback" width="1400" height="875" loading="lazy"></a>
       <div class="body">
         <h3><a href="lead-crm-on-trigger/">Lead CRM</a> <span class="site">private app, no public link</span></h3>
-        <p>An internal CRM that scores the companies and people from our events. Its data came from Python scripts run by hand on one laptop, and that laptop is gone. The code turned out to be on GitHub; the caches of every earlier model answer weren't, so we recovered them from the database the scripts had published.</p>
+        <p>An internal CRM that scores the companies and people from our events. Its nightly Python pipeline became Trigger.dev tasks that score only new rows, build beside the live database, and swap behind checks and a write guard.</p>
         <dl>
           <dt>On Trigger.dev</dt><dd>A daily schedule that scores new companies and people with one Jev call each, builds the database beside the live one and compares them; a manual swap and rollback. Python through <code>python.runScript</code>.</dd>
-          <dt>Replaced</dt><dd>Two scripts run by hand; the CRM was six weeks behind.</dd>
-          <dt>Time</dt><dd>One afternoon and five prompts.</dd>
-          <dt>Status</dt><dd><span class="status part">Built</span> Scoring and the build ran locally against the real database ($0.58, about 6 minutes). Not deployed; not swapped live.</dd>
+          <dt>Replaced</dt><dd>Two Python scripts run by hand.</dd>
+          <dt>Time</dt><dd>One afternoon and three prompts.</dd>
+          <dt>Status</dt><dd><span class="status part">Built</span> Every step ran against the real database: 3,035 new rows scored for $0.58, a build in about 5 minutes. Deploy next.</dd>
         </dl>
         <div class="actions"><a class="read" href="lead-crm-on-trigger/">Read the build log →</a></div>
       </div>
