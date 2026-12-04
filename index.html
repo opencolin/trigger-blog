@@ -50,7 +50,11 @@ code { font-family: var(--f-mono); font-size: .88em; }
 .status { display: inline-block; font: 500 .7rem var(--f-mono); letter-spacing: .06em; text-transform: uppercase; padding: .15rem .45rem; border-radius: 3px; }
 .status.live { background: var(--accent-soft); color: var(--accent); }
 .status.part { background: var(--warn-soft); color: var(--warn); }
-.project .read { margin-top: auto; padding-top: .6rem; font-weight: 500; }
+.project .actions { margin-top: auto; padding-top: .8rem; display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.2rem; }
+.project .visit { background: var(--accent); color: var(--bg); text-decoration: none; font-weight: 500; padding: .45rem .85rem; border-radius: 5px; }
+.project .visit:hover { filter: brightness(1.1); }
+.project .visit:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+.project .read { font-weight: 500; }
 
 .tablewrap { overflow-x: auto; margin: 1rem 0; }
 table { border-collapse: collapse; width: 100%; font-size: .92rem; }
@@ -72,7 +76,7 @@ footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule
 <main>
   <div class="kicker">Build logs · December 2026</div>
   <h1>Five real projects, moved to Trigger.dev by a coding agent</h1>
-  <p class="lede">I run AI events in San Francisco and build the sites around them. Over two days I had Claude Code move the background work of five of those projects onto Trigger.dev, while I clicked whatever the agent couldn't. Each post below is one project: what it does, every prompt I typed, what broke, and product feedback for the Trigger.dev team.</p>
+  <p class="lede">I run AI events in San Francisco and build the sites around them. Over two days I had Claude Code move the background work of five of those projects onto Trigger.dev, while I clicked whatever the agent couldn't. All five are real apps you can open and use. Each card links to the app itself and to its build log: every prompt I typed, what broke, and product feedback for the Trigger.dev team.</p>
   <div class="stats">
     <span><b>5</b>projects</span>
     <span><b>4</b>running live on Trigger.dev</span>
@@ -85,72 +89,72 @@ footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule
   <div class="projects">
 
     <article class="project">
-      <a class="shot" href="colinslist-on-trigger/"><img src="img/colinslist.jpg" alt="colinslist.org home page: an event calendar, a chat box, and directory sections for companies, founders, jobs, dev tools and bounties" width="1400" height="875" loading="lazy"></a>
+      <a class="shot" href="https://colinslist.org" aria-label="Open colinslist.org"><img src="img/colinslist.jpg" alt="colinslist.org home page: an event calendar, a chat box, and directory sections for companies, founders, jobs, dev tools and bounties" width="1400" height="875" loading="lazy"></a>
       <div class="body">
-        <h3><a href="colinslist-on-trigger/">colinslist.org</a> <a class="site" href="https://colinslist.org">colinslist.org</a></h3>
+        <h3><a href="https://colinslist.org">colinslist.org</a> <a class="site" href="https://colinslist.org">colinslist.org ↗</a></h3>
         <p>A directory of the Bay Area tech scene, laid out like a classifieds page: about 37,000 listings of companies, investors, YC founders, jobs, events, dev tools, open source and bounties. Builders use it to find who's hiring, who's funding and what's on this week.</p>
         <dl>
           <dt>On Trigger.dev</dt><dd>Four daily tasks: refresh the data files (Python, unchanged), the YC directory, 135 job boards, and a v1-vs-live comparison that fails when the data goes stale or drifts.</dd>
           <dt>Replaced</dt><dd>Three Vercel cron functions and a GitHub Action that committed JSON to git.</dd>
           <dt>Status</dt><dd><span class="status live">Live</span> Trigger.dev feeds the site; the old jobs run on a copy for comparison.</dd>
         </dl>
-        <a class="read" href="colinslist-on-trigger/">Read the build log →</a>
+        <div class="actions"><a class="visit" href="https://colinslist.org">Visit colinslist.org ↗</a><a class="read" href="colinslist-on-trigger/">Read the build log →</a></div>
       </div>
     </article>
 
     <article class="project">
-      <a class="shot" href="buildweek-on-trigger/"><img src="img/buildweek.jpg" alt="buildweek.ai front page, styled as a newspaper: San Francisco Build Week, with hackathons, a lead story about 91 builder events this week, and a stock ticker" width="1400" height="875" loading="lazy"></a>
+      <a class="shot" href="https://buildweek.ai" aria-label="Open buildweek.ai"><img src="img/buildweek.jpg" alt="buildweek.ai front page, styled as a newspaper: San Francisco Build Week, with hackathons, a lead story about 91 builder events this week, and a stock ticker" width="1400" height="875" loading="lazy"></a>
       <div class="body">
-        <h3><a href="buildweek-on-trigger/">buildweek.ai</a> <a class="site" href="https://buildweek.ai">buildweek.ai</a></h3>
+        <h3><a href="https://buildweek.ai">buildweek.ai</a> <a class="site" href="https://buildweek.ai">buildweek.ai ↗</a></h3>
         <p>San Francisco Build Week: a daily front page, styled as a newspaper, of every hackathon, demo night and free lunch in the city, ranked for the reader, plus credits, bounties and jobs. An agent finds the events each morning from Luma, eventhunt.ai and web search.</p>
         <dl>
           <dt>On Trigger.dev</dt><dd>Three scheduled tasks: the daily events agent (Python with Tavily and an LLM), the colinslist slices, and a live-vs-shadow compare.</dd>
           <dt>Replaced</dt><dd>A GitHub Action that committed JSON to <code>main</code> and redeployed the site every day. It had been green for 23 runs while one source crashed daily.</dd>
           <dt>Status</dt><dd><span class="status live">Live</span> Data served from Postgres at the old addresses; the old workflow runs into a shadow copy.</dd>
         </dl>
-        <a class="read" href="buildweek-on-trigger/">Read the build log →</a>
+        <div class="actions"><a class="visit" href="https://buildweek.ai">Visit buildweek.ai ↗</a><a class="read" href="buildweek-on-trigger/">Read the build log →</a></div>
       </div>
     </article>
 
     <article class="project">
-      <a class="shot" href="colin-chat-on-trigger/"><img src="img/colin-chat.jpg" alt="colin.chat landing page: Tell me what you're building. I'll find who you should meet. Two name tags joined by a dotted line" width="1400" height="875" loading="lazy"></a>
+      <a class="shot" href="https://colin.chat" aria-label="Open colin.chat"><img src="img/colin-chat.jpg" alt="colin.chat landing page: Tell me what you're building. I'll find who you should meet. Two name tags joined by a dotted line" width="1400" height="875" loading="lazy"></a>
       <div class="body">
-        <h3><a href="colin-chat-on-trigger/">colin.chat</a> <a class="site" href="https://colin.chat">colin.chat</a></h3>
+        <h3><a href="https://colin.chat">colin.chat</a> <a class="site" href="https://colin.chat">colin.chat ↗</a></h3>
         <p>An AI connector: tell it what you're building in a two-minute chat and it finds the right person from my events, then introduces you by email once both sides say yes. Behind the chat, jobs offer intros to sponsors, send sponsor reports and watch for bounces.</p>
         <dl>
           <dt>On Trigger.dev</dt><dd>Python tasks for offers, the weekly sponsor report and the bounce check, each refusing to run without its own database login, plus a copy pipeline that predicts the live run and never sends.</dd>
           <dt>Replaced</dt><dd>Two Vercel crons that called routes on the website.</dd>
           <dt>Status</dt><dd><span class="status part">Tested</span> Deployed and verified; switchover pending. Found on the way: production's database reset on every deploy.</dd>
         </dl>
-        <a class="read" href="colin-chat-on-trigger/">Read the build log →</a>
+        <div class="actions"><a class="visit" href="https://colin.chat">Visit colin.chat ↗</a><a class="read" href="colin-chat-on-trigger/">Read the build log →</a></div>
       </div>
     </article>
 
     <article class="project">
-      <a class="shot" href="bob-slack-agent-on-trigger/"><img src="img/bob.jpg" alt="bob.chat landing page: Meet Bob, your new coworker. The AI coworker in Slack, Teams, iMessage and WhatsApp, with a cartoon mascot in a hard hat" width="1400" height="875" loading="lazy"></a>
+      <a class="shot" href="https://bob.chat" aria-label="Open bob.chat"><img src="img/bob.jpg" alt="bob.chat landing page: Meet Bob, your new coworker. The AI coworker in Slack, Teams, iMessage and WhatsApp, with a cartoon mascot in a hard hat" width="1400" height="875" loading="lazy"></a>
       <div class="body">
-        <h3><a href="bob-slack-agent-on-trigger/">bob.chat</a> <a class="site" href="https://bob.chat">bob.chat</a></h3>
+        <h3><a href="https://bob.chat">bob.chat</a> <a class="site" href="https://bob.chat">bob.chat ↗</a></h3>
         <p>An AI coworker for small teams that lives in Slack and other chat apps. Ask in a message and it pulls data, writes reports and runs scheduled tasks, and it waits for the named person's OK before anything hard to undo, like sending an email or deleting products.</p>
         <dl>
           <dt>On Trigger.dev</dt><dd>One <code>chat.agent</code> on the <code>slack()</code> channel, with approvals as Slack buttons that only the requester can click, and rules enforced in code.</dd>
           <dt>Replaced</dt><dd>Nothing yet: it had no jobs to migrate. This prototype is a candidate backend instead of OpenBot.</dd>
           <dt>Status</dt><dd><span class="status live">Live</span> Answered its first real Slack message on December 4; approvals not yet tried in real Slack.</dd>
         </dl>
-        <a class="read" href="bob-slack-agent-on-trigger/">Read the build log →</a>
+        <div class="actions"><a class="visit" href="https://bob.chat">Visit bob.chat ↗</a><a class="read" href="bob-slack-agent-on-trigger/">Read the build log →</a></div>
       </div>
     </article>
 
     <article class="project">
-      <a class="shot" href="agentcamp-on-trigger/"><img src="img/agentcamp.jpg" alt="trigger.community: a dark desktop in the browser with a Welcome window, a live machine with 4 cores and 8 GB, and buttons to connect Claude, ChatGPT, Gemini and other agent accounts" width="1400" height="875" loading="lazy"></a>
+      <a class="shot" href="https://trigger.community" aria-label="Open trigger.community"><img src="img/agentcamp.jpg" alt="trigger.community: a dark desktop in the browser with a Welcome window, a live machine with 4 cores and 8 GB, and buttons to connect Claude, ChatGPT, Gemini and other agent accounts" width="1400" height="875" loading="lazy"></a>
       <div class="body">
-        <h3><a href="agentcamp-on-trigger/">AgentCamp</a> <a class="site" href="https://trigger.community">trigger.community</a></h3>
+        <h3><a href="https://trigger.community">AgentCamp</a> <a class="site" href="https://trigger.community">trigger.community ↗</a></h3>
         <p>A real Linux machine in a browser tab: a desktop, a terminal and a dozen coding agents already installed, for anyone who walks up. trigger.community is the Trigger.dev-themed version, built to show the runs behind every machine as they happen.</p>
         <dl>
           <dt>On Trigger.dev</dt><dd>A boot run with live progress in the page, a delayed end-of-visit run per visitor, and a 5-minute reaper that starts one run per machine. Tasks hold no secrets: each step calls back to the app.</dd>
           <dt>Replaced</dt><dd>Route handlers and a Vercel cron whose cleanup job failed for hours while reporting success.</dd>
           <dt>Status</dt><dd><span class="status live">Live</span> Boots and reaping on trigger.community run on Trigger.dev; chat and approvals still to come.</dd>
         </dl>
-        <a class="read" href="agentcamp-on-trigger/">Read the build log →</a>
+        <div class="actions"><a class="visit" href="https://trigger.community">Visit trigger.community ↗</a><a class="read" href="agentcamp-on-trigger/">Read the build log →</a></div>
       </div>
     </article>
 
