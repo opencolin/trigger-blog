@@ -75,12 +75,11 @@ td.hits span.on { background: var(--accent); }
 td .src { display: block; color: var(--muted); font-size: .82rem; margin-top: .15rem; }
 ul.plain { padding-left: 1.2rem; max-width: 65ch; }
 ul.plain li { margin: .3rem 0; }
-.migrate { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1.2rem 1.3rem 1.3rem; margin: 2rem 0 0; }
-.migrate h2 { margin: 0 0 .4rem; }
-.migrate p { margin: .3rem 0; }
+.migrate { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: .8rem 1rem; margin: 1.6rem 0 0; }
+.migrate p { margin: 0; flex: 1 1 22rem; }
 .promptbox { position: relative; margin: .9rem 0 .5rem; }
 .promptbox pre { background: var(--bg); white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; padding: 2.8rem 1rem .9rem; max-height: 22rem; overflow-y: auto; border: 1px solid var(--rule); border-radius: 6px; font: .84rem/1.55 var(--f-mono); }
-.copy { position: absolute; top: .55rem; right: .55rem; font: 500 .85rem var(--f-body); background: var(--accent); color: var(--bg); border: 0; border-radius: 5px; padding: .4rem .85rem; cursor: pointer; }
+.copy { font: 500 .85rem var(--f-body); background: var(--accent); color: var(--bg); border: 0; border-radius: 5px; padding: .4rem .85rem; cursor: pointer; }
 .copy:hover { filter: brightness(1.1); }
 .copy:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
 .migrate .small { font-size: .88rem; color: var(--muted); }
@@ -100,12 +99,11 @@ footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule
     <span>Trigger.dev SDK <b>4.9.1–4.9.2</b></span>
   </div>
 
-  <section class="migrate" aria-labelledby="prompt">
-    <h2 id="prompt">The prompt we used to migrate</h2>
-    <p>Paste it into Claude Code, or another coding agent, at the root of your project. It plans first and waits for your go-ahead before changing anything. The new pipeline then runs beside your live app until you say to switch.</p>
-    <div class="promptbox">
-      <button type="button" id="copy-prompt" class="copy">Copy prompt</button>
-<pre id="migration-prompt">Migrate this project's background and scheduled jobs to Trigger.dev (v4 SDK), without risking the live site. Follow these steps in order, and stop where a step says to.
+  <div class="migrate">
+    <p><strong>The migration prompt I used.</strong> Paste it into Claude Code at your project's root.</p>
+    <button type="button" id="copy-prompt" class="copy">Copy prompt</button>
+    <a href="migration-prompt.txt">View as text</a>
+<pre id="migration-prompt" hidden>Migrate this project's background and scheduled jobs to Trigger.dev (v4 SDK), without risking the live site. Follow these steps in order, and stop where a step says to.
 
 1. **Plan first; change nothing yet.**
    - List every job: cron functions (for example `crons` in `vercel.json`), GitHub Actions workflows that fetch or commit data, scripts run by hand (`scripts/`), and pages that fetch from slow sources when a visitor loads them.
@@ -152,9 +150,7 @@ footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule
 - Never print or commit secrets or database addresses.
 - Quote values in `.env` files, because connection strings often contain `&amp;`.
 - At each step, say what you verified and what you didn't.</pre>
-    </div>
-    <p class="small">Also as <a href="migration-prompt.txt">plain text</a>. Each build log ends with the version tuned for that kind of project; see <a href="what-we-learned/#prompt">how the prompt grew</a>.</p>
-  </section>
+  </div>
   <script>
     document.getElementById("copy-prompt").addEventListener("click", async (e) => {
       const btn = e.currentTarget, pre = document.getElementById("migration-prompt");
