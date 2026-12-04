@@ -1,4 +1,4 @@
-# Colin's projects on Trigger.dev
+# The Build Log
 
 My personal projects built on or moved to Trigger.dev, mostly with a coding agent. This is an unofficial personal site: it isn't the Trigger.dev blog and isn't affiliated with or endorsed by Trigger.dev. The front page is a showcase of the projects, with a screenshot and use case for each, and the migration prompt with a copy button. The launch post, [What seven projects on Trigger.dev taught us](what-we-learned/), sums up the lessons, how the prompt grew, and the product feedback counted across projects. Each post covers every step, the prompts used, what broke, and product feedback for the Trigger.dev team.
 

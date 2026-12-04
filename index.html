@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Colin's projects on Trigger.dev</title>
+<title>The Build Log</title>
 <meta name="description" content="Colin Lowenberg's personal projects built on Trigger.dev: the apps, how each was built or moved over with a coding agent, and product feedback. Unofficial; not affiliated with Trigger.dev.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,600&display=swap">
 <style>
@@ -23,6 +23,7 @@
 body { background: var(--bg); color: var(--fg); font: 16px/1.65 var(--f-body); margin: 0; }
 main { max-width: 64rem; margin: 0 auto; padding-block: 3rem 5rem;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.byline { color: var(--muted); font-size: .95rem; margin: -.4rem 0 1rem; }
 .kicker { font: 500 .78rem var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 h1 { font: 600 clamp(2rem, 6vw, 3rem)/1.1 var(--f-display); margin: .4rem 0 1rem; letter-spacing: -.01em; text-wrap: balance; max-width: 22ch; }
 h2 { font: 600 1.6rem/1.25 var(--f-display); margin: 3.5rem 0 .6rem; text-wrap: balance; }
@@ -88,11 +89,9 @@ footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule
 </style>
 <main>
   <p class="unofficial" role="note"><strong>Unofficial:</strong> a personal site about my own projects. Not the Trigger.dev blog, and not affiliated with or endorsed by Trigger.dev. Their official blog is at <a href="https://trigger.dev/blog">trigger.dev/blog</a>.</p>
-  <div class="kicker">Colin Lowenberg · personal projects</div>
-  <h1>Colin's projects on Trigger.dev</h1>
-  <p class="lede">I run AI events in San Francisco and build the apps around them. These are the ones we've moved onto Trigger.dev, or built on it from scratch: me and Claude Code, working as a pair. Each took between 45 minutes and three hours, which says a lot about how quick Trigger.dev is to adopt.</p>
-  <p>It wasn't hands-off. I picked what to move and what to leave alone, and set one rule for every migration: never put the live app at risk. The new pipeline runs beside the old one on its own copy of the data, with a database login that can't touch what it shouldn't, and a daily comparison has to agree before anything switches over. I made the calls along the way, from what to cut to fit three hours to when to go live. Working that way turned up problems the old setups had hidden: a daily job that stayed green for 23 runs while one of its sources crashed, a production database that reset on every deploy, and a cleanup job that failed for hours while reporting success.</p>
-  <p>Each card links to the live app and to its build log: every prompt I typed, what broke, and product feedback for the Trigger.dev team. More are on the way. Start with the <a href="what-we-learned/">launch post</a> for the lessons and feedback across all of them.</p>
+  <h1>The Build Log</h1>
+  <p class="byline">by Colin Lowenberg</p>
+  <p class="lede">Apps I run for my AI events in San Francisco, moved onto Trigger.dev or built on it with Claude Code, in 45 minutes to 3 hours each. <a href="what-we-learned/">What I learned →</a></p>
   <div class="stats">
     <span><b>7</b>projects</span>
     <span><b>4</b>running live on Trigger.dev</span>
