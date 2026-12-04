@@ -211,7 +211,7 @@ ol.steps .note { color: var(--muted); font-size: .9rem; }
     </div></li>
     <li><div>
       <h3>Build it anyway</h3>
-      <q class="said"><time>9:55 AM</time>I already pay for Trigger.dev and have an account. Just get the build done.</q>
+      <q class="said"><time>9:55 AM</time>I already pay for Trigger.dev and have an account, so go ahead and build it.</q>
       <p>The agent ran <code>whoami</code> (still logged in from an earlier project) and made a branch. One risk before writing anything: a new <code>package.json</code> at the root could make Vercel install Node packages for a site that has none. It set <code>"installCommand": ""</code> in <code>vercel.json</code>, which skips the install step.</p>
     </div></li>
     <li><div>
@@ -256,8 +256,7 @@ all 5 passed</code></pre>
     </div></li>
     <li><div>
       <h3>Give it the project ref, and deploy</h3>
-      <q class="said"><time>9:58 AM</time>Project: proj_…</q>
-      <p>The config read the ref from an environment variable, with a placeholder. To get the deploy through, the agent wrote the real ref into <code>trigger.config.ts</code> with <code>sed</code>, then ran <code>npx trigger.dev deploy</code>. About 90 seconds later version <code>20261204.1</code> was live with all five schedules. The Python image, packages and all, built on the first try. The log also had:</p>
+      <p>I sent the project ref. The config read the ref from an environment variable, with a placeholder. To get the deploy through, the agent wrote the real ref into <code>trigger.config.ts</code> with <code>sed</code>, then ran <code>npx trigger.dev deploy</code>. About 90 seconds later version <code>20261204.1</code> was live with all five schedules. The Python image, packages and all, built on the first try. The log also had:</p>
       <ul class="plain">
         <li>the three <code>UndefinedVar</code> warnings (<code>$SSL_CERT_FILE</code>, <code>$REQUESTS_CA_BUNDLE</code>, <code>$PIP_CERT</code>) that five of our seven earlier projects also saw;</li>
         <li>a block framed in dashes, <code>&gt; importing cache manifest from …</code>, with the registry's AWS account number and our project ref in it. It reads like an error, but looks like a first-deploy cache miss;</li>
@@ -487,7 +486,6 @@ Throughout:
     <li>Move the project ref back to an environment variable, commit, and open a pull request.</li>
     <li>Create the failed-run alert in Production.</li>
     <li>Connect RO1 to a real CRM with a read-only login and drop the fixed dates, so the schedules produce new reports.</li>
-    <li>Update this post after the first run.</li>
   </ul>
 
   <script>
