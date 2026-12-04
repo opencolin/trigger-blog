@@ -408,6 +408,16 @@ ids start with a timestamp, so both machines got the same tag. It&#39;s only a l
 <blockquote>
 <p>update the blog with the latest from the conversation nested above</p>
 </blockquote>
+<blockquote>
+<p>commit the blog post to this repo : <a href="https://github.com/opencolin/trigger-blog">https://github.com/opencolin/trigger-blog</a> and publish it as a github page</p>
+</blockquote>
+<blockquote>
+<p>check them against Trigger.dev&#39;s docs</p>
+</blockquote>
+<p>&quot;Them&quot; were the feedback points we had hedged. The agent read the docs that ship inside the
+SDK, and the SDK&#39;s own source where the docs were silent. Two of our points were wrong
+(items 7 and 10 below), and two got sharper (6 and 8). The corrections are in place, not
+deleted, so you can see what we got wrong.</p>
 <p>Where it stands: boots and reaping on trigger.community run on Trigger.dev, and the tasks are
 at version <code>20261204.2</code>. Still to come: <code>chat.agent</code>, human-in-the-loop approval, and an
 answer on the queue wait.</p>
@@ -447,27 +457,46 @@ wonders which one is &quot;the key&quot;.</p>
 </li>
 <li><p><strong>Callbacks from a run to your own app.</strong> Our tasks hold no secrets and call the app
 back. To trust those calls we read each run back with <code>runs.retrieve</code> and check its
-status, task and payload. That works, but it costs a round trip per step. A documented
-pattern for &quot;prove this request comes from a live run of task X&quot; would be welcome. We saw
-OIDC token types in the SDK&#39;s exports but haven&#39;t had time to learn whether they do this.</p>
+status, task and payload. That works, but it costs a round trip per step. We later checked
+the docs: OIDC (<code>auth.getOIDCToken({ audience })</code>, SDK 4.8.3+) gives a task a short-lived
+signed token that our app could verify against Trigger.dev&#39;s public keys, with no round
+trip. But the token&#39;s subject names the organization, project and environment only. In the
+docs&#39; words, the subject &quot;identifies every task in that environment, not an individual
+task&quot;. So it proves &quot;a run in our Production&quot; but not &quot;a live run of <code>boot-machine</code> for
+this visitor&quot;, and we&#39;d still need the read-back to bind a call to one machine. Run ID and
+task ID claims in the token would let an app trust a callback on its own. Until then, a
+short &quot;calling your own app back from a task&quot; page would help: OIDC for the environment,
+<code>runs.retrieve</code> for the run.</p>
 </li>
 <li><p><strong>Stopping retries early inside <code>retry.onThrow</code>.</strong> We wanted a step to retry on a 5xx and
-stop at once on a 403. We didn&#39;t find a way to say &quot;this error is final&quot; inside
-<code>onThrow</code>; <code>AbortTaskRunError</code> ends the whole run. We worked around it with a flag. If
-there is a built-in way, we missed it.</p>
+stop at once on a 403, and wrote that we couldn&#39;t find a way. We were wrong twice over.
+<code>retry.fetch</code> does exactly this: <code>byStatus: { &quot;500-599&quot;: { strategy: &quot;backoff&quot;, … } }</code>
+retries only the statuses you list and hands any other response straight back. And
+<code>retry.onThrow</code> stops at once if the block throws <code>AbortTaskRunError</code>: the SDK&#39;s source
+checks for it and rethrows without another attempt. Since a refusal should end our run
+anyway, our &quot;refused&quot; flag was unnecessary. The only feedback left is that the docs don&#39;t
+say this. The retrying page covers <code>AbortTaskRunError</code> for a whole task but not inside
+<code>retry.onThrow</code>, and that one sentence is what we went looking for.</p>
 </li>
 <li><p><strong>Queue time in front of a short task.</strong> Our boot run waited 6.6 s in the queue before
 a 5.7 s job. For anything a visitor is watching, that wait is most of the time. We don&#39;t
-know yet whether it was a cold start. A note in the docs on what queue time to expect,
-and how to keep it low for a latency-sensitive task, would have answered it.</p>
+know yet whether it was a cold start. The docs do name the cold start (&quot;dequeue, process
+boot, …&quot;) and offer two fixes, Preload and Head Start, but only for <code>chat.agent</code>. (Head
+Start is roughly what we did by hand: the app creates the machine itself and the run
+picks up from there.) Nothing similar covers ordinary tasks. Saying what queue time to
+expect, and whether warm starts or a preload apply to any task, would have answered it.</p>
 </li>
 <li><p><strong>&quot;60-minute default cron window.&quot;</strong> On a 5-minute schedule, this deploy message made us
 stop and check whether the schedule would run hourly. It doesn&#39;t; the window is a fixed
 offset. Wording like &quot;runs at a fixed offset within each interval&quot; would avoid the scare.</p>
 </li>
-<li><p><strong>Run output from the CLI.</strong> To check what a run returned, we had to go by its tags and
-the machine itself. Something like <code>trigger.dev runs get &lt;id&gt; --output</code> would let an
-agent check its own work without opening the dashboard. If it exists, we missed it.</p>
+<li><p><strong>Run output from the CLI.</strong> To check what a run returned, we went by its tags and the
+machine itself. We missed that the CLI has <code>runs list</code> (with <code>--tag</code>, <code>--task</code> and
+<code>--status</code>) and <code>runs get &lt;id&gt;</code>, which would have found the runs faster. But <code>runs get</code>
+prints status, version, tags, timings, duration, cost and error, not the run&#39;s output
+or metadata. Neither does the MCP server&#39;s <code>get_run_details</code> say so (it promises logs
+and status). An <code>--output</code> flag would let an agent check its own work without opening
+the dashboard.</p>
 </li>
 </ol>
 <p><strong>Our own mistakes, for completeness:</strong> the CSS splice, the icon script touching other
