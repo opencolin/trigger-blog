@@ -90,13 +90,13 @@ footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule
 <main>
   <h1>The Build Log</h1>
   <p class="byline">by Colin Lowenberg · unofficial, not affiliated with Trigger.dev</p>
-  <p class="lede">Apps I run for my AI events in San Francisco, moved onto Trigger.dev or built on it with Claude Code, in 45 minutes to 3 hours each. <a href="what-i-learned/">What I learned →</a></p>
+  <p class="lede">Apps I run, mostly for my AI events in San Francisco, moved onto Trigger.dev or built on it with Claude Code, in 20 minutes to 3 hours each. <a href="what-i-learned/">What I learned →</a></p>
   <div class="stats">
-    <span><b>7</b>projects</span>
+    <span><b>8</b>projects</span>
     <span><b>4</b>running live on Trigger.dev</span>
-    <span><b>45 min–3 h</b>per project</span>
+    <span><b>20 min–3 h</b>per project</span>
     <span><b>1</b>Slack agent</span>
-    <span>Trigger.dev SDK <b>4.9.1–4.9.2</b></span>
+    <span>Trigger.dev SDK <b>4.9.1–4.9.3</b></span>
   </div>
 
   <div class="migrate">
@@ -268,13 +268,28 @@ footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule
       </div>
     </article>
 
+    <article class="project">
+      <a class="shot" href="https://revops-agent.vercel.app" aria-label="Open RevOps Agent Factory"><img src="img/revops-agent.jpg" alt="RevOps Agent Factory: Nine agents. One write path. Beside it, a terminal where the write gateway refuses a prompt-injected change to a deal's stage" width="1400" height="875" loading="lazy"></a>
+      <div class="body">
+        <h3><a href="https://revops-agent.vercel.app">RevOps Agent Factory</a> <a class="site" href="https://revops-agent.vercel.app">revops-agent.vercel.app ↗</a></h3>
+        <p>Nine sales and marketing agents I built with Claude Code: pipeline hygiene, forecast inspection, funnel leaks, attribution and more. None holds a CRM login; every change goes through one gateway that shows a person the diff and can roll it back. For now they run on sample data and a mock CRM.</p>
+        <dl>
+          <dt>On Trigger.dev</dt><dd>Five agents as scheduled tasks, two daily and three on Mondays, each running its existing Python script with <code>python.runScript</code>.</dd>
+          <dt>Replaced</dt><dd>Nothing: every agent ran by hand in a terminal.</dd>
+          <dt>Time</dt><dd>About 20 minutes and three prompts, from pasting the migration prompt to the deploy.</dd>
+          <dt>Status</dt><dd><span class="status part">Deployed</span> On schedules since December 4, with no run yet. The agents still read sample data.</dd>
+        </dl>
+        <div class="actions"><a class="visit" href="https://revops-agent.vercel.app">Visit the site ↗</a><a class="read" href="revops-agent-on-trigger/">Read the build log →</a></div>
+      </div>
+    </article>
+
   </div>
 
   <h2 id="feedback">Posts</h2>
   <article class="project postcard">
     <div class="body">
       <h3><a href="what-i-learned/">What I learned building on Trigger.dev</a></h3>
-      <p>A line on each project, the migration prompt and how it grew, nine lessons, and product feedback for the Trigger.dev team counted across all seven projects.</p>
+      <p>A line on each project, the migration prompt and how it grew, nine lessons, and product feedback for the Trigger.dev team counted across all eight projects.</p>
       <div class="actions"><a class="visit" href="what-i-learned/">Read the post →</a></div>
     </div>
   </article>
