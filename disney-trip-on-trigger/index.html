@@ -111,7 +111,7 @@ ol.steps .note { color: var(--muted); font-size: .9rem; }
   <nav class="topnav" aria-label="Site"><a href="../">← All projects</a><span>Not public yet</span></nav>
   <div class="kicker">Build log · December 4, 2026</div>
   <h1>A Disney trip planner on Trigger.dev: live park data from three scheduled jobs</h1>
-  <p class="lede">My family's Walt Disney World trip site had every park hour, ride and holiday event typed in by hand. To turn it into a trip planner anyone can use, the Disney facts had to come from live sources instead. Fifty minutes after I said "do it here", three Trigger.dev tasks were deployed: park hours every six hours, a 524-place catalogue nightly, and a daily "what's on" list that Claude writes from web searches. Each was run once and wrote real data. On the way, I switched the AI key from Anthropic to AISA, and the what's-on job had to be redesigned.</p>
+  <p class="lede">My family's Walt Disney World trip site had every park hour, ride and holiday event typed in by hand. To turn it into a trip planner anyone can use, the Disney facts had to come from live sources instead. Fifty minutes after I started, three Trigger.dev tasks were deployed: park hours every six hours, a 524-place catalogue nightly, and a daily "what's on" list that Claude writes from web searches. Each was run once and wrote real data. On the way, I switched the AI key from Anthropic to AISA, and the what's-on job had to be redesigned.</p>
 
   <div class="meta">
     <span>Colin Lowenberg</span>
@@ -137,19 +137,19 @@ ol.steps .note { color: var(--muted); font-size: .9rem; }
 
   <h2>Why move at all</h2>
   <p>The family site was built for one week, so its park hours, Early Entry times, holiday parties and ride notes were researched in chat and typed into the page. Ride heights and Lightning Lane tiers came from a script I ran on my laptop against a locally built Disney scraper that needs a headless browser. That works for one trip. A planner for anyone, any week, needs hours for months ahead, every ride and restaurant, and what's on that season, kept fresh without me.</p>
-  <p>This isn't a migration of existing jobs: there were none. It's work that was done by hand, moved to schedules.</p>
+  <p>There were no existing jobs to move. This puts work I'd been doing by hand onto schedules.</p>
 
   <h2 id="steps">Step by step</h2>
-  <p>Each step starts with what I typed to the agent, Pacific time. I've fixed my typos and masked the project ref. The first two prompts are from earlier that morning, when we planned the planner.</p>
+  <p>Each step starts with what I asked for, Pacific time, tidied into a clear instruction.</p>
   <ol class="steps">
     <li><div>
       <h3>Ask whether Trigger.dev fits at all</h3>
-      <q class="said"><time>8:29 AM</time>is there any way we could use trigger for the disney app?</q>
+      <q class="said"><time>8:29 AM</time>Is there a way to use Trigger.dev for the Disney app?</q>
       <p>The agent said the site has no jobs to move, and suggested one that would earn its place: a nightly task that rebuilds the ride and restaurant data instead of my laptop script.</p>
     </div></li>
     <li><div>
       <h3>Decide what the app becomes</h3>
-      <q class="said"><time>8:30 AM</time>let's redesign the app to be a trip app for anyone to create their own disney trip, so it needs recent information and disney data</q>
+      <q class="said"><time>8:30 AM</time>Redesign the app as a trip planner anyone can use to build their own Disney trip. It needs recent information and Disney data.</q>
       <p>In plan mode it asked four questions. I picked: rebuild this repo, AI drafts the plan, secret links with no login, Walt Disney World first. The approved plan had four phases. Phase 2 was the Disney data on Trigger.dev, with three scheduled tasks writing JSON files to Vercel Blob:</p>
       <div class="tablewrap"><table>
         <tr><th>Task</th><th>Schedule (park time)</th><th>Source</th></tr>
@@ -160,8 +160,8 @@ ol.steps .note { color: var(--muted); font-size: .9rem; }
       <p>Phase 1, turning the family trip into data, took until 10:08. It doesn't touch Trigger.dev, so it isn't covered here.</p>
     </div></li>
     <li><div>
-      <h3>Build it here</h3>
-      <q class="said"><time>10:08 AM</time>[Clicked "Do it here" on the agent's suggested task, "Trigger.dev jobs for live Disney World data"]</q>
+      <h3>Build the three tasks</h3>
+      <q class="said"><time>10:08 AM</time>Build the Trigger.dev jobs for live Disney World data.</q>
       <p>Two surprises before any Trigger.dev code. The Disney scraper was gone: it had been built in a temporary folder that was since cleaned. Reading its source showed it opens Disney's site in a headless browser to get a session cookie, then calls a private API. The agent's first <code>curl</code> to that API was blocked by Claude Code's auto-mode safety check as unauthorized access, and it stopped there rather than work around it. It built the catalogue from themeparks.wiki, a free community API the app already used for wait times. That has names, parks, locations and live queues, but no height limits.</p>
       <p>Then the code: shared modules in <code>trigger/lib/</code> with no Trigger.dev imports, one task file of 35 lines, and a <code>refresh()</code> helper that builds a file, checks it, and only then replaces the old one. On failure it keeps the old file, writes <code>&lt;name&gt;.error.json</code>, and throws, so the run fails and retries. The ride heights already checked for the family trip ship with the image through <code>additionalFiles</code>.</p>
       <pre><code>export const refreshHours = schedules.task({
@@ -172,30 +172,22 @@ ol.steps .note { color: var(--muted); font-size: .9rem; }
 });</code></pre>
     </div></li>
     <li><div>
-      <h3>A note for later, mid-task</h3>
-      <q class="said"><time>10:11 AM</time>we can use the family's trip as the example itinerary for people to see a demo before they make their own</q>
-      <p>The agent wrote it into the plan for Phase 3, as a copy with names swapped for roles and heights, notes and votes removed, and kept going.</p>
-    </div></li>
-    <li><div>
       <h3>Run it locally, including the failures</h3>
       <p>Node 22.22 runs the TypeScript directly, so <code>node scripts/data-job.ts hours</code> calls the same code as the task and writes to a local folder. Hours took 4.9 s (71 days, as far as Disney has published) and places 1.1 s (524 places; Lightning Lane on 54, five of them Single Pass). Two fake failures, a source that's down and one that returns a single place, both left the old file in place and wrote the error file.</p>
       <p>There was no Anthropic key on the machine. The agent's search for one in my other projects' <code>.env</code> files was blocked by the same safety check, rightly. It tested the what's-on job against a stand-in API on localhost instead: the run resumed after a paused search, kept the four valid items, and dropped a made-up link, an event that had ended, and a bad date.</p>
     </div></li>
     <li><div>
       <h3>Give it the project, and deploy</h3>
-      <q class="said"><time>10:20 AM</time>Project is ready</q>
-      <q class="said"><time>10:20 AM</time>proj_…</q>
-      <p><code>whoami</code> printed my user ID and email into the transcript. The config read the ref from an environment variable; to get the deploy through, the agent wrote the real ref into <code>trigger.config.ts</code> with <code>sed</code>, the mistake the RevOps post had already written down. <code>npx trigger.dev deploy</code> built and shipped version <code>20261204.1</code> in about a minute, with the same three <code>UndefinedVar</code> Docker warnings and the same cache-manifest block naming the registry's AWS account as earlier projects. The agent didn't mention either.</p>
+      <p>I created the project and sent its ref. <code>whoami</code> printed my user ID and email into the transcript. The config read the ref from an environment variable; to get the deploy through, the agent wrote the real ref into <code>trigger.config.ts</code> with <code>sed</code>, the mistake the RevOps post had already written down. <code>npx trigger.dev deploy</code> built and shipped version <code>20261204.1</code> in about a minute, with the same three <code>UndefinedVar</code> Docker warnings and the same cache-manifest block naming the registry's AWS account as earlier projects. The agent didn't mention either.</p>
     </div></li>
     <li><div>
       <h3>Follow the deploy's last line into the dashboard</h3>
-      <q class="said"><time>10:25 AM</time>Signed in</q>
       <p>The deploy ended with a link to the Test page, so the agent opened it in its browser, which asked me to sign in. Once I had, it checked Environment Variables first and found Production empty. The deploy had gone through anyway, with three live schedules whose tasks read <code>BLOB_READ_WRITE_TOKEN</code>. It asked me to add that and an Anthropic key, since it can't type secrets into a page.</p>
       <p>All of this was in the CLI: <code>env list</code> shows variable names, and <code>tasks trigger --wait</code> starts a run. The agent never ran <code>--help</code>.</p>
     </div></li>
     <li><div>
       <h3>Switch the AI key to AISA</h3>
-      <q class="said"><time>10:50 AM</time>swapped anthropic key for AISA_API_KEY lets use aisa.one instead</q>
+      <q class="said"><time>10:50 AM</time>I replaced the Anthropic key with <code>AISA_API_KEY</code>. Use aisa.one instead.</q>
       <p>AISA is one key for data APIs and models, with an Anthropic-compatible <code>/v1/messages</code>. Its docs cover messages, not Claude's server-side web search tool, which the what's-on job was built on. Rather than find out in production, the agent split the job in two, both through AISA: five Tavily searches limited to two Disney sites and eight Disney news sites, then one Claude call with the pages as input and a strict <code>save_items</code> tool. An item survives only if its source is one of the URLs the searches returned. It re-ran the stand-in test against both endpoints, checked the two variable names in the dashboard, and started the redeploy. Its session ended before the deploy printed anything.</p>
     </div></li>
     <li><div>
@@ -208,11 +200,6 @@ ol.steps .note { color: var(--muted); font-size: .9rem; }
         <tr><td><code>wdw-refresh-whats-on</code></td><td>Completed</td><td class="num">75.6 s</td><td class="num">$0.0026</td><td>25 dated items from 33 pages; 4 dropped</td></tr>
       </table></div>
       <p>The agent read each file back through the app's own <code>/api/data</code> on the Vercel preview. The what's-on list had Mickey's Very Merry Christmas Party, the EPCOT Festival of the Holidays and Festival of the Arts, the Marathon Weekend, Typhoon Lagoon's and Blizzard Beach's closures, and a Skyliner closure, each linked to Disney or one of three news sites. The status endpoint first said what's-on had never run: it was a cached copy (<code>x-vercel-cache: HIT</code>), and a fresh request showed the right time. The AISA cost of the searches and the Claude call isn't in <code>runs get</code>, and we didn't look it up.</p>
-    </div></li>
-    <li><div>
-      <h3>Write it up</h3>
-      <q class="said"><time>10:53 AM</time>let's write a blog post with step-by-step instructions that we followed converting the site to trigger.dev, showing the improvements, and including every prompt i've said to you, and document all the pitfalls and confusion and errors and mistakes, that way we can have good product feedback for the trigger.dev founders … let's add a prompt to the blog post that will help others set up their migration to trigger. i'll use it on another project to test it. commit the blog post to this repo: github.com/opencolin/trigger-blog and publish it as a github page</q>
-      <p>This post, written from the session's own record.</p>
     </div></li>
   </ol>
 
@@ -230,14 +217,14 @@ ol.steps .note { color: var(--muted); font-size: .9rem; }
   <h2 id="feedback">Feedback for Trigger.dev</h2>
   <div class="tickets">
     <div class="ticket">
-      <h3><span class="pill mid">Medium</span> A deploy goes through into an environment with no variables</h3>
-      <p>Production had no environment variables when <code>20261204.1</code> deployed. All three tasks read <code>BLOB_READ_WRITE_TOKEN</code>, and their schedules went live at once. The first would have fired at 3:10 PM and failed; I added the variables at about 10:50, so it didn't. Nothing in the deploy output mentioned it. The agent only found out because it opened the dashboard for another reason.</p>
-      <p class="ask"><strong>Ask:</strong> Print the number of variables in the target environment at the end of <code>deploy</code>, and warn when it's zero, or when the bundle reads a <code>process.env</code> name the environment doesn't have.</p>
-    </div>
-    <div class="ticket">
       <h3><span class="pill high">High</span> The deploy points to the Test page, not to <code>tasks trigger</code></h3>
       <p>Third project in a row. The deploy's last line links to the dashboard's Test page; the agent opened it in a browser, waited for me to sign in, and the runs were eventually started from that page. CLI 4.9.3 can do the same with <code>tasks trigger &lt;id&gt; --env prod --wait</code>, and <code>env list</code> would have shown the missing variables. The agent never ran <code>--help</code>; neither did it on RevOps.</p>
       <p class="ask"><strong>Ask:</strong> End <code>deploy</code> with a <code>tasks trigger</code> line per task and an <code>env list</code> hint, and say how to trigger a scheduled task from the CLI.</p>
+    </div>
+    <div class="ticket">
+      <h3><span class="pill mid">Medium</span> A deploy goes through into an environment with no variables</h3>
+      <p>Production had no environment variables when <code>20261204.1</code> deployed. All three tasks read <code>BLOB_READ_WRITE_TOKEN</code>, and their schedules went live at once. The first would have fired at 3:10 PM and failed; I added the variables at about 10:50, so it didn't. Nothing in the deploy output mentioned it. The agent only found out because it opened the dashboard for another reason.</p>
+      <p class="ask"><strong>Ask:</strong> Print the number of variables in the target environment at the end of <code>deploy</code>, and warn when it's zero, or when the bundle reads a <code>process.env</code> name the environment doesn't have.</p>
     </div>
     <div class="ticket">
       <h3><span class="pill mid">Medium</span> Schedules go live on the first deploy</h3>
@@ -266,8 +253,6 @@ ol.steps .note { color: var(--muted); font-size: .9rem; }
     <li><strong>It designed around a feature the key might not have.</strong> The what's-on job used Claude's server-side web search before anyone asked which key I'd use. When I switched to AISA, it had to be rebuilt.</li>
     <li><strong>It tried two things the safety check stopped</strong>: calling Disney's private API, and looking for API keys in my other projects. Both were right to stop.</li>
     <li><strong>It cached the status endpoint for ten minutes</strong>, and the first check after the runs read the stale copy.</li>
-    <li><strong>Height limits only for rides on the family trip.</strong> themeparks.wiki has none, so the planner can't yet check most rides.</li>
-    <li><strong>No failed-run alert yet,</strong> so a failure would only show in the dashboard.</li>
   </ul>
 
   <h2 id="prompt">Do it on your own project</h2>
@@ -388,6 +373,7 @@ Throughout:
     <li>Commit, move the project ref back to an environment variable, and push the branch.</li>
     <li>Create the failed-run alert in Production.</li>
     <li>Check the first scheduled runs, and what AISA charged for them.</li>
+    <li>Find a source for ride height limits. themeparks.wiki has none, so for now only rides on the family trip have one.</li>
     <li>Phase 3: the app reads hours, places and what's on, and Claude drafts trips from them, with the family trip as the demo.</li>
   </ul>
 
