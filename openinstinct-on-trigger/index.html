@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OpenInstinct on Trigger.dev</title>
+<meta name="description" content="Rebuilding OpenInstinct, an iMessage agent with a cloud browser and approvals, on Trigger.dev: every prompt, every error and mistake, product feedback, and a reusable migration prompt.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,600&display=swap">
+<style>
+/* Layout: one reading column, a run log down the margin of the steps, feedback set apart as tickets. */
+:root {
+  --bg: #f6f7f5; --surface: #ffffff; --fg: #1b2420; --muted: #5d6a64; --rule: #d9dfdb;
+  --accent: #1f6f5c; --accent-soft: #e2efe9; --warn: #9a5b12; --warn-soft: #f6ecdc; --bad: #a33a2f; --bad-soft: #f6e3e0;
+  --code-bg: #eef1ee;
+  --f-display: "Fraunces", Georgia, serif;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121815; --surface: #19211d; --fg: #e3e9e5; --muted: #98a59f; --rule: #2c3732;
+  --accent: #6cc4a8; --accent-soft: #1d3029; --warn: #e0a95c; --warn-soft: #33281a; --bad: #ef8a7e; --bad-soft: #3a2220;
+  --code-bg: #1f2925; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #121815; --surface: #19211d; --fg: #e3e9e5; --muted: #98a59f; --rule: #2c3732;
+  --accent: #6cc4a8; --accent-soft: #1d3029; --warn: #e0a95c; --warn-soft: #33281a; --bad: #ef8a7e; --bad-soft: #3a2220;
+  --code-bg: #1f2925; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font: 16px/1.65 var(--f-body); }
+main { max-width: 44rem; margin: 0 auto; padding-block: 3rem 5rem;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { text-wrap: balance; line-height: 1.2; }
+h1 { font: 600 clamp(2rem, 6vw, 2.9rem)/1.1 var(--f-display); margin: .4rem 0 1rem; letter-spacing: -.01em; }
+h2 { font: 600 1.55rem/1.25 var(--f-display); margin: 3.2rem 0 .8rem; }
+h3 { font-size: 1.05rem; font-weight: 600; margin: 1.8rem 0 .4rem; }
+p, li { max-width: 65ch; }
+a { color: var(--accent); }
+.kicker { font: 500 .78rem var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 1.12rem; color: var(--fg); }
+.meta { color: var(--muted); font-size: .9rem; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: .7rem 0; margin: 1.6rem 0; display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; }
+code, .mono { font-family: var(--f-mono); font-size: .88em; }
+code { background: var(--code-bg); padding: .1em .35em; border-radius: 4px; }
+pre { background: var(--code-bg); padding: .9rem 1rem; border-radius: 6px; overflow-x: auto; font: .84rem/1.55 var(--f-mono); }
+pre code { background: none; padding: 0; }
+.tablewrap { overflow-x: auto; margin: 1rem 0; }
+table { border-collapse: collapse; width: 100%; font-size: .92rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: .5rem .6rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-weight: 600; color: var(--muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; }
+td.num, th.num { text-align: right; }
+
+/* Prompts: the user's own words, as a transcript */
+.prompts { list-style: none; padding: 0; margin: 1.2rem 0; display: grid; gap: .55rem; }
+.prompts li { display: grid; grid-template-columns: 5.2rem 1fr; gap: .8rem; max-width: none; }
+.prompts time { font: .8rem/1.9 var(--f-mono); color: var(--muted); }
+.prompts q { quotes: none; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: .45rem .75rem; display: block; min-width: 0; overflow-wrap: anywhere; }
+.prompts .note { display: block; color: var(--muted); font-size: .85rem; margin-top: .25rem; }
+
+/* Steps: a real sequence, so numbered */
+ol.steps { counter-reset: s; list-style: none; padding: 0; margin: 1.2rem 0; display: grid; gap: 1.4rem; }
+ol.steps > li { counter-increment: s; display: grid; grid-template-columns: 2.2rem 1fr; gap: .9rem; max-width: none; }
+ol.steps > li::before { content: counter(s); font: 600 1.05rem/1.6 var(--f-mono); color: var(--accent); text-align: right; }
+ol.steps > li > div { min-width: 0; }
+ol.steps h3 { margin: 0 0 .25rem; }
+
+/* Feedback tickets: severity in form, not just words */
+.tickets { display: grid; gap: .9rem; margin: 1.2rem 0; }
+.ticket { background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: .9rem 1rem; min-width: 0; }
+.ticket h3 { margin: 0 0 .35rem; display: flex; gap: .6rem; align-items: baseline; flex-wrap: wrap; }
+.ticket p { margin: .35rem 0; }
+.pill { font: 500 .7rem var(--f-mono); letter-spacing: .06em; text-transform: uppercase; padding: .15rem .45rem; border-radius: 3px; white-space: nowrap; }
+.pill.high { background: var(--bad-soft); color: var(--bad); }
+.pill.mid { background: var(--warn-soft); color: var(--warn); }
+.pill.low { background: var(--accent-soft); color: var(--accent); }
+.ask { font-size: .92rem; color: var(--muted); }
+.ask strong { color: var(--fg); font-weight: 600; }
+
+q.said { quotes: none; display: block; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: .5rem .8rem; margin: .4rem 0 .6rem; font-size: .95rem; overflow-wrap: anywhere; max-width: 65ch; }
+q.said time { display: block; font: .74rem var(--f-mono); color: var(--muted); letter-spacing: .04em; margin-bottom: .1rem; }
+.promptbox { position: relative; margin: 1rem 0; }
+.promptbox pre { white-space: pre-wrap; overflow-wrap: anywhere; padding-top: 2.6rem; max-height: 32rem; overflow-y: auto; border: 1px solid var(--rule); }
+.copy { position: absolute; top: .55rem; right: .55rem; font: 500 .8rem var(--f-body); background: var(--accent); color: var(--bg); border: 0; border-radius: 4px; padding: .35rem .7rem; cursor: pointer; }
+.copy:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+.callout { background: var(--accent-soft); border-radius: 6px; padding: .9rem 1rem; margin: 1.4rem 0; }
+.callout p { margin: 0; }
+ul.plain { padding-left: 1.2rem; }
+ul.plain li { margin: .3rem 0; }
+footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule); color: var(--muted); font-size: .88rem; }
+@media (max-width: 480px) {
+  .prompts li { grid-template-columns: 1fr; gap: .15rem; }
+  ol.steps > li { grid-template-columns: 1.6rem 1fr; gap: .6rem; }
+}
+
+/* The prompts as typed */
+pre.typed { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 32rem; overflow-y: auto; border: 1px solid var(--rule); border-left: 3px solid var(--accent); }
+blockquote { margin: .5rem 0 1rem; background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--accent); border-radius: 6px; padding: .5rem .9rem; font-size: .95rem; overflow-wrap: anywhere; }
+blockquote p, blockquote li { max-width: none; margin: .35rem 0; }
+blockquote ol, blockquote ul { padding-left: 1.3rem; }
+main > ol > li, main > ul > li { margin: .35rem 0; }
+
+/* Navigation and project header */
+.topnav { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; font: 500 .85rem var(--f-body); margin-bottom: 1.8rem; padding-bottom: .7rem; border-bottom: 1px solid var(--rule); }
+.topnav a { text-decoration: none; }
+.topnav a:hover { text-decoration: underline; }
+figure.app { margin: 1.4rem 0; }
+figure.app > a { display: block; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; aspect-ratio: 16 / 9; }
+figure.app img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+figure.app figcaption { color: var(--muted); font-size: .9rem; margin-top: .5rem; max-width: 65ch; }
+.forteam { background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--accent); border-radius: 6px; padding: .9rem 1.1rem; margin: 1.4rem 0; }
+.forteam h2 { font: 600 .8rem var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 .4rem; }
+.forteam ol { margin: 0; padding-left: 1.2rem; }
+.forteam li { margin: .3rem 0; }
+.forteam p { margin: .5rem 0 0; font-size: .9rem; }
+details.prompt { margin: 1rem 0; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); }
+details.prompt summary { cursor: pointer; padding: .6rem .9rem; font-weight: 500; }
+details.prompt pre { margin: 0; border-radius: 0 0 6px 6px; }
+.postnav { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-top: 3rem; padding: 1rem 0; border-top: 1px solid var(--rule); font-weight: 500; }
+.postnav a { text-decoration: none; }
+</style>
+
+<main>
+  <nav class="topnav" aria-label="Site"><a href="../">← All projects</a><span>Project 7 of 7 · <a href="https://openinstinct.sh">The original: openinstinct.sh ↗</a></span></nav>
+  <div class="kicker">Build log · December 4, 2026</div>
+  <h1>OpenInstinct on Trigger.dev: an iMessage agent that waits for your OK</h1>
+  <p class="lede">OpenInstinct is an open source assistant that lives in your iMessage thread and does chores on real websites in a cloud browser, asking before it buys anything. It runs on Vercel's Eve agent framework and a once-a-minute cron. I asked Claude Code to rebuild it on Trigger.dev, wire it up to real services and deploy it. That took about 45 minutes and 14 prompts. Every prompt is below, word for word, with every error, wrong turn and mistake, written up as product feedback for the Trigger.dev team.</p>
+
+  <div class="meta">
+    <span>Colin Lowenberg</span>
+    <span>Agent: Claude Code (Opus 5.5)</span>
+    <span>Trigger.dev SDK 4.9.2</span>
+    <span>December 4, 2026, about 45 minutes</span>
+  </div>
+  <figure class="app">
+    <a href="https://openinstinct.sh"><img src="../img/openinstinct.jpg" alt="The openinstinct.sh home page: Your personal agent should be yours, above three phones showing an iMessage thread with OpenInstinct" width="1400" height="875"></a>
+    <figcaption><strong><a href="https://openinstinct.sh">openinstinct.sh</a></strong>, the original by Merit Systems (MIT). This post is about a rebuild of it on Trigger.dev; the rebuild's own deployment is private.</figcaption>
+  </figure>
+  <section class="forteam">
+    <h2>For the Trigger.dev team</h2>
+    <ol>
+      <li><strong>Waitpoints replaced most of an agent framework.</strong> Approvals, questions and per-chat ordering came down to <code>wait.createToken</code>, <code>wait.forToken</code> and a <code>concurrencyKey</code>. Document the edge cases: two waits in one run, and a token whose run has died.</li>
+      <li><strong>Keep the project ref out of source by default.</strong> It sits in <code>trigger.config.ts</code>, so it went to GitHub with the first commit, and the repo had to go private again.</li>
+      <li><strong>Let <code>env set</code> read a secret without putting it on the command line</strong>, and let <code>runs get</code> print a run's output and metadata.</li>
+    </ol>
+    <p><a href="#feedback">All feedback from this project</a> · <a href="../#feedback">Feedback across all seven projects</a></p>
+  </section>
+
+<div class="callout"><p><strong>Where it stands:</strong> the tasks are deployed to Trigger.dev production (third version) and the webhook and vault server is on Vercel. Real model calls, a real cloud browser and a real database were tested end to end through a test task. The iMessage provider (Linq) isn't connected yet, so nobody can text it. The GitHub repo is private while its history is cleaned of deployment details.</p></div>
+
+<h2>The project</h2>
+<p><a href="https://github.com/Merit-Systems/OpenInstinct">OpenInstinct</a> is an agent you text. Ask it to book tickets or order groceries and it opens a Kernel cloud browser, logs in with credentials from an encrypted vault the model never sees, and texts you a screenshot and an "APPROVE" request before paying. It remembers facts about you, keeps notes on ongoing chores, and runs jobs on a schedule you set by text.</p>
+<p>The original has three moving parts on Vercel: Eve (Vercel's durable agent framework) for the coordinator and browser sub-agent, a Next.js workspace, and a cron that runs every minute and claims due jobs from a lease table. The agent part, about 13,500 lines, is what moved. The web workspace didn't.</p>
+
+<h2>Before and after</h2>
+<div class="tablewrap"><table>
+<thead><tr><th></th><th>Before (Eve + Vercel)</th><th>After (Trigger.dev)</th></tr></thead>
+<tbody>
+<tr><td>Scheduled jobs</td><td>A Vercel cron every minute (which needs a paid Vercel plan), plus job and lease tables to claim due work and stop two runs taking the same job</td><td>One Trigger.dev schedule per recurring job (<code>externalId</code> = job id), a delayed run for each one-off. No polling, no leases</td></tr>
+<tr><td>Waiting for "APPROVE" or a one-time code</td><td>Eve session interactions</td><td>A waitpoint token: the run is checkpointed for up to 24 hours and costs nothing while it waits. Your next text completes the token</td></tr>
+<tr><td>Two texts arriving at once</td><td>Eve's per-session locking</td><td>A queue with <code>concurrencyLimit: 1</code> and <code>concurrencyKey: threadId</code>: one turn at a time per conversation, conversations in parallel</td></tr>
+<tr><td>The browser sub-agent</td><td>An Eve subagent called from a workflow tool</td><td>Its own task, called with <code>triggerAndWait</code>. It has its own retries and a queue limit of 20 browsers, and a <code>taskId</code> resumes the same transcript and browser</td></tr>
+<tr><td>Seeing what happened</td><td>Function logs</td><td>One run per message with a trace, duration and cost; the coordinator run links to its browser run</td></tr>
+<tr><td>Models and web data</td><td>Vercel AI Gateway, plus <code>web_search</code></td><td><a href="https://aisa.one">AISA</a>: one key for the models (Anthropic-compatible) and paid data APIs over MCP, with a price quote before each call and an approval above AISA's auto-run limit</td></tr>
+<tr><td>Code</td><td>About 13,500 lines of agent code</td><td>About 2,300 lines of TypeScript, plus tests. The workspace UI, Google tools and evals weren't ported</td></tr>
+</tbody>
+</table></div>
+
+<h2>Every prompt, in order</h2>
+<p>These are all my messages to the agent. Some are answers to its multiple-choice questions; the <code>$</code> lines are commands I ran myself in the app's command box. My phone number, the project ref and my Vercel team name are left out.</p>
+<ol class="prompts">
+  <li><time>1</time><q>build openinstinct on trigger.dev https://openinstinct.sh/ trigger.dev</q></li>
+  <li><time>2</time><q>Yes, wire it up<span class="note">To "provision the services and deploy it for real?" after the code was written and tested offline.</span></q></li>
+  <li><time>3</time><q>trigger project: proj_[redacted]<span class="note">Sent while the agent was working.</span></q></li>
+  <li><time>4</time><q>Postgres: Neon via Vercel (Recommended)<br>Kernel: Kernel via Vercel (Recommended)<br>AI Gateway: use AISA.one to route models with an AISA_API_KEY instead of vercel, we should also add the ability to connect to aisa:<br>Linq: No Linq yet<span class="note">Answers to four questions at once. The third I typed into "Other".</span></q></li>
+  <li><time>5</time><q>$ ./node_modules/.bin/trigger env set AISA_API_KEY -e prod --secret<span class="note">The agent's suggestion. Error: "Missing value. Only --secret-proxy can be used without one." I ran it twice.</span></q></li>
+  <li><time>6</time><q>$ vercel env add TRIGGER_SECRET_KEY production --sensitive --scope [team]<span class="note">This one worked: it prompts for the value.</span></q></li>
+  <li><time>7</time><q>it's next to impossible to open .env.local in this folder, how would i do that?</q></li>
+  <li><time>8</time><q>$ read -rs "AISA_API_KEY?AISA key: " &amp;&amp; echo &amp;&amp; ./node_modules/.bin/trigger env set AISA_API_KEY "$AISA_API_KEY" -e prod --secret &amp;&amp; echo "AISA_API_KEY=$AISA_API_KEY" &gt;&gt; .env.local &amp;&amp; unset AISA_API_KEY<span class="note">The agent's second suggestion. The app's command box isn't interactive, so it printed "AISA key:" and went no further. In the end I pasted the key into .env.local myself and the agent copied it across without printing it.</span></q></li>
+  <li><time>9</time><q>I'll send my number</q></li>
+  <li><time>10</time><q>[my phone number]<span class="note">For the allowlist: only listed numbers are served.</span></q></li>
+  <li><time>11</time><q>yes<span class="note">To "commit this?"</span></q></li>
+  <li><time>12</time><q>push to github, you can make arepo</q></li>
+  <li><time>13</time><q>can we make it public? do all those things you suggested</q></li>
+  <li><time>14</time><q>we don't want to expose my deployment details, maybe we can hide them somehow?<span class="note">Sent just after the repo went public.</span></q></li>
+  <li><time>15</time><q>let's write a blog post with a step-by-step instructions that we followed converting the site to trigger.dev, showing the improvements, and including every prompt i've said to you, and document all the pitfalls and confusion and errors and mistakes, that way we can have good product feedback for the trigger.dev founders let's update our blog post with a step-by-step including every prompt i've said to you, and document all the pitfalls and confusion and errors and mistakes, that way we can have good product feedback for the trigger.dev founders let's add a prompt to the blog post that will help other setup their migration to trigger. i'll use it on another project to test it / commit the blog post to this repo : https://github.com/opencolin/trigger-blog / and publish it as a github page<span class="note">Pasted, which is why the middle repeats. This post is the result.</span></q></li>
+</ol>
+
+<h2>Step 1: Read the original and map it</h2>
+<p>From prompt 1 alone, the agent read the OpenInstinct repo and its docs, then the Trigger.dev docs and skills that ship inside the installed SDK package. It wrote a mapping before any code. The key decisions:</p>
+<ul class="plain">
+  <li><strong>The coordinator is a task, not a framework.</strong> Each incoming text starts an <code>agent-turn</code> run: an AI SDK <code>generateText</code> loop with about twenty tools.</li>
+  <li><strong>Waiting is a waitpoint.</strong> The original's "ask the user" and "request approval" become a token the run waits on.</li>
+  <li><strong>The cron and lease tables go.</strong> A recurring job is a Trigger.dev schedule the agent creates at runtime with <code>schedules.create</code>. A one-off job is a delayed run.</li>
+  <li><strong>The webhook stays on the web.</strong> Trigger.dev runs tasks, not HTTP endpoints, so a small Hono server receives the Linq webhook, checks its signature and starts a task, with the webhook's event id as the idempotency key.</li>
+</ul>
+
+<h2>Step 2: Build the tasks</h2>
+<p>Six tasks: <code>inbound-message</code> (routes each text), <code>agent-turn</code> (the coordinator), <code>browser-worker</code> (Kernel plus Playwright plus the vault), <code>scheduled-job</code> and <code>scheduled-once</code>, and <code>browser-janitor</code> (every 30 minutes, closes browsers left open). A seventh, <code>test-chat</code>, came later.</p>
+<p>The whole approval mechanism is this function. The order matters: the token is saved on the thread before the question is sent, so an instant reply can't arrive before there's anything to answer.</p>
+<pre><code>export async function askAndWait(threadId, kind, prompt, timeout = "24h") {
+  const token = await wait.createToken({ timeout, tags: [`thread:${threadId}`, `kind:${kind}`] });
+  await setPending(threadId, { tokenId: token.id, kind });
+  try {
+    await sendText(threadId, prompt);
+    const result = await wait.forToken&lt;Reply&gt;(token);
+    return result.ok ? result.output.text : null;
+  } finally {
+    await setPending(threadId, null);
+  }
+}</code></pre>
+<p>The other half is in <code>inbound-message</code>. If the thread has a token that is still waiting, the text answers it. Otherwise the text starts a new turn, queued behind any other turn in the same conversation:</p>
+<pre><code>if (thread.pendingTokenId) {
+  const token = await wait.retrieveToken(thread.pendingTokenId).catch(() =&gt; null);
+  if (token?.status === "WAITING") {
+    await wait.completeToken(thread.pendingTokenId, { text });
+    return { routed: "answered" };
+  }
+  await setPending(thread.id, null); // stale: timed out, or the run died
+}
+await agentTurn.trigger(
+  { threadId: thread.id, userId: user.id, mode: "message", text },
+  { concurrencyKey: thread.id },
+);</code></pre>
+<p>Two things the docs didn't settle, so the agent chose the safe option. It runs the model's tool calls one at a time (<code>toolCallConcurrency: 1</code>), so a run never has two waits open. And it checks the token's status before completing it, so a token left behind by a dead run starts a fresh turn instead of swallowing the message.</p>
+<p>The vault: logins and cards are encrypted (AES-256-GCM, a key per item, bound to the user). A Playwright script running in the Kernel browser fills the form and returns only a count. The filled fields are masked in screenshots, and any secret that shows up in tool output is redacted before the model or the database sees it. Eleven tests cover the encryption, the autofill script against real forms, redaction and the signed links.</p>
+
+<h2>Step 3: Provision the services</h2>
+<p>Prompt 2 started the real wiring. The agent asked four questions at once (prompt 4). My answers changed the plan in one place: models and web data go through AISA instead of Vercel's AI Gateway, which added three tools that search AISA's data APIs, show their inputs, and quote before running.</p>
+<ul class="plain">
+  <li><strong>Neon Postgres</strong> through the Vercel Marketplace, from the CLI. The agent ran the Drizzle migration against it and checked a vault round trip, a profile write and a revision conflict.</li>
+  <li><strong>Kernel</strong> through the Marketplace too. It stopped once: the integration needed its terms accepted in a browser, which I did.</li>
+  <li><strong>AISA</strong>: Anthropic-compatible, so the agent used <code>@ai-sdk/anthropic</code> with AISA's base URL and model <code>claude-sonnet-5-5</code>, and AISA's MCP server for data tools.</li>
+  <li><strong>Trigger.dev environment variables</strong> with <code>trigger env set … -e prod</code>. This is where prompts 5 to 8 came from: the agent first gave me a command with no value (an error), then an interactive one that can't run in the app's command box. It worked once the key was in <code>.env.local</code> and the agent passed it across itself.</li>
+</ul>
+
+<h2>Step 4: Deploy</h2>
+<p><code>trigger deploy --env prod</code> worked the first time and printed version 20261204.1. The web server took four tries on Vercel, each a different error:</p>
+<ol>
+  <li>Deployed as "Other": every route was a 404. Fix: <code>"framework": "hono"</code> in <code>vercel.json</code>.</li>
+  <li>"No entrypoint found which imports hono". Fix: an <code>src/index.ts</code> that imports Hono itself, not only a router from another file.</li>
+  <li>Vercel used pnpm 10 on a pnpm 11 lockfile. Fix: <code>packageManager</code> in <code>package.json</code>.</li>
+  <li>TypeScript 7: "Cannot find type definition file for 'node'". Fix: remove <code>types</code> from <code>tsconfig.json</code>.</li>
+</ol>
+
+<h2>Step 5: Test without iMessage</h2>
+<p>With no Linq line yet, the agent added a <code>test-chat</code> task. It sends a message as if it came from a phone number, on a thread marked as a test, and the replies are recorded on the run instead of texted. It then started runs itself:</p>
+<pre><code>npx trigger.dev tasks trigger test-chat --env prod \
+  --payload '{"phone":"+1555…","text":"hey, what can you do?"}' --wait</code></pre>
+<p>In the first posts the agent couldn't start runs from the CLI at all. With 4.9.2's <code>tasks trigger --wait</code> it could, and it prints the output of the run it started. But that run only routes the message. The agent's replies are recorded on a different run (the <code>agent-turn</code> it triggered), and <code>runs get</code> prints status and timing, not output or metadata. So the agent read the replies from the database.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Test</th><th class="num">Turn</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>First message</td><td class="num">7.07 s</td><td>A short intro; saved my name to its profile memory. Run cost shown: $0.0003</td></tr>
+<tr><td>Open a page in the browser</td><td class="num">9.31 s</td><td>A Kernel browser, two screenshots, the browser closed afterwards</td></tr>
+<tr><td>My own number, after adding it to the allowlist</td><td class="num">3.76 s</td><td>"loud and clear! what can i help you with?"</td></tr>
+<tr><td>After the security fixes (version 3)</td><td class="num">5.90 s</td><td>Completed</td></tr>
+<tr><td>Image link, then the same link with a forged token</td><td></td><td>200, then 404</td></tr>
+<tr><td><code>web_fetch</code> to a cloud metadata address, localhost and <code>file:</code></td><td></td><td>All refused</td></tr>
+</tbody>
+</table></div>
+<p>One false alarm: the browser worker reported "no h1" on example.com. Kernel's browser had been served a different page, not the one the agent expected. Not a bug.</p>
+
+<h2>Step 6: Review the security</h2>
+<p>Before publishing, a separate reviewer agent read the code with no context from the build. It found six real problems, all now fixed and tested:</p>
+<ol>
+  <li><code>web_fetch</code> could reach private addresses (SSRF). Now it resolves DNS, refuses private ranges and checks each redirect.</li>
+  <li>The "same site" check for filling logins parsed hosts loosely. Now it's an exact origin match.</li>
+  <li>Screenshot masking failed open: if the mask script errored, the screenshot went out anyway. Now it doesn't.</li>
+  <li>An approval could be replayed for a second purchase. Now it's bound to a hash of what was approved and used once.</li>
+  <li>Image links could fetch another user's screenshots by id. Now they're scoped to the user.</li>
+  <li>Cards could be filled without an approved purchase. Now they need an approval naming that merchant.</li>
+</ol>
+<p>The tests covered what the code was supposed to do. None of them caught these.</p>
+
+<h2>Step 7: Publish, then un-publish</h2>
+<p>The agent committed, created the GitHub repo, added an MIT license that keeps Merit Systems' copyright, and made it public (prompts 11 to 13). Then prompt 14: I didn't want my deployment details out there. Checking showed three leaks:</p>
+<ul class="plain">
+  <li>The Trigger.dev project ref, hard-coded in <code>trigger.config.ts</code>.</li>
+  <li>My personal email as the commit author.</li>
+  <li>A git notes ref, pushed by a tool on my machine, which also held the email.</li>
+</ul>
+<p>The agent set the repo back to private and moved the ref into an environment variable (<code>process.env.TRIGGER_PROJECT_REF</code>, from a gitignored <code>.env</code>). It also prepared a fresh single-commit history with my GitHub noreply address. Force-pushing that and deleting the notes ref are waiting for my OK.</p>
+
+<h2 id="feedback">Pitfalls, confusion, errors and mistakes</h2>
+<h3>Feedback for Trigger.dev</h3>
+<div class="tickets">
+  <div class="ticket"><h3><span class="pill high">High</span> The project ref lives in source</h3>
+    <p><code>trigger.config.ts</code> holds <code>project: "proj_…"</code>, and every example writes it there. It's not a secret, but it's the one deployment detail that's guaranteed to be in the first commit, so it went public with the repo. The agent had to invent the <code>process.env.TRIGGER_PROJECT_REF ?? "proj_your_project_ref"</code> pattern and remember to load <code>.env</code> before each CLI command.</p>
+    <p class="ask"><strong>Ask:</strong> read <code>TRIGGER_PROJECT_REF</code> when <code>project</code> is missing, have <code>init</code> write it to <code>.env</code>, and mention it in an "open-sourcing your project" note.</p></div>
+  <div class="ticket"><h3><span class="pill high">High</span> Waitpoints: the edge cases aren't written down</h3>
+    <p>Waitpoint tokens did the job of Eve's whole interaction system, and that's the headline of this build. But the agent had to guess three things: whether one run can wait on two tokens at once (AI SDK runs tool calls in parallel by default); whether a run waiting on a <code>concurrencyLimit: 1</code> queue keeps its slot; and what happens to a token when its run is cancelled or crashes. It chose the safe answer each time, at the cost of parallel tools and an extra status check on every message.</p>
+    <p class="ask"><strong>Ask:</strong> one docs section on these three. Ideally, a token whose run has ended reports that, instead of waiting until it times out.</p></div>
+  <div class="ticket"><h3><span class="pill mid">Medium</span> <code>env set</code> needs the secret on the command line</h3>
+    <p><code>trigger env set NAME -e prod --secret</code> with no value fails with "Missing value. Only --secret-proxy can be used without one." The only way in is as an argument, which lands in shell history, or from a variable the user has to set first. Vercel's <code>env add</code> prompts for the value, and that one worked first time (prompt 6). <code>env set -e dev</code> isn't accepted either ("expected prod|staging|preview|production"); dev reads <code>.env</code>, which the help doesn't say.</p>
+    <p class="ask"><strong>Ask:</strong> prompt for the value when it's missing and stdin is a terminal, accept <code>--value-stdin</code>, and say in <code>--help</code> where dev variables come from.</p></div>
+  <div class="ticket"><h3><span class="pill mid">Medium</span> <code>runs get</code> doesn't show what a run returned</h3>
+    <p><code>tasks trigger --wait</code> prints the output of the run it starts, which is great. Anything further down (a child run, or the metadata a run records as it goes) can't be read from the CLI, so every check of the agent's replies went through the database. For an agent that records its replies in metadata, that's the whole result.</p>
+    <p class="ask"><strong>Ask:</strong> <code>runs get --output</code> and <code>--metadata</code>, and a way to list a run's child runs.</p></div>
+  <div class="ticket"><h3><span class="pill low">Low</span> Smaller things</h3>
+    <ul class="plain">
+      <li>The <code>UndefinedVar</code> Docker warnings (<code>$SSL_CERT_FILE</code>, <code>$REQUESTS_CA_BUNDLE</code>, <code>$PIP_CERT</code>) again, on a project with no Python.</li>
+    </ul></div>
+  <div class="ticket"><h3><span class="pill low">Worked well</span> Worth keeping</h3>
+    <p><code>tasks trigger --payload … --wait</code>, which finally let the agent test without me; waitpoint tokens with tags and timeouts; <code>schedules.create</code> with <code>externalId</code>, so user-made jobs map one to one; <code>triggerAndWait</code> for the browser sub-agent; <code>concurrencyKey</code> for per-conversation order; the docs and skills shipped inside the SDK package; and a first deploy that just worked.</p></div>
+</div>
+
+<h3>Not Trigger.dev, but it cost time</h3>
+<ol>
+  <li><strong>Vercel's Hono support took four deploys</strong> (Step 4). Each error was clear on its own, but there was always one more.</li>
+  <li><strong>Kernel's Marketplace install needed its terms accepted in a browser</strong>, the one provisioning step the agent couldn't do from the CLI.</li>
+  <li><strong>Dotfiles are hard to open.</strong> <code>.env.local</code> doesn't show in Finder (prompt 7). <code>open -e .env.local</code>, Cmd+Shift+. in Finder, or the app's file pane all work.</li>
+  <li><strong><code>vercel env pull</code> overwrites <code>.env.local</code></strong>, which held the local keys. The agent pulled to <code>.env.vercel</code> instead.</li>
+  <li><strong>AISA's model list needs a key</strong>, so the model id came from AISA's public docs.</li>
+  <li><strong>pnpm 11 blocks build scripts by default</strong>, so esbuild didn't install until it was allowed in <code>pnpm-workspace.yaml</code>.</li>
+</ol>
+
+<h3>Mistakes the agent made</h3>
+<ol>
+  <li><strong>Gave me a command that couldn't work</strong>: <code>env set</code> with no value (prompt 5), which I ran twice.</li>
+  <li><strong>Then gave me an interactive one</strong> (<code>read -rs</code>, prompt 8) for a command box that can't take input. A file to edit was the answer all along.</li>
+  <li><strong>Published before checking what was in the history.</strong> The project ref and my email went public with the first push, and the repo had to go private again.</li>
+  <li><strong>Shipped six security bugs in the first version</strong>, caught by the review in Step 6, not by its own tests.</li>
+  <li><strong>Tried to wait with <code>sleep</code></strong>, which the app blocks, before switching to its Monitor tool.</li>
+</ol>
+
+<h3>Confusion</h3>
+<ul class="plain">
+  <li>Whether to call this a migration or a rebuild. The agent code was rewritten against Trigger.dev's primitives rather than moved file by file, because Eve and Trigger.dev divide the work differently.</li>
+  <li>"wire it up" (prompt 2) covered more than either of us said: four providers, three dashboards, and keys in two environments.</li>
+</ul>
+
+<h2>Still open at the time of writing</h2>
+<ul class="plain">
+  <li>Force-push the cleaned history, delete the notes ref, and make the repo public again.</li>
+  <li>Connect Linq: a webhook subscription to the server, and the two Linq keys in both environments.</li>
+  <li>Text it from a real phone, including an approval and a one-time code.</li>
+  <li>Port the web workspace, or decide the signed vault links are enough.</li>
+</ul>
+
+<h2 id="prompt">A prompt you can reuse</h2>
+<p>The earlier posts' prompt was for moving cron jobs. This one also covers agents and anything that waits on a person, and adds what this run taught: keep the project ref out of source, a test task that stands in for the real channel, starting runs from the CLI, a security review before publishing, and checking the history before a repo goes public. It's also at <a href="migration-prompt.txt">migration-prompt.txt</a>.</p>
+<div class="promptbox"><button class="copy" id="copy-prompt" type="button">Copy prompt</button><pre id="migration-prompt">Move [PROJECT] onto Trigger.dev (v4 SDK): its background jobs, schedules, and any agent loop that waits
+on people or runs longer than a web request. Keep the live site working the whole time. Follow these steps
+in order and stop where a step says to. I may be on my phone: put every question and its choices in your
+message as plain text, and give every command I should run in its own code block.
+
+0. Look before you plan. Change nothing.
+   - Confirm which repository and which deployed project I mean. If the folder has no jobs, schedules or
+     agent loops, say so and ask; don&#x27;t plan for the wrong repo.
+   - Read the installed Trigger.dev docs and skills that ship in node_modules (and trigger.dev/docs/llms.txt)
+     instead of remembering the API. Check the CLI version: `npx trigger.dev --version`.
+   - Find where production keeps its data and prove it persists (row counts only).
+
+1. Plan; change nothing yet.
+   - List every piece of background work: cron functions (`crons` in vercel.json), GitHub Actions that
+     fetch or commit data, polling loops and lease tables, queues, webhooks that do slow work inline,
+     &quot;durable&quot; workflow or agent frameworks, and anything that waits for a human (approvals, one-time
+     codes, replies).
+   - For each one, give its Trigger.dev shape:
+     a fixed schedule -&gt; schedules.task({ cron })
+     a schedule users create -&gt; schedules.create({ externalId, deduplicationKey }) per job
+     &quot;do this later, once&quot; -&gt; a delayed run (trigger with { delay }), cancelled with runs.cancel
+     wait for a person -&gt; wait.createToken + wait.forToken, completed by the task that receives the reply
+     a sub-job whose result you need -&gt; childTask.triggerAndWait
+     one-at-a-time per user or conversation -&gt; a queue with concurrencyLimit: 1 plus a concurrencyKey
+   - Say what stays where it is. Trigger.dev runs tasks, not the website or the webhook endpoint; those
+     stay on the web host and start tasks with tasks.trigger and an idempotency key from the event.
+   - Read Trigger.dev&#x27;s current pricing and limits, and say what this project needs.
+   - Stop and show me the plan as a table: old piece -&gt; new piece -&gt; file.
+
+2. Build it.
+   - Work on a branch. Reuse the existing logic: move it into tasks, don&#x27;t rewrite it.
+   - Put the project ref in an environment variable, not in the source:
+     project: process.env.TRIGGER_PROJECT_REF ?? &quot;proj_your_project_ref&quot; in trigger.config.ts, with the
+     real value in a gitignored .env. Commit a .env.example with placeholders only.
+   - When a run waits on a token: create the token and save its id BEFORE you send the question, so a fast
+     reply can&#x27;t arrive first. Clear it in a finally block. The task that receives replies checks
+     wait.retrieveToken(id).status === &quot;WAITING&quot; before completing it, and treats anything else as stale.
+   - If an AI SDK loop calls tools that wait, run tools one at a time (toolCallConcurrency: 1) so a run
+     never has two waits open.
+   - Add a test task that stands in for the real channel (SMS, Slack, email): it takes the same payload the
+     webhook would and records replies in run metadata instead of sending them. Then the whole flow can be
+     tested before the channel is connected.
+   - Write unit tests for the parts that guard money, secrets and other people&#x27;s data.
+
+3. Provision. I make the accounts and click any terms; you do the rest from the CLI where you can.
+   - Ask me which provider to use for each service, with your recommendation first.
+   - Never ask me to paste a secret into chat. Have me put it in the gitignored .env file myself, then copy
+     it into Trigger.dev without printing it:
+     npx trigger.dev env set NAME &quot;$VALUE&quot; -e prod --secret
+     (env set needs the value on the command line, and has no dev environment: dev reads .env).
+   - Don&#x27;t give me interactive shell commands (read -s, prompts) to run inside the agent app&#x27;s command box:
+     they hang. Give me a file to edit instead, or a command for a real terminal.
+   - Tell me how to open hidden dotfiles if I need to edit one (open -e .env, or Cmd+Shift+. in Finder).
+
+4. Deploy and test.
+   - `npx trigger.dev whoami`, then `npx trigger.dev deploy --env prod`. Report the version it printed.
+   - Start runs yourself: npx trigger.dev tasks trigger &lt;task-id&gt; --env prod --payload &#x27;{...}&#x27; --wait
+   - `runs get` shows status, not output or metadata, so check results where the task wrote them (the
+     database, or metadata you can read some other way). Never read the CLI&#x27;s stored token.
+   - Run at least: the happy path, a path that waits for a human, a refused input (for example a sender who
+     isn&#x27;t allowed), and one real external call (browser, model, API). Give me duration and cost per run.
+   - Deploy the web part separately and check each route returns what it should. A forged or expired link
+     must fail.
+
+5. Review before anyone else sees it.
+   - Have a separate reviewer (a subagent with only the code) look for: SSRF in anything that fetches URLs,
+     cross-user access by id, approvals that can be replayed or reused for a different amount, secrets in
+     logs, screenshots or stored transcripts, and fail-open checks. Fix what it finds, add tests, redeploy,
+     and run the tests from step 4 again.
+
+6. Publish only when I say so, and keep deployment details out.
+   - Before making a repo public, search the whole history (not just the working tree) for project refs,
+     URLs of my deployments, team names, phone numbers, emails and keys. Check git notes and other refs too.
+   - Commit with my GitHub noreply address, not a personal one.
+   - If history has anything private, tell me and propose a fresh single-commit history. Don&#x27;t force-push
+     or change visibility without asking.
+   - Add a LICENSE that keeps the original authors&#x27; copyright if the project is based on theirs.
+
+Throughout:
+- Never print or commit secrets, database addresses, account or project IDs, or my personal details.
+- Don&#x27;t describe dashboard screens you haven&#x27;t seen as fact; ask for a screenshot.
+- At every stop, say what you verified, what you didn&#x27;t, and what still needs me.</pre></div>
+
+  <script>
+    document.getElementById("copy-prompt").addEventListener("click", async (e) => {
+      const btn = e.currentTarget, pre = document.getElementById("migration-prompt");
+      try { await navigator.clipboard.writeText(pre.textContent); btn.textContent = "Copied"; }
+      catch { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = "Selected: press ⌘C"; }
+      setTimeout(() => { btn.textContent = "Copy prompt"; }, 2500);
+    });
+  </script>
+  <nav class="postnav" aria-label="Posts"><a href="../freecreditguy-on-trigger/">← The Free Credit Guy</a><a href="../">All projects →</a></nav>
+  <footer><a href="../">← All projects</a> · Written with Claude Code from the session's own record: prompts, commands, errors and run results. Keys, my phone number and email, the project ref, and the deployment's address and team are left out.</footer>
+</main>
+</html>
