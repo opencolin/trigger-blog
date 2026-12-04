@@ -1,0 +1,19 @@
+what-i-learned/index.html
+  s_3a183c50eabb0c::t_79d0c8e4752441 68-76
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "07fcfb39d3cb141cb398f1f535198f6b4d54d250",
+  "prompts": {},
+  "sessions": {
+    "s_3a183c50eabb0c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d088af5a-e6f3-44a1-b35b-73e4fe18a956",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    }
+  }
+}
