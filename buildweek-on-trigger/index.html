@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>buildweek.ai on Trigger.dev</title>
+<meta name="description" content="Moving buildweek.ai's daily jobs to Trigger.dev step by step: every prompt, what improved, what went wrong, and a prompt you can reuse.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,600&display=swap">
+<style>
+/* Layout: one reading column, a run log down the margin of the steps, feedback set apart as tickets. */
+:root {
+  --bg: #f6f7f5; --surface: #ffffff; --fg: #1b2420; --muted: #5d6a64; --rule: #d9dfdb;
+  --accent: #1f6f5c; --accent-soft: #e2efe9; --warn: #9a5b12; --warn-soft: #f6ecdc; --bad: #a33a2f; --bad-soft: #f6e3e0;
+  --code-bg: #eef1ee;
+  --f-display: "Fraunces", Georgia, serif;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121815; --surface: #19211d; --fg: #e3e9e5; --muted: #98a59f; --rule: #2c3732;
+  --accent: #6cc4a8; --accent-soft: #1d3029; --warn: #e0a95c; --warn-soft: #33281a; --bad: #ef8a7e; --bad-soft: #3a2220;
+  --code-bg: #1f2925; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #121815; --surface: #19211d; --fg: #e3e9e5; --muted: #98a59f; --rule: #2c3732;
+  --accent: #6cc4a8; --accent-soft: #1d3029; --warn: #e0a95c; --warn-soft: #33281a; --bad: #ef8a7e; --bad-soft: #3a2220;
+  --code-bg: #1f2925; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font: 16px/1.65 var(--f-body); }
+main { max-width: 44rem; margin: 0 auto; padding-block: 3rem 5rem;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { text-wrap: balance; line-height: 1.2; }
+h1 { font: 600 clamp(2rem, 6vw, 2.9rem)/1.1 var(--f-display); margin: .4rem 0 1rem; letter-spacing: -.01em; }
+h2 { font: 600 1.55rem/1.25 var(--f-display); margin: 3.2rem 0 .8rem; }
+h3 { font-size: 1.05rem; font-weight: 600; margin: 1.8rem 0 .4rem; }
+p, li { max-width: 65ch; }
+a { color: var(--accent); }
+.kicker { font: 500 .78rem var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 1.12rem; color: var(--fg); }
+.meta { color: var(--muted); font-size: .9rem; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: .7rem 0; margin: 1.6rem 0; display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; }
+code, .mono { font-family: var(--f-mono); font-size: .88em; }
+code { background: var(--code-bg); padding: .1em .35em; border-radius: 4px; }
+pre { background: var(--code-bg); padding: .9rem 1rem; border-radius: 6px; overflow-x: auto; font: .84rem/1.55 var(--f-mono); }
+pre code { background: none; padding: 0; }
+.tablewrap { overflow-x: auto; margin: 1rem 0; }
+table { border-collapse: collapse; width: 100%; font-size: .92rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: .5rem .6rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-weight: 600; color: var(--muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; }
+td.num, th.num { text-align: right; }
+
+/* Prompts: the user's own words, as a transcript */
+.prompts { list-style: none; padding: 0; margin: 1.2rem 0; display: grid; gap: .55rem; }
+.prompts li { display: grid; grid-template-columns: 5.2rem 1fr; gap: .8rem; max-width: none; }
+.prompts time { font: .8rem/1.9 var(--f-mono); color: var(--muted); }
+.prompts q { quotes: none; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: .45rem .75rem; display: block; min-width: 0; overflow-wrap: anywhere; }
+.prompts .note { display: block; color: var(--muted); font-size: .85rem; margin-top: .25rem; }
+
+/* Steps: a real sequence, so numbered */
+ol.steps { counter-reset: s; list-style: none; padding: 0; margin: 1.2rem 0; display: grid; gap: 1.4rem; }
+ol.steps > li { counter-increment: s; display: grid; grid-template-columns: 2.2rem 1fr; gap: .9rem; max-width: none; }
+ol.steps > li::before { content: counter(s); font: 600 1.05rem/1.6 var(--f-mono); color: var(--accent); text-align: right; }
+ol.steps > li > div { min-width: 0; }
+ol.steps h3 { margin: 0 0 .25rem; }
+
+/* Feedback tickets: severity in form, not just words */
+.tickets { display: grid; gap: .9rem; margin: 1.2rem 0; }
+.ticket { background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: .9rem 1rem; min-width: 0; }
+.ticket h3 { margin: 0 0 .35rem; display: flex; gap: .6rem; align-items: baseline; flex-wrap: wrap; }
+.ticket p { margin: .35rem 0; }
+.pill { font: 500 .7rem var(--f-mono); letter-spacing: .06em; text-transform: uppercase; padding: .15rem .45rem; border-radius: 3px; white-space: nowrap; }
+.pill.high { background: var(--bad-soft); color: var(--bad); }
+.pill.mid { background: var(--warn-soft); color: var(--warn); }
+.pill.low { background: var(--accent-soft); color: var(--accent); }
+.ask { font-size: .92rem; color: var(--muted); }
+.ask strong { color: var(--fg); font-weight: 600; }
+
+q.said { quotes: none; display: block; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: .5rem .8rem; margin: .4rem 0 .6rem; font-size: .95rem; overflow-wrap: anywhere; max-width: 65ch; }
+q.said time { display: block; font: .74rem var(--f-mono); color: var(--muted); letter-spacing: .04em; margin-bottom: .1rem; }
+.promptbox { position: relative; margin: 1rem 0; }
+.promptbox pre { white-space: pre-wrap; overflow-wrap: anywhere; padding-top: 2.6rem; max-height: 32rem; overflow-y: auto; border: 1px solid var(--rule); }
+.copy { position: absolute; top: .55rem; right: .55rem; font: 500 .8rem var(--f-body); background: var(--accent); color: var(--bg); border: 0; border-radius: 4px; padding: .35rem .7rem; cursor: pointer; }
+.copy:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+.callout { background: var(--accent-soft); border-radius: 6px; padding: .9rem 1rem; margin: 1.4rem 0; }
+.callout p { margin: 0; }
+ul.plain { padding-left: 1.2rem; }
+ul.plain li { margin: .3rem 0; }
+footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule); color: var(--muted); font-size: .88rem; }
+@media (max-width: 480px) {
+  .prompts li { grid-template-columns: 1fr; gap: .15rem; }
+  ol.steps > li { grid-template-columns: 1.6rem 1fr; gap: .6rem; }
+}
+
+/* The prompts as typed */
+pre.typed { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 32rem; overflow-y: auto; border: 1px solid var(--rule); border-left: 3px solid var(--accent); }
+blockquote { margin: .5rem 0 1rem; background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--accent); border-radius: 6px; padding: .5rem .9rem; font-size: .95rem; overflow-wrap: anywhere; }
+blockquote p, blockquote li { max-width: none; margin: .35rem 0; }
+blockquote ol, blockquote ul { padding-left: 1.3rem; }
+main > ol > li, main > ul > li { margin: .35rem 0; }
+</style>
+
+<main>
+  <div class="kicker">Build log · December 4, 2026</div>
+  <h1>buildweek.ai on Trigger.dev</h1>
+  <p class="lede">The second migration, and a test of the prompt the first one produced. I moved the daily jobs behind <a href="https://buildweek.ai">buildweek.ai</a> from a GitHub Action that committed JSON files to Trigger.dev tasks that write Postgres. Every prompt I typed is quoted as typed, typos included. The pitfalls are written as product feedback for the Trigger.dev team, and the prompt at the end has this run's lessons folded in.</p>
+
+  <div class="meta">
+    <span>Colin Lowenberg</span>
+    <span>Agent: Claude Code (Fable 5.2)</span>
+    <span>Trigger.dev SDK 4.9.1</span>
+    <span>December 3–4, 2026</span>
+  </div>
+
+<p>buildweek.ai is a static page on Vercel. Its data (Bay Area builder events, plus bounties, jobs and startup programs pulled from colinslist.org) was refreshed once a day by a GitHub Actions workflow that ran Python scripts and committed JSON files to <code>main</code>. Every commit redeployed the site.</p>
+<p>That worked, and it hid a bug for two weeks. This post is how we moved it to Trigger.dev (v4 SDK) without taking the site down, what got better, and everything that went wrong on the way.</p>
+<h2>Before and after</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>Before</th>
+<th>After</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Where the daily job runs</td>
+<td>GitHub Actions on a Tenki runner</td>
+<td>Trigger.dev, three scheduled tasks</td>
+</tr>
+<tr>
+<td>Where the data lives</td>
+<td>JSON files committed to git</td>
+<td>Postgres (Neon), served at the same addresses</td>
+</tr>
+<tr>
+<td>A deploy per refresh</td>
+<td>Yes, one site deploy a day</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Who can write the live data</td>
+<td>Anything with push access to <code>main</code></td>
+<td>One database login that can change rows but not drop or alter tables</td>
+</tr>
+<tr>
+<td>A second opinion</td>
+<td>None</td>
+<td>The old workflow still runs daily into a shadow copy, and a compare task checks one against the other</td>
+</tr>
+<tr>
+<td>A failing step</td>
+<td>Logged and skipped; the workflow stayed green</td>
+<td>A failed run, which an alert can cover</td>
+</tr>
+<tr>
+<td>Stale data</td>
+<td>Nobody would know</td>
+<td>The compare fails after 36 hours without a refresh</td>
+</tr>
+<tr>
+<td>Cost</td>
+<td>Runner minutes</td>
+<td>About $0.50 a month of Trigger.dev usage, inside the Free plan's $5</td>
+</tr>
+</tbody>
+</table></div>
+<p>One number that says why this was worth doing: the last 23 workflow runs were all green, and in at least the last one, one of the four event sources had crashed.</p>
+<h2>Step 1: Plan first, change nothing</h2>
+<p><strong>Prompt:</strong></p>
+<pre class="typed">Migrate the buildweek.ai project&#x27;s background and scheduled jobs to Trigger.dev (v4 SDK), without risking the live site. Follow these steps in order, and stop where a step says to.
+
+1. **Plan first; change nothing yet.**
+   - List every job: cron functions (for example `crons` in `vercel.json`), GitHub Actions workflows that fetch or commit data, scripts run by hand (`scripts/`), and pages that fetch from slow sources when a visitor loads them.
+   - For each job: what it reads, what it writes, how often it runs, how long it runs, and what happens today when it fails.
+   - Say which ones Trigger.dev should run and which should stay where they are. Trigger.dev runs jobs, not the website.
+   - Check Trigger.dev&#x27;s current docs and pricing, and say which plan the number of schedules needs.
+   - **Stop and show Colin the plan before building anything.**
+
+2. **Build the new version beside the old one, not instead of it.**
+   - Give the new pipeline its own copy of the data: a separate database schema or branch.
+   - Use a database login that can read the live data but gets &quot;permission denied&quot; if it writes to it. Prove that with a real query.
+   - Every task checks which login it connected as, and refuses to run as any other.
+   - Reuse the existing job code: call it from Trigger.dev tasks rather than rewriting it.
+   - Run existing Python with `@trigger.dev/python` (`python.runScript` plus the `pythonExtension` build extension).
+   - Data files that a job commits to git move into a database table, served by an API route that falls back to the old file.
+   - Find any job code that runs CREATE or ALTER on every run. That needs the table owner, so make it skip the setup when the tables already exist.
+
+3. **Prove it locally before Trigger.dev is involved.**
+   - Write a script that runs the same steps as the tasks, against the new copy.
+   - Add a compare step: counts per section and per source, rows found on one side only, and how fresh each data file is.
+   - Show Colin the comparison.
+
+4. **Set up Trigger.dev.**
+   - Colin creates the account and project himself. First run `npx trigger.dev whoami` to see whether the CLI is already logged in, then ask Colin for the project ref.
+   - Use `syncEnvVars` only for the one database address the tasks need.
+   - For any other secret (API tokens), tell Colin to add it in the dashboard by hand, as a Secret, with the narrowest scope that works. Never upload a token from the shell.
+   - Deploy with `npx trigger.dev deploy`.
+
+5. **Test it.**
+   - The CLI can&#x27;t start a run yet, so ask Colin to click Test on each task in the dashboard. Tell him exactly where it is: Tasks in the sidebar, or the Test page.
+   - Verify each run by reading what it wrote in the database. Don&#x27;t trust the run status alone.
+   - Don&#x27;t read the CLI&#x27;s stored login token to call the API yourself.
+
+6. **Switch over only when Colin says so.**
+   - Then the new pipeline writes the live data, with a login that can change rows but can&#x27;t drop or alter tables.
+   - The old jobs keep running, but against a copy, with a login that can&#x27;t write to the live data.
+   - Each job refuses to run without its own login.
+   - Keep the daily comparison running. Make it fail when the live pipeline hasn&#x27;t refreshed in 36 hours, or drifts more than 5% from the old one, so Trigger.dev&#x27;s failure alert covers it.
+   - Explain how to undo the switch.
+
+7. **Alerts.** Walk Colin through creating an alert in the dashboard for failed task runs and failed deploys. That has to be done by hand.
+
+**Throughout:**
+- Never print or commit secrets or database addresses.
+- Quote values in `.env` files, because connection strings often contain `&amp;`.
+- At each step, say what you verified and what you didn&#x27;t.</pre>
+<p><strong>What came back.</strong> An inventory of eight things that could be called a job:</p>
+<ul>
+<li>One real daily job: the "daily agent" workflow. It reads eventhunt.ai, Luma calendars, aicollective.com, Tavily search and AIsa (X search and a model), and wrote <code>events.json</code>, <code>social.json</code> and <code>agent.json</code>. It took 3.5 to 8 minutes.</li>
+<li>Two small refreshes in the same workflow: GitHub repo stats (which nothing on the page read any more) and the colinslist slices.</li>
+<li>Three Vercel functions that answer visitors (<code>/api/news</code>, <code>/api/tickers</code>, <code>/api/fog</code>), each cached at the edge, plus weather fetched in the browser.</li>
+<li>A handful of map-rendering scripts run by hand.</li>
+</ul>
+<p><strong>The decision.</strong> Move the daily agent and the colinslist refresh. Leave the visitor-time functions on Vercel: they are fast and cached, and Trigger.dev runs jobs, not the website. Don't port the repo refresh at all.</p>
+<p><strong>The plan.</strong> Free is enough: 10 schedules allowed, 3 needed.</p>
+<p><strong>Prompt</strong> (sent while the plan was still being written):</p>
+<blockquote>
+<p>trigger proj ref proj_… (the real ref, left out here)</p>
+</blockquote>
+<p><strong>Prompt</strong> (after reading the plan, answering "where should the new tables live?"):</p>
+<blockquote>
+<p>Approve, existing Neon</p>
+</blockquote>
+<h2>Step 2: Build it beside the old one</h2>
+<p>Nothing on <code>main</code> changed during this step. The work went on a branch.</p>
+<ol>
+<li><strong>Two schemas</strong> in the Neon database: <code>buildweek</code> (to become live) and <code>buildweek_shadow</code> (the new pipeline's own copy). Two tables in each: <code>files</code> (one row per data file) and <code>rows</code> (one row per event, bounty, job or program).</li>
+<li><strong>Fenced logins</strong>, created by a one-off owner script that writes the addresses to <code>.env.local</code> and never prints them.</li>
+<li><strong>Proof with real queries.</strong> As the shadow login: reading live is allowed; inserting into or deleting from live gives <code>permission denied for table</code>; altering or dropping its own tables gives <code>must be owner of table rows</code>; reading the other project's tables in the same database gives <code>permission denied</code>.</li>
+<li><strong>The login check.</strong> Every run does <code>SELECT current_user</code> first and stops if it isn't the login the code names.</li>
+<li><strong>The existing Python, reused.</strong> The scripts got one change: they read their data folder from <code>BUILDWEEK_DATA_DIR</code> and default to the old folder. A task writes the current data into a scratch folder, runs the unchanged script on it with <code>python.runScript</code>, then loads what the script wrote into the tables in one transaction.</li>
+<li><strong>No CREATE or ALTER in any run.</strong> Tasks only check that the tables exist.</li>
+<li><strong>An API route</strong> that serves a file from the database and falls back to the committed copy.</li>
+</ol>
+<p>The Trigger.dev side is small. The config:</p>
+<pre><code class="language-ts">export default defineConfig({
+  project: &quot;proj_…&quot;,
+  dirs: [&quot;./trigger&quot;],
+  maxDuration: 1800,
+  build: {
+    extensions: [
+      pythonExtension({
+        scripts: [&quot;./scripts/daily_agent.py&quot;, &quot;./scripts/fetch_*.py&quot;, &quot;./scripts/paths.py&quot;],
+        requirements: [&quot;tzdata&quot;],
+      }),
+      syncEnvVars(async () =&gt; {
+        const value = process.env[DATABASE];
+        if (!value) throw new Error(`${DATABASE} is not set`);
+        return [{ name: DATABASE, value, isSecret: true }];
+      }),
+    ],
+  },
+});
+</code></pre>
+<p>And a task:</p>
+<pre><code class="language-ts">export const dailyAgent = schedules.task({
+  id: &quot;daily-agent&quot;,
+  cron: &quot;50 13 * * *&quot;,
+  queue: { concurrencyLimit: 1 },
+  run: async () =&gt; {
+    const target = await connect(LOGIN);   // refuses any other login
+    try { return await runJob(&quot;daily-agent&quot;, target, runPython); }
+    finally { await target.db.end(); }
+  },
+});
+</code></pre>
+<h2>Step 3: Prove it locally</h2>
+<p>A local script runs the same steps as the tasks, starting Python with a child process instead of <code>python.runScript</code>, then compares the shadow copy with what the live site serves.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>Section</th>
+<th>Old (live site)</th>
+<th>New (shadow)</th>
+<th>Only in old</th>
+<th>Only in new</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>events</td>
+<td>events</td>
+<td>129</td>
+<td>131</td>
+<td>0</td>
+<td>2</td>
+</tr>
+<tr>
+<td>colinslist</td>
+<td>programs</td>
+<td>10</td>
+<td>10</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>colinslist</td>
+<td>bounties</td>
+<td>10</td>
+<td>10</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>colinslist</td>
+<td>jobs</td>
+<td>10</td>
+<td>10</td>
+<td>3</td>
+<td>3</td>
+</tr>
+</tbody>
+</table></div>
+<p>The local run also turned up the bug described under "Pitfalls" below.</p>
+<h2>Step 4: Deploy</h2>
+<p><code>npx trigger.dev whoami</code> showed the CLI was already logged in. <code>npx trigger.dev deploy --dry-run</code> built the bundle without deploying, which let us read the generated Containerfile. Then <code>npx trigger.dev deploy</code>.</p>
+<p>By hand, in the dashboard: Environment Variables → Add new → <code>TAVILY_API_KEY</code> and <code>AISA_API_KEY</code>, Production only, "Secret value" on.</p>
+<h2>Step 5: Test</h2>
+<p>Three clicks on the Test page, one per task.</p>
+<p><strong>Prompt:</strong></p>
+<blockquote>
+<p>they've run</p>
+</blockquote>
+<p>Verification came from the database, not the run status: all four files refreshed at 07:04 UTC, and the stored run report showed paths inside Trigger.dev's container (<code>/app/scripts</code>, <code>/tmp</code>), 13 Tavily searches and 5 AIsa searches with results, 89 event links found and 1 event added.</p>
+<p><strong>Prompt</strong> (asked "switch now, or shadow for a few days?"):</p>
+<blockquote>
+<p>Shadow for 3 days</p>
+</blockquote>
+<p><strong>Prompt</strong> (running the suggested check command; it failed, see pitfalls):</p>
+<blockquote>
+<p><code>set -a; . ./.env.local; set +a; node pipeline/verify.mjs</code></p>
+</blockquote>
+<p><strong>Prompt</strong> (the corrected command):</p>
+<blockquote>
+<p><code>cd /path/to/agent-city-sf-trigger &amp;&amp; set -a &amp;&amp; . ./.env.local &amp;&amp; set +a &amp;&amp; node pipeline/verify.mjs</code></p>
+</blockquote>
+<p><strong>Prompt:</strong></p>
+<blockquote>
+<p>is everything setup now?</p>
+</blockquote>
+<p>The honest answer was "no": the shadow pipeline was running, but the switch, the alerts and a bug fix were all still open.</p>
+<h2>Step 6: Switch over</h2>
+<p><strong>Prompt:</strong></p>
+<blockquote>
+<p>just get it done already</p>
+</blockquote>
+<p><strong>Prompt</strong> (mid-switch):</p>
+<blockquote>
+<p>also are you supposed to be working on colin-ai or buildweek.ai?</p>
+</blockquote>
+<p>What the switch did:</p>
+<ol>
+<li>Created the live writer login. Real queries: it can read and write live rows; <code>ALTER</code>, <code>DROP</code>, <code>TRUNCATE</code> and <code>CREATE</code> are refused.</li>
+<li>Seeded the live copy from the verified shadow copy.</li>
+<li>Pointed the Trigger.dev tasks at the live login and redeployed.</li>
+<li>Made <code>/events.json</code>, <code>/colinslist.json</code>, <code>/agent.json</code> and <code>/social.json</code> rewrites to the API route. The page did not change, and neither did colinslist.org, which reads <code>buildweek.ai/events.json</code>.</li>
+<li>Rewrote the GitHub workflow to run the same code into the shadow copy and commit nothing.</li>
+<li>Changed the compare to live against shadow, both in the database, failing on a 36-hour-old live copy, 5% drift, or a stale shadow copy.</li>
+<li>Checked all of it on a Vercel preview deployment, then opened a pull request.</li>
+</ol>
+<p><strong>Prompt:</strong></p>
+<blockquote>
+<p>Merge it</p>
+</blockquote>
+<p>After the merge, all four live addresses answered <code>200</code> with <code>x-data-source: database</code>, 132 events.</p>
+<p><strong>How to undo it.</strong> Quick: set one Vercel variable (<code>BUILDWEEK_DATA_FROM=file</code>) and redeploy; the site serves the last committed copies. Full: revert the merge commit, which restores the files and the committing workflow, then set the task login back to the shadow one and redeploy.</p>
+<h2>Step 7: Alerts</h2>
+<p>Dashboard → Alerts (Production) → ⋮ → Channels → Add channel. Then New alert → Runs → "Any run failing". Because the compare task fails on stale or drifting data, that one alert covers a crash, a stall and a divergence.</p>
+<h2>Pitfalls, confusion, errors and mistakes</h2>
+<h3>Feedback for Trigger.dev</h3>
+<ol>
+<li><strong>The CLI can't start a run.</strong> Every test needed a human to click in the dashboard. For an agent-driven migration this is the one step that can't be automated, and it is where the work stopped and waited.</li>
+<li><strong>The docs don't say which Python the deployed image has.</strong> We found it by reading the Containerfile from <code>deploy --dry-run</code>: Debian bookworm, so Python 3.11. Our workflow used 3.12 and the laptop had 3.9. It worked, but we only knew after deploying. One line in the <code>pythonExtension</code> docs would do.</li>
+<li><strong><code>python.runScript</code> passes the whole task environment to Python.</strong> The <code>env</code> option adds to <code>process.env</code>; it doesn't replace it. So the database address synced for the Node task is also in the Python process, which doesn't need it. We blanked it by passing an empty value. An option to pass only named variables would be safer by default.</li>
+<li><strong>No alert for failed deploys, as far as the docs say.</strong> "Deployment failure" is listed only as a legacy alert with "Coming soon" for its replacement. The prompt asked for alerts on failed runs and failed deploys; only the first has a clear answer.</li>
+<li><strong>Does a declarative schedule count against the plan's schedule limit?</strong> The limits page gives the numbers (10 / 100 / 1,000+) but doesn't say. We assumed yes.</li>
+<li><strong><code>syncEnvVars</code> has two return shapes with different secrecy.</strong> The record form <code>{ KEY: value }</code> always creates non-secret variables; only the array form takes <code>isSecret: true</code>. Easy to sync a database address as a plain variable without noticing.</li>
+<li><strong><code>requirementsFile</code> and <code>requirements</code> can't be combined</strong>, and <code>requirementsFile</code> is "only available in production mode". We used the inline list to avoid shipping Pillow, which only the site's image function needs.</li>
+<li><strong>Build noise.</strong> Every deploy ends with three <code>UndefinedVar</code> Docker warnings (<code>$SSL_CERT_FILE</code>, <code>$REQUESTS_CA_BUNDLE</code>, <code>$PIP_CERT</code>) from the generated Containerfile. They aren't ours to fix and they look like a problem.</li>
+<li><strong>Free plan: one alert destination and one day of logs.</strong> Fine for this, but one day of logs means a failure on Saturday may be gone by Monday.</li>
+<li><strong>What worked well:</strong> <code>deploy --dry-run</code>; the deploy printing a direct link to the Test page; "Secret value" being on by default in the dashboard; <code>schedules.task</code> being about ten lines; the scripts running unchanged.</li>
+</ol>
+<h3>Things the prompt didn't fit</h3>
+<ol start="11">
+<li><strong>The site had no database.</strong> The prompt talks about "the live data" and a login that can't write to it. Here the live data was JSON files in git. We had to introduce the database first, so the read-only proof in step 2 ran against an empty live schema, and the real test of the live login came at step 6.</li>
+<li><strong>Two pipelines, one rate limit.</strong> eventhunt.ai limits requests per hour. Running old and new at the same minute would have starved one of them, so the new one runs 90 minutes later.</li>
+<li><strong>Someone else reads the data files.</strong> colinslist.org fetches <code>buildweek.ai/events.json</code>. Moving the page to a new API address would have left that feed frozen. Rewrites kept the old addresses working.</li>
+<li><strong>A model in the pipeline makes "5% drift" fuzzy.</strong> Events are found partly by an LLM, so two honest runs differ. We measure drift on counts per section, not on exact rows.</li>
+</ol>
+<h3>Bugs found</h3>
+<ol start="15">
+<li><strong>The eventhunt refresh had been crashing every day.</strong> <code>KeyError: 'time'</code> in a sort, when an event had no time. The agent logged it and carried on, the step exited zero, and the workflow stayed green. It last worked on November 21. Found only because the local run printed the log where someone was looking.</li>
+</ol>
+<h3>Mistakes made during the migration</h3>
+<ol start="16">
+<li><strong>A command that depended on the folder.</strong> The check command was given without a <code>cd</code>, was run from the parent folder, and failed with <code>Cannot find module</code>. It also sourced a different project's <code>.env.local</code> on the way. Commands meant to be pasted should start with an absolute <code>cd</code>.</li>
+<li><strong>The local proof didn't cover discovery.</strong> The laptop's Tavily key was rejected (13 × <code>401 Unauthorized</code>) and there was no AIsa key, so the local run exercised the known sources only. The first real test of search was the dashboard run.</li>
+<li><strong>A security review found three real issues in the new code</strong>, all fixed before the merge:<ul>
+<li>The API route built its fallback address from the request's <code>Host</code> header: a path to fetching from an attacker's host and caching the result. It now reads the fallback from the deployment's own files.</li>
+<li>A stale shadow copy made the compare pass. A monitoring check that passes when its baseline is dead is failing open. It now fails.</li>
+<li>The setup script seeded the live copy automatically whenever it was empty. It now needs an explicit flag.</li>
+</ul>
+</li>
+<li><strong>Branch switched in a shared folder.</strong> The work started by switching the main checkout to a new branch, in a folder other sessions also use. Moving it to a separate git worktree hit a stash conflict on <code>.gitignore</code>. Start in a worktree.</li>
+<li><strong><code>vercel link</code> rewrote <code>.env.local</code>.</strong> It appended its own token to the file holding the database addresses. Nothing was lost, but nothing asked either.</li>
+<li><strong>A push to <code>main</code> and a secret upload were blocked.</strong> The permission system refused both in one command. The merge went through a pull request instead, which was the better route anyway. The workflow's database secret had to be handed to Colin as a command to run.</li>
+<li><strong>Small ones:</strong> a SQL string mangled by shell quoting inside <code>node -e</code>; one TypeScript error from an untyped JS import; a harmless <code>sslmode</code> warning from the <code>pg</code> library on every connection.</li>
+</ol>
+<h3>Confusion</h3>
+<ol start="23">
+<li><strong>"is everything setup now?"</strong> The prompt's staged stops are good for safety and bad for knowing where you are. After the test runs passed, it looked finished. It wasn't: the site was still on the old pipeline. Each stop should end with a done / not done / waiting-on-you table.</li>
+<li><strong>"colin-ai or buildweek.ai?"</strong> Several sessions, several repos, one shared database with another project's migration schemas already in it. A line naming the repo and branch at each stop would have answered this before it was asked.</li>
+<li><strong>"just get it done already"</strong> came one message after "Shadow for 3 days". The cautious default was right on paper and too slow in practice. The prompt should ask up front whether to shadow first or go straight through.</li>
+</ol>
+<h2>Still open at the time of writing</h2>
+<ul>
+<li>The GitHub workflow's database secret has not been added, so the shadow workflow will fail until it is.</li>
+<li>No run has happened yet as the live login; the first is the next schedule.</li>
+<li>The alert is Colin's to create.</li>
+<li>The file fallback on Vercel has been tested locally but not exercised in production, because the database has always answered.</li>
+</ul>
+<h2>A prompt you can reuse</h2>
+<p>This is the original prompt with the lessons above folded in. Replace the bracketed parts.</p>
+<div class="promptbox"><button class="copy" id="copy-prompt" type="button">Copy prompt</button><pre id="migration-prompt">Migrate [PROJECT]&#x27;s background and scheduled jobs to Trigger.dev (v4 SDK), without risking the live site.
+Work in order and stop where a step says to. Start each reply at a stop with: the repo and branch you
+are working in, then a table of what is done, what is not done, and what is waiting on me.
+
+Before you start, ask me one question: after the tests pass, should the new pipeline run in shadow for
+a few days, or switch over straight away?
+
+1. Plan first; change nothing yet.
+   - List every job: cron functions (e.g. `crons` or `schedules` in vercel.json), CI workflows that fetch
+     or commit data, scripts run by hand, and pages that fetch from slow sources on a visit.
+   - For each: what it reads, what it writes, how often, how long, and what happens today when it fails.
+     Read the last few runs&#x27; own logs, not just their status: look for steps that failed and were skipped.
+   - List everything that READS the job&#x27;s output, including other sites and feeds, so no address breaks.
+   - Note any rate-limited source: old and new pipelines must not hit it in the same hour.
+   - Say where the data lives today. If it is files in git and there is no database, say so and propose
+     where the tables will live; ask me before using a database another project shares.
+   - Say which jobs Trigger.dev should run and which stay put. Trigger.dev runs jobs, not the website.
+   - Check Trigger.dev&#x27;s current docs and pricing; say which plan the schedules need. Find the deployed
+     image&#x27;s Python version (run `npx trigger.dev deploy --dry-run` and read the Containerfile if the
+     docs don&#x27;t say) and compare it with the version the jobs use today.
+   - Stop and show me the plan.
+
+2. Build the new version beside the old one, in a separate git worktree and branch. Never switch the
+   branch of the main checkout.
+   - Give the new pipeline its own copy of the data: a separate schema or database branch.
+   - Create a login that can read the live data but gets &quot;permission denied&quot; writing it. Prove it with
+     real queries, including that it cannot read any other project&#x27;s tables in the same database.
+   - Every task checks `current_user` first and refuses to run as any other login.
+   - Reuse the existing job code; call it from tasks. For Python use `@trigger.dev/python`
+     (`python.runScript` + `pythonExtension`). `runScript` passes the whole task environment to Python:
+     blank the database address in its `env` so the script doesn&#x27;t get it.
+   - Data files a job commits to git move into tables. Serve them at their OLD addresses (rewrites to an
+     API route) so no reader changes. The route falls back to the last committed copy, read from the
+     deployment&#x27;s own files. Never build a URL from a request header.
+   - No CREATE or ALTER in any run. Setup is a one-off owner script; tasks only check the tables exist.
+   - Anything that copies data into the live tables needs an explicit flag.
+
+3. Prove it locally before Trigger.dev is involved.
+   - Write a script that runs the same steps as the tasks, against the new copy.
+   - First check that every API key the jobs need works on this machine. If one doesn&#x27;t, say which
+     steps the local run could not cover.
+   - Add a compare step: counts per section and per source, rows on one side only, and how fresh each
+     file is. If a model or search picks the rows, measure drift on counts, not exact rows.
+   - Show me the comparison.
+
+4. Set up Trigger.dev.
+   - I create the account and project. Run `npx trigger.dev whoami`, then ask me for the project ref.
+   - Use `syncEnvVars` for the one database address the tasks need, in the array form with
+     `isSecret: true` (the record form is never secret).
+   - For API tokens, tell me to add each in the dashboard by hand, as a Secret, Production only.
+     Never upload a token from the shell.
+   - Offset the new schedules from the old ones if they share a rate-limited source.
+   - Deploy with `npx trigger.dev deploy`.
+
+5. Test it.
+   - The CLI can&#x27;t start a run, so ask me to click Test on each task and tell me exactly where.
+   - Verify each run by reading what it wrote in the database, and look for evidence it ran on
+     Trigger.dev and not locally. Don&#x27;t trust the run status alone.
+   - Don&#x27;t read the CLI&#x27;s stored login token to call the API yourself.
+
+6. Switch over only when I say so (or straight away, if that was my answer at the start).
+   - The new pipeline writes the live data with a login that can change rows but cannot drop, alter or
+     truncate. Prove it with real queries.
+   - The old jobs keep running against a copy, with the login that can&#x27;t write live, and commit nothing.
+   - The compare runs daily and FAILS when the live copy is over 36 hours old, drifts more than 5%, or
+     the old copy it compares against is itself stale.
+   - Check everything on a preview deployment first. Then open a pull request; don&#x27;t push to the main
+     branch. Tell me any secret the old pipeline&#x27;s CI needs and give me the exact command to add it.
+   - Write down how to undo the switch, both the quick way and the full way.
+
+7. Alerts. Walk me through creating a &quot;any run failing&quot; alert in the dashboard for Production, and tell
+   me whether a failed-deploy alert exists today.
+
+Throughout:
+- Never print or commit secrets or database addresses. Quote values in .env files.
+- Every command you give me to paste starts with `cd` to an absolute path.
+- Tools that link a project (e.g. `vercel link`) may rewrite .env files: check the file afterwards.
+- At each stop, say what you verified and what you didn&#x27;t.</pre></div>
+
+  <script>
+    document.getElementById("copy-prompt").addEventListener("click", async (e) => {
+      const btn = e.currentTarget, pre = document.getElementById("migration-prompt");
+      try { await navigator.clipboard.writeText(pre.textContent); btn.textContent = "Copied"; }
+      catch { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = "Selected: press ⌘C"; }
+      setTimeout(() => { btn.textContent = "Copy prompt"; }, 2500);
+    });
+  </script>
+  <footer><a href="../">All posts</a> · Written with Claude Code from the session's own record: prompts, commands, errors and run results. The project ref and local paths are left out.</footer>
+</main>
+</html>
