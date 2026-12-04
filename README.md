@@ -7,7 +7,7 @@ Read them at https://trigger.blog/ (the old address, https://opencolin.github.io
 ## Posts
 
 - [What I learned building on Trigger.dev](what-i-learned/): the launch post: what the site is, a line on each project, the migration prompt and how it grew, lessons learned, and the feedback table (December 4, 2026)
-- [RevOps Agent Factory on Trigger.dev: nothing to move, five schedules in 20 minutes](revops-agent-on-trigger/): nine RevOps agents that only ran by hand, put on schedules with python.runScript after the prompt found no jobs; deployed, not yet run, with a revised migration prompt (December 4, 2026)
+- [RevOps Agent Factory on Trigger.dev: five Python agents on schedules in 20 minutes, with no rewrite](revops-agent-on-trigger/): RevOps agents that only ran by hand, put on schedules with python.runScript; deployed, not yet run, with a revised migration prompt (December 4, 2026)
 - [wassup.dog: OpenInstinct, rebuilt on Trigger.dev](openinstinct-on-trigger/): rebuilding an open source iMessage agent (OpenInstinct) with a cloud browser and approvals on waitpoint tokens, with a migration prompt for agents (December 4, 2026)
 - [freecreditguy on Trigger.dev: the migration prompt on a site with no jobs](freecreditguy-on-trigger/): two tasks for a company intake form, a least-privilege database login, eight rounds of security review, and a revised migration prompt; built and tested, not yet deployed (December 4, 2026)
 - [trigger.community on Trigger.dev: rebuilding AgentCamp](agentcamp-on-trigger/): a browser-based Linux machine's boot, keep-alive and cleanup moved to Trigger.dev tasks that call back to the app, so no task holds a secret (December 4, 2026)

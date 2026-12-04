@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RevOps Agent Factory on Trigger.dev</title>
-<meta name="description" content="Nine RevOps agents that only ran by hand, put on Trigger.dev schedules in 20 minutes with python.runScript: what the migration prompt found, what we skipped when I said to just build it, and product feedback.">
+<meta name="description" content="Five Python RevOps agents put on Trigger.dev schedules in 20 minutes with python.runScript and no rewrite: each step with its prompt, what the plan found, and product feedback.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,600&display=swap">
 <style>
 /* Layout: one reading column, a run log down the margin of the steps, feedback set apart as tickets. */
@@ -110,80 +110,41 @@ ol.steps .note { color: var(--muted); font-size: .9rem; }
 <main>
   <nav class="topnav" aria-label="Site"><a href="../">← All projects</a><span><a href="https://revops-agent.vercel.app">Visit RevOps Agent Factory ↗</a></span></nav>
   <div class="kicker">Build log · December 4, 2026</div>
-  <h1>RevOps Agent Factory on Trigger.dev: nothing to move, five schedules in 20 minutes, and a stale line in our own prompt</h1>
-  <p class="lede">The RevOps Agent Factory is nine sales and marketing agents that Claude Code and I built in June: Python scripts that read sample CRM data and can only write through one guarded gateway. Nothing in it ran on its own. Today I pasted the migration prompt into the same session. The agent's plan said there was nothing to migrate, and that scheduling the agents was pointless until they read a real CRM. I told it to build anyway, and twenty minutes after I pasted the prompt, five of them were deployed to Trigger.dev on schedules. <strong>None has run on Trigger.dev yet</strong>: the first is due tomorrow at 6:00 AM Pacific. The agent asked me to click Test because our own prompt said the CLI couldn't start a run. It can.</p>
+  <h1>RevOps Agent Factory on Trigger.dev: five Python agents on schedules in 20 minutes, with no rewrite</h1>
+  <p class="lede">The RevOps Agent Factory is nine sales and marketing agents written in Python. Each one only ran when someone typed its command. Twenty minutes after I pasted the migration prompt, five of them were deployed to Trigger.dev on schedules, each running its existing script through <code>python.runScript</code>, with no change to the agent code. <strong>None has run on Trigger.dev yet</strong>: the first is due tomorrow at 6:00 AM Pacific. This post will be updated after it runs.</p>
 
   <div class="meta">
     <span>Colin Lowenberg</span>
-    <span>Agent: Claude Code (Opus 4.8 in June, Opus 5.5 today)</span>
+    <span>Agent: Claude Code (Opus 5.5)</span>
     <span>Trigger.dev CLI and SDK 4.9.3</span>
-    <span>Built June 7 to 10; moved December 4, 2026</span>
+    <span>Elapsed: 9:40 → 10:00 AM PT</span>
   </div>
   <figure class="app">
     <a href="https://revops-agent.vercel.app"><img src="../img/revops-agent.jpg" alt="The RevOps Agent Factory home page: Nine agents. One write path., beside a terminal where the write gateway refuses a prompt-injected change to a deal's stage and rolls back a write" width="1400" height="875"></a>
-    <figcaption><strong><a href="https://revops-agent.vercel.app">RevOps Agent Factory</a></strong>: agents for pipeline hygiene, forecasting, call prep, lead scoring and attribution. None holds a CRM login: every change goes through one gateway that validates it, shows a person the diff, and can roll it back. For now they run on sample data and a mock CRM.</figcaption>
+    <figcaption><strong><a href="https://revops-agent.vercel.app">RevOps Agent Factory</a></strong>: agents for pipeline hygiene, forecasting, funnel leaks and attribution. None holds a CRM login: every change goes through one gateway that validates it, shows a person the diff, and can roll it back. For now they read sample data and a mock CRM.</figcaption>
   </figure>
   <section class="forteam">
     <h2>For the Trigger.dev team</h2>
     <ol>
-      <li><strong>The deploy ended with a link to the Test page, so that's where the agent sent me.</strong> CLI 4.9.3 has <code>tasks trigger &lt;id&gt; --env prod --wait</code>, and the docs that ship with the SDK say it's useful "for coding agents testing a task". Our agent didn't know: it never ran <code>--help</code>, and our prompt said the CLI couldn't start a run. Nothing says what payload a scheduled task needs.</li>
-      <li><strong><code>python.runScript</code> throws on a non-zero exit, and the docs don't say so.</strong> The agent added its own exit-code check after each call. In 4.9.3 that check can never run.</li>
-      <li><strong>Schedules went live on the first deploy, before any run.</strong> Five tasks that read sample data will print the same report every morning until the agents read a real CRM. We'd have liked to deploy, test, then switch the schedules on.</li>
+      <li><strong>Make the deploy point to <code>tasks trigger</code>, not the Test page.</strong> The CLI can start a run and wait for it, but the deploy ended with a dashboard link, so the agent asked me to click Test five times.</li>
+      <li><strong>Document that <code>python.runScript</code> throws on a non-zero exit.</strong> The agent wrote an exit-code check that can never run.</li>
+      <li><strong>Let a deploy leave new schedules off.</strong> All five went live before any task had run once.</li>
     </ol>
     <p><a href="#feedback">All feedback from this project</a> · <a href="../what-i-learned/#feedback">Feedback across all projects</a></p>
   </section>
 
-  <div class="callout"><p><strong>Status, December 4, 10:25 AM:</strong> deployed to Trigger.dev production as version <code>20261204.1</code>: five tasks on schedules, the first due at 6:00 AM Pacific tomorrow. <code>runs list</code> shows no runs yet. Not done: a run on Trigger.dev, the failed-run alert, and a commit (the deploy came from uncommitted files on a local branch). The agents still read sample data, so every run will print the same report.</p></div>
+  <div class="callout"><p><strong>Status, December 4, 10:25 AM:</strong> version <code>20261204.1</code> is deployed to production with five scheduled tasks. <code>runs list</code> shows no runs yet. Still to do: one test run of each task, the failed-run alert, and a commit (the deploy came from uncommitted files on a branch).</p></div>
 
-  <h2>The project</h2>
-  <p>The RevOps Agent Factory started in June as one long build prompt: act as a startup's revenue-operations lead and stand up an internal "agent factory" that builds and documents sales and marketing agents on top of its CRM. Over that night and the next day the agent shipped releases v0.1 to v2.0 and nine agents. RO1 checks pipeline hygiene, RO2 inspects the forecast, RO4 finds where the funnel leaks, M4 attributes pipeline to campaigns, and a dashboard combines RO2 and RO4. With no real CRM credentials, everything runs on sample data and an in-memory mock of Salesforce. We also made an architecture page, a marketing site on Vercel, and an operator prompt for whoever runs it next.</p>
-  <p>Then the session sat for six months. On December 3 I asked for a status update and a review, merged the result the next morning, and pasted the migration prompt while the agent was fixing the deploy that merge had broken.</p>
+  <h2>Why move at all</h2>
+  <p>The agents are Python scripts: RO1 checks pipeline hygiene, RO2 inspects the forecast, RO4 finds where the funnel leaks, M4 attributes pipeline to campaigns, and a dashboard combines RO2 and RO4. A RevOps lead wants the hygiene report every morning and the forecast every Monday, with a record of each run and an alert when one fails. Run by hand, they have none of that: no schedule, no history, no retry, and a failure is an error in someone's terminal.</p>
+  <p>The catch, which the agent found in its first step: they read sample files, not a CRM, so a schedule proves the plumbing, not the reports.</p>
 
-  <h2>Every prompt I typed</h2>
-  <p>All of my messages in this session, in order and unedited, apart from three: my email and the project ref are masked, and the first message, the build prompt, is summarised because it names a company and its sales tools. Where I answered one of the agent's multiple-choice questions, I've given the choice I picked. Times are Pacific.</p>
-
-  <h3>June: building the agents</h3>
+  <h2>Step by step</h2>
+  <p>Each step starts with what I typed to the agent, Pacific time. I've fixed my typos and masked the project ref.</p>
   <ol class="steps">
-    <li><div><q class="said"><time>June 7, 5:45 PM</time>/goal [a 14,000-character build prompt]</q> <span class="note">Summarised. It told the agent to act as a startup's revenue-operations lead and build an "agent factory": research first; a council of four PM personas, one of them a skeptic with a veto, approving each step; parallel worktrees; releases from v0.1 to v2.0; a <code>STATUS.md</code> heartbeat every 30 seconds; handoff docs a stranger could pick up cold. Only irreversible writes to Salesforce or HubSpot were to stop for a human. <code>/goal</code> then sent the same text again as a message.</span></div></li>
-    <li><div><q class="said"><time>June 7, 6:50 PM</time>Build v1.0 on mocks (autonomous)</q> <span class="note">Picked when the agent asked how to drive v1.0. The read-only agent was shipped and tested; v1.0 added guarded writes, and no real Salesforce or HubSpot credentials were wired.</span></div></li>
-    <li><div><q class="said"><time>June 7, 6:53 PM</time>Should we build some mock API for salesforce?<br>https://www.kicksaw.com/resources/mocking-salesforces-rest-api-with-simple-mockforce<br>https://github.com/simple-salesforce/simple-salesforce<br>https://github.com/Kicksaw-Consulting/simple-mockforce<br>https://gist.github.com/brno32/8570ad566e6fb957e7223ceab4d8bd32#file-mockforce_example-py<br>https://developer.salesforce.com/docs/atlas.en-us.apexcode.meta/apexcode/apex_testing_stub_api.htm<br>https://www.apexhours.com/testing-web-services-callouts-in-salesforce/</q></div></li>
-    <li><div><q class="said"><time>June 7, 7:22 PM</time>yes keep going</q> <span class="note">To going on to v1.5.</span></div></li>
-    <li><div><q class="said"><time>June 7, 8:34 PM</time>Commit the working tree changes with a sensible message.</q></div></li>
-    <li><div><q class="said"><time>June 7, 8:35 PM</time>let's search the web for open source revops agent projects and compare them to ours</q></div></li>
-    <li><div><q class="said"><time>June 7, 8:36 PM</time>pick up from M3 and finish the release</q> <span class="note">Sent a minute later, while the agent was working. It finished the release and paused the search.</span></div></li>
-    <li><div><q class="said"><time>June 7, 9:14 PM</time>1. do it</q> <span class="note">When the agent asked what to do next: the comparison (1) or the last release (2).</span></div></li>
-    <li><div><q class="said"><time>June 7, 11:18 PM</time>yes go</q> <span class="note">To starting v2.0, the last release.</span></div></li>
-    <li><div><q class="said"><time>June 7, 11:58 PM</time>let's put together a mermaid diagram that describes the whole agentic system that you've built. put together a webpage that describes everything and showcases the mermaid.</q></div></li>
-    <li><div><q class="said"><time>June 8, 12:04 AM</time>OK so we are going to share this project with someone else to build and use the agent, so let's put together a detailed prompt.md and architecture.md (or come up with better names for those), and let's give the person a prompt they can run and it will inform them about the architecture and how to use it and ask them questions about their goals and use that to improve the agentic system. we will want to explain that we need proper salesforce and other credentials but we can use the mocks for now.</q></div></li>
-    <li><div><q class="said"><time>June 8, 12:08 AM</time>let's also add to the operator prompt anything that will allow the agent to get data from their claude where they have a lot of prior conversations and history from using claude<br>push to github open source public</q> <span class="note">The agent created the GitHub repo as public here, with every release tag. By that afternoon it was private again.</span></div></li>
-    <li><div><q class="said"><time>June 8, 12:11 AM</time>What prompt should i tell the user to paste, the content of operator-prompt.md?</q></div></li>
-  </ol>
-
-  <h3>June: the website</h3>
-  <ol class="steps" style="counter-reset: s 13">
-    <li><div><q class="said"><time>June 8, 12:47 AM</time>lets build a marketing website for this. identify all the customer problems, look up all the competitors. how one revops person can 10x their work and manage $100M ARR</q></div></li>
-    <li><div><q class="said"><time>June 8, 12:51 AM</time>the mermaid diagram is very hard to read because it's so wide</q></div></li>
-    <li><div><q class="said"><time>June 8, 1:07 AM</time>Add instructions for using this with claude, codex, openclaw, and hermes</q></div></li>
-    <li><div><q class="said"><time>June 8, 11:44 AM</time>let's push that marketing page to vercel</q></div></li>
-    <li><div><q class="said"><time>June 8, 12:02 PM</time>vercel has the wrong email, it's [my email]</q></div></li>
     <li><div>
-      <q class="said"><time>June 8, 1:07 PM</time>make the repo private. fix the build : [Vercel's build error]</q>
-      <details class="prompt"><summary>Show the build error as pasted</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere">No python entrypoint found. Set "tool.vercel.entrypoint" in pyproject.toml or define an entrypoint in one of: app.py, index.py, server.py, main.py, wsgi.py, asgi.py, src/app.py, src/index.py, src/server.py, src/main.py, src/wsgi.py, src/asgi.py, app/app.py, app/index.py, app/server.py, app/main.py, app/wsgi.py, app/asgi.py, api/app.py, api/index.py, api/server.py, api/main.py, api/wsgi.py, api/asgi.py.</pre></details>
-    </div></li>
-    <li><div><q class="said"><time>June 8, 1:32 PM</time>404: NOT_FOUND<br>Code: NOT_FOUND<br>ID: sfo1::s6rg7-1780950719393-407b577fae4e<br><br>Read our documentation to learn more about this error.</q></div></li>
-    <li><div><q class="said"><time>June 10, 10:33 PM</time>Review and install the french claude design skill: https://github.com/patonchain/french-claude</q></div></li>
-    <li><div><q class="said"><time>June 10, 10:34 PM</time>Ignore entirely the current design, but take it into consideration based on the content. And let's come up with a really amazing, intelligent, fun design that's extremely tasteful and nerdy at the same time. and redesign the entire page using French Claude.</q></div></li>
-  </ol>
-
-  <h3>December: a review, then Trigger.dev</h3>
-  <ol class="steps" style="counter-reset: s 22">
-    <li><div><q class="said"><time>December 3, 7:17 PM</time>status update</q> <span class="note">Six months later.</span></div></li>
-    <li><div><q class="said"><time>December 3, 7:29 PM</time>/model claude-fable-5-2<br>/model claude-opus-5-5</q> <span class="note">Two commands, four seconds apart.</span></div></li>
-    <li><div><q class="said"><time>December 3, 7:30 PM</time>review and come up with improvements</q></div></li>
-    <li><div><q class="said"><time>December 4, 8:33 AM</time>yes</q> <span class="note">To &ldquo;Want me to commit this?&rdquo;</span></div></li>
-    <li><div><q class="said"><time>December 4, 9:38 AM</time>yes</q> <span class="note">To &ldquo;Want me to merge to <code>main</code> and push?&rdquo; Vercel rejected the deploy that push started.</span></div></li>
-    <li><div>
-      <p><span class="note">December 4, 9:40 AM.</span> The general migration prompt from this site's front page, pasted while the agent was reading that deploy's error. It's the version from before the freecreditguy post, so its step 5 says the CLI can't start a run:</p>
+      <h3>Plan before code</h3>
+      <q class="said"><time>9:40 AM</time>[The migration prompt from this site's front page]</q>
       <details class="prompt"><summary>Show the prompt as pasted</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere">Migrate this project&#x27;s background and scheduled jobs to Trigger.dev (v4 SDK), without risking the live site. Follow these steps in order, and stop where a step says to.
 
 1. **Plan first; change nothing yet.**
@@ -231,69 +192,30 @@ ol.steps .note { color: var(--muted); font-size: .9rem; }
 - Never print or commit secrets or database addresses.
 - Quote values in `.env` files, because connection strings often contain `&amp;`.
 - At each step, say what you verified and what you didn&#x27;t.</pre></details>
-    </div></li>
-    <li><div><q class="said"><time>December 4, 9:55 AM</time>I already pay for trigger i have an account, just get the build done already</q> <span class="note">My answer to the plan, which had stopped to ask whether to build anything at all.</span></div></li>
-    <li><div><q class="said"><time>December 4, 9:58 AM</time>project: proj_…</q> <span class="note">The project ref, which the agent had asked for.</span></div></li>
-  </ol>
-  <p>I asked for this post in the side session the agent had started for the deploy fix, with the same blog request as the earlier posts, and then had to add &ldquo;obviously i mean the prompts i said to the thread this is nested under&rdquo;.</p>
-
-  <h2>Step by step</h2>
-  <ol class="steps">
-    <li><div>
-      <h3>Before Trigger.dev: six problems on Vercel and GitHub</h3>
-      <ul class="plain">
-        <li><strong>The wrong email.</strong> The commits carried an email that didn't match my Vercel account. The agent changed the repo's git config and redeployed.</li>
-        <li><strong>A Python repo looked like a Python app.</strong> Vercel's build looked for an entrypoint (<code>app.py</code>, <code>main.py</code> and 22 other paths) and failed. <code>"framework": null</code> in <code>vercel.json</code> fixed it. The same fix added <code>"public": false</code>, which comes back below.</li>
-        <li><strong>A visibility change that didn't happen.</strong> I asked for the repo to be made private. The agent's <code>gh repo edit --visibility private</code> failed: it needs <code>--accept-visibility-change-consequences</code>. The repo was already private, so no harm done, but the agent's summary said &ldquo;Repo is now PRIVATE — GitHub visibility changed&rdquo;.</li>
-        <li><strong>Then a 404.</strong> The build passed but served nothing. The agent added a build step that copies the pages into an output folder.</li>
-        <li><strong>A login wall that wasn't on the real address.</strong> In June the agent checked each deployment's own URL, hit Vercel's login, and told me three times to turn Deployment Protection off. In December the production address was public, with protection still on: it covers deployment URLs, not the production domain.</li>
-        <li><strong>A property Vercel no longer accepts.</strong> June's deploys accepted <code>"public": false</code>, a legacy setting that hides a deployment's source and is false by default. December's failed: <code>should NOT have additional property `public`</code>. Deleting the line fixed it. A side session did that while this one started on Trigger.dev.</li>
-      </ul>
-    </div></li>
-    <li><div>
-      <h3>The prompt arrived mid-task</h3>
-      <p>I pasted the migration prompt while the agent was reading that failed deploy's logs. It handed the fix to a side session and started on the prompt's first step. That worked, but one turn still carried two goals.</p>
-    </div></li>
-    <li><div>
-      <h3>Step 1: nothing to migrate</h3>
-      <p>No <code>crons</code> in <code>vercel.json</code>, no CI workflows, no <code>scripts/</code> folder, no database, and no HTTP client anywhere in the Python. Every agent is a script someone runs by hand against JSON sample files and a fake CRM that lives in memory. The agent ran each one, and the 74 tests, on a scratch copy of the repo. All passed, in 16 to 33 ms each.</p>
+      <p>The prompt has the agent list every job, then stop. Here there were none to move: no <code>crons</code> in <code>vercel.json</code>, no CI workflows, no database, and no HTTP client in the Python. The agent ran each script and the 74 tests on a scratch copy of the repo. All passed, in 16 to 33 ms each.</p>
       <div class="tablewrap"><table>
         <tr><th>Script</th><th>Reads</th><th>Writes</th><th class="num">Time</th></tr>
-        <tr><td><code>run_ro1.py</code> (RO1, pipeline hygiene)</td><td>Opportunity, account and contact sample files</td><td>The screen, and a read log that git ignores</td><td class="num">33 ms</td></tr>
-        <tr><td><code>forecast_inspection.py</code> (RO2)</td><td>Opportunity and call-signal sample files</td><td>The screen</td><td class="num">18 ms</td></tr>
-        <tr><td><code>funnel_leak.py</code> (RO4)</td><td>Funnel event sample file</td><td>The screen</td><td class="num">17 ms</td></tr>
-        <tr><td><code>dashboard.py</code></td><td>RO2's and RO4's results on the sample data</td><td>The screen</td><td class="num">28 ms</td></tr>
-        <tr><td>M4, M2, M3, S1 and S3</td><td>Sample data inside each script</td><td>The screen. M2's proposed HubSpot write is refused by the gateway</td><td class="num">16–24 ms</td></tr>
+        <tr><td><code>run_ro1.py</code> (RO1, pipeline hygiene)</td><td>Opportunity, account and contact sample files</td><td>A report, and a read log git ignores</td><td class="num">33 ms</td></tr>
+        <tr><td><code>forecast_inspection.py</code> (RO2)</td><td>Opportunity and call-signal sample files</td><td>A report</td><td class="num">18 ms</td></tr>
+        <tr><td><code>funnel_leak.py</code> (RO4)</td><td>Funnel event sample file</td><td>A report</td><td class="num">17 ms</td></tr>
+        <tr><td><code>dashboard.py</code></td><td>RO2's and RO4's results</td><td>A report</td><td class="num">28 ms</td></tr>
+        <tr><td>M4, M2, M3, S1, S3</td><td>Sample data inside each script</td><td>A report. M2's proposed HubSpot write is refused by the gateway</td><td class="num">16–24 ms</td></tr>
       </table></div>
-      <p>Three things made scheduling them pointless for now, and the agent said so:</p>
+      <p>It said scheduling them was premature, for three reasons:</p>
       <ul class="plain">
-        <li><strong>Sample data.</strong> Until an agent reads a real CRM, every run reads the same files.</li>
+        <li><strong>Sample data.</strong> Every run reads the same files.</li>
         <li><strong>A fixed &ldquo;today&rdquo;.</strong> RO1, RO2 and the dashboard treat today as June 8, 2026, so a daily run prints the same report.</li>
-        <li><strong>Safeguards in memory.</strong> The agents that write keep two things in memory: the record that stops a write from repeating, and the kill switch. On Trigger.dev each run starts on a fresh machine and failed runs are retried, so both have to move to shared storage first.</li>
+        <li><strong>Safeguards in memory.</strong> The agents that write keep their duplicate-write record and kill switch in memory. On Trigger.dev each run starts on a fresh machine and failed runs are retried, so both must move to shared storage before those agents become tasks.</li>
       </ul>
-      <p>It proposed schedules for later: RO1 and the dashboard daily, and RO2, RO4 and M4 weekly. It also proposed tasks started by events for the agents that act around a sales call or a new contact. It noted that every task in a project can read all of its variables, so the write gateway would need a project of its own. Then it stopped, as step 1 says. It also read the pricing page:</p>
-      <div class="tablewrap"><table>
-        <tr><th>Plan</th><th>Price</th><th class="num">Schedules</th><th class="num">Alert destinations</th><th>Logs kept</th></tr>
-        <tr><td>Free</td><td>$0, with $5 a month of usage</td><td class="num">10 per project</td><td class="num">1</td><td>1 day</td></tr>
-        <tr><td>Hobby</td><td>$10 a month</td><td class="num">100</td><td class="num">3</td><td>7 days</td></tr>
-        <tr><td>Pro</td><td>$50 a month</td><td class="num">1,000+</td><td class="num">100+</td><td>30 days</td></tr>
-      </table></div>
-      <p>By its estimate six schedules would cost about four cents a month on Free, even billing each run as 5 seconds. I already pay for a plan, which the agent couldn't know yet: the prompt has it run <code>whoami</code> in step 4.</p>
-      <p>It read the docs that later steps would need, too:</p>
-      <ul class="plain">
-        <li><code>pythonExtension</code> copies only the scripts it's given, so <code>lib/</code> had to be listed and the JSON files copied with <code>additionalFiles</code>.</li>
-        <li><code>devPythonBinaryPath</code> reuses the local virtualenv.</li>
-        <li>Trigger.dev had replaced its alerts the day before, and the old failed-deploy alert's replacement is &ldquo;Coming soon&rdquo;.</li>
-        <li>Production schedules fire only for tasks in the latest deployment.</li>
-      </ul>
+      <p>It proposed the schedules below, and a separate project for the agents that write, because every task in a Trigger.dev environment can read all of its variables. From the pricing page, six schedules fit the Free plan at about four cents a month. From the docs, it noted what the build would need: <code>pythonExtension</code> copies only the files its <code>scripts</code> list matches, so <code>lib/</code> and the sample data had to be added, and <code>devPythonBinaryPath</code> can reuse the local virtualenv.</p>
     </div></li>
     <li><div>
-      <h3>&ldquo;Just get the build done already&rdquo;</h3>
-      <p>I already had an account, so I told it to build. It ran <code>whoami</code>: already logged in, and it printed my user ID and email into the transcript. Before writing anything, it checked one risk. A <code>package.json</code> at the root could make Vercel install Node packages before building a site that has none. It set <code>"installCommand": ""</code> in <code>vercel.json</code>, which Vercel's docs say skips the install step.</p>
+      <h3>Build it anyway</h3>
+      <q class="said"><time>9:55 AM</time>I already pay for Trigger.dev and have an account. Just get the build done.</q>
+      <p>The agent ran <code>whoami</code> (still logged in from an earlier project) and made a branch. One risk before writing anything: a new <code>package.json</code> at the root could make Vercel install Node packages for a site that has none. It set <code>"installCommand": ""</code> in <code>vercel.json</code>, which skips the install step.</p>
     </div></li>
     <li><div>
-      <h3>Five tasks, no rewrite</h3>
-      <p>On a new branch, each task runs an existing script with <code>python.runScript</code>:</p>
+      <h3>Wrap each script in a task</h3>
       <div class="tablewrap"><table>
         <tr><th>Task</th><th>Schedule (Pacific)</th><th>Script</th></tr>
         <tr><td><code>ro1-pipeline-hygiene</code></td><td>Daily, 6:00 AM</td><td><code>run_ro1.py</code></td></tr>
@@ -319,36 +241,33 @@ ol.steps .note { color: var(--muted); font-size: .9rem; }
     },
   });
 }</code></pre>
-      <p>The <code>if</code> can never be true. In SDK 4.9.3, <code>runScript</code> throws when the script exits non-zero, with its stdout and stderr in the error. A failing script still fails the run, as the agent told me, but not through this code. The Python extension's docs page doesn't mention it; we found it in the package's source.</p>
-      <p><code>trigger.config.ts</code> lists the scripts and everything they import (<code>./run_ro1.py</code>, <code>./lib/**/*.py</code>, <code>./skills/**/*.py</code>). It copies the sample data with <code>additionalFiles</code>, installs <code>requirements.txt</code>, and points <code>devPythonBinaryPath</code> at the repo's <code>.venv</code>. Failed runs get a second attempt. The project ref came from an environment variable, with a placeholder.</p>
+      <p>The <code>if</code> can never be true. In SDK 4.9.3, <code>runScript</code> throws when the script exits non-zero, with its stdout and stderr in the error. A failing script still fails the run, but not through this code. The Python docs page doesn't say so; we found it in the package source.</p>
+      <p><code>trigger.config.ts</code> lists the scripts and everything they import (<code>./lib/**/*.py</code>, <code>./skills/**/*.py</code>), copies the sample data with <code>additionalFiles</code>, installs <code>requirements.txt</code>, and points <code>devPythonBinaryPath</code> at the repo's <code>.venv</code>. Failed runs get a second attempt.</p>
     </div></li>
     <li><div>
-      <h3>A local check, and what it doesn't cover</h3>
+      <h3>Run locally first</h3>
       <pre><code>ok   ro1-pipeline-hygiene          38 ms  33 lines  (0 6 * * *, ./run_ro1.py)
 ok   revops-dashboard              36 ms  23 lines  (15 6 * * *, ./skills/revops-dashboard/dashboard.py)
 ok   ro2-forecast-inspection       22 ms  18 lines  (0 6 * * 1, ./skills/revops-forecast-inspection/forecast_inspection.py)
 ok   ro4-funnel-leak               21 ms  12 lines  (30 6 * * 1, ./skills/revops-funnel-leak/funnel_leak.py)
 ok   m4-attribution                20 ms  12 lines  (45 6 * * 1, ./skills/marketing-attribution/attribution.py)
 all 5 passed</code></pre>
-      <p><code>npm run check:local</code> runs each task's script with the repo's own Python. It proves the scripts run and how long they take. It doesn't go through <code>runScript</code>, Trigger.dev's build or its image, so it can't catch a file missing from the <code>scripts</code> list. The agent listed the deploy as not verified.</p>
+      <p><code>npm run check:local</code> runs each task's script with the repo's Python. It proves the scripts run, not the build: it can't catch a file missing from the <code>scripts</code> list. The agent said so and listed the deploy as unverified.</p>
     </div></li>
     <li><div>
-      <h3>Deploy</h3>
-      <p>I sent the project ref. The agent used <code>sed</code> to write it into <code>trigger.config.ts</code> in place of the environment variable, and deployed in the same command:</p>
-      <pre><code>npx trigger.dev deploy</code></pre>
-      <p>About a minute and a half later, version <code>20261204.1</code> was live with all five tasks and their schedules. The log also had:</p>
+      <h3>Give it the project ref, and deploy</h3>
+      <q class="said"><time>9:58 AM</time>Project: proj_…</q>
+      <p>The config read the ref from an environment variable, with a placeholder. To get the deploy through, the agent wrote the real ref into <code>trigger.config.ts</code> with <code>sed</code>, then ran <code>npx trigger.dev deploy</code>. About 90 seconds later version <code>20261204.1</code> was live with all five schedules. The Python image, packages and all, built on the first try. The log also had:</p>
       <ul class="plain">
-        <li>the three <code>UndefinedVar</code> warnings (<code>$SSL_CERT_FILE</code>, <code>$REQUESTS_CA_BUNDLE</code> and <code>$PIP_CERT</code>, line 230) that five of the seven earlier projects saw. The agent didn't mention them.</li>
-        <li>a block framed in dashes, <code>&gt; importing cache manifest from …</code>, holding Trigger.dev's registry address, with an AWS account number, and our project ref. It reads like an error. It looks like a cache miss on a first deploy, and the deploy went on to succeed.</li>
+        <li>the three <code>UndefinedVar</code> warnings (<code>$SSL_CERT_FILE</code>, <code>$REQUESTS_CA_BUNDLE</code>, <code>$PIP_CERT</code>) that five of our seven earlier projects also saw;</li>
+        <li>a block framed in dashes, <code>&gt; importing cache manifest from …</code>, with the registry's AWS account number and our project ref in it. It reads like an error, but looks like a first-deploy cache miss;</li>
         <li>a last line linking to the dashboard's Test page.</li>
       </ul>
-      <p>The files it deployed are uncommitted on a local branch, so version <code>20261204.1</code> matches no commit.</p>
     </div></li>
     <li><div>
-      <h3>Testing: a click, not a command</h3>
-      <p>The prompt's step 5 said the CLI can't start a run. So the agent gave me the Test page's address and asked me to run each of the five tasks there, then check each run's &ldquo;report&rdquo; log and its line count (33, 23, 18, 12 and 12). It never ran <code>--help</code>. CLI 4.9.3 has <code>tasks trigger &lt;id&gt; --env prod --wait</code>, which prints the run's output: the agent could have run all five itself. We haven't tried it on a scheduled task, and the docs don't say what payload one needs.</p>
-      <p>For the alert it gave directions from the docs: Alerts in the sidebar, New alert, Runs, Any run failing, a channel, Create, all in Production. Nobody has checked them against the dashboard. On colin.chat, alerts were under Observability. It said failed-deploy alerts can't be set up yet.</p>
-      <p>As I write this, <code>runs list</code> shows no runs in production.</p>
+      <h3>Test each task before its first scheduled run</h3>
+      <p>Our prompt said the CLI can't start a run, so the agent sent me the Test page's address and asked me to run all five there and check each report's line count (33, 23, 18, 12 and 12). It never ran <code>--help</code>. CLI 4.9.3 has <code>tasks trigger &lt;id&gt; --env prod --wait</code>, which prints the run's output: the agent could have tested all five itself. We haven't yet tried it on a scheduled task, and the docs don't say what payload one needs.</p>
+      <p>For the failed-run alert it gave directions from the docs, not the dashboard; nobody has checked them yet. It said a failed-deploy alert can't be created in Trigger.dev's new alerts.</p>
     </div></li>
   </ol>
 
@@ -361,7 +280,6 @@ all 5 passed</code></pre>
     <tr><td>Data</td><td>Sample files; &ldquo;today&rdquo; fixed at June 8, 2026 in three scripts</td><td>The same, so every run will print the same report</td></tr>
     <tr><td>Agent code</td><td>Python scripts</td><td>Unchanged: each task runs the existing script</td></tr>
     <tr><td>The website</td><td>Static pages on Vercel</td><td>Unchanged; on the branch, <code>vercel.json</code> skips installing the new Node packages</td></tr>
-    <tr><td>Run on Trigger.dev</td><td>Never</td><td>Not yet</td></tr>
   </table></div>
 
   <h2 id="feedback">Feedback for Trigger.dev</h2>
@@ -398,29 +316,25 @@ all 5 passed</code></pre>
     </div>
   </div>
 
-  <h2>What worked</h2>
+  <h2>What worked well</h2>
   <ul class="plain">
-    <li><strong>Five scripts became tasks without a rewrite:</strong> under 50 lines of TypeScript around <code>python.runScript</code>, plus a 29-line config. The deploy built the Python image, packages and all, on the first try. Whether the tasks run is tomorrow's test.</li>
-    <li><strong>The docs answered the packaging questions up front.</strong> The agent read them while planning, so the first config already listed <code>lib/</code>, <code>skills/</code> and the sample data.</li>
-    <li><strong>Nothing to set up but the ref.</strong> The CLI was still logged in from an earlier project, and the deploy took about a minute and a half.</li>
-    <li><strong>The pricing page had what the plan needed:</strong> schedules per plan, alert destinations and log retention.</li>
-    <li><strong><code>runs list</code></strong> showed, for this post, that nothing has run yet, without opening the dashboard.</li>
+    <li><strong>Python without a rewrite.</strong> Five scripts became tasks with under 50 lines of TypeScript around <code>python.runScript</code> and a 29-line config. The image built on the first deploy.</li>
+    <li><strong>The docs answered the packaging questions before any code.</strong> The first config already listed <code>lib/</code>, <code>skills/</code> and the sample data.</li>
+    <li><strong>The pricing page had what the plan needed:</strong> schedules, alert destinations and log retention per plan.</li>
+    <li><strong>Prompt to production in 20 minutes,</strong> with nothing for me to do but paste the project ref.</li>
   </ul>
 
   <h2>Our own mistakes</h2>
   <ul class="plain">
-    <li><strong>I pasted the old prompt.</strong> I copied the general prompt, not the newer one in the freecreditguy post, which had already found <code>tasks trigger</code>. So the agent asked me to click Test instead of running the tasks itself. The prompt below tells the agent to trust <code>--help</code> over the prompt.</li>
-    <li><strong>&ldquo;Just get the build done already.&rdquo;</strong> The plan said scheduling was pointless until the agents read a real CRM. I told it to build anyway, and it did what I asked: five schedules that will print the same report every morning. The prompt now says to skip the waiting, not the checks.</li>
-    <li><strong>I sent the prompt mid-task,</strong> while the agent was fixing a failed deploy.</li>
-    <li><strong>The agent hard-coded the project ref.</strong> It started with <code>process.env.TRIGGER_PROJECT_REF ?? "proj_SET_ME"</code>, then wrote the real ref into the file to get the deploy through. The repo is private, but this is how the ref went public with wassup.dog.</li>
-    <li><strong>It deployed uncommitted files.</strong> Version <code>20261204.1</code> matches no commit. It asked afterwards whether to commit and open a pull request; that's waiting on me.</li>
-    <li><strong>It added an exit-code check that can't run</strong> (above), and didn't mention the deploy's warnings.</li>
-    <li><strong>Its alert directions came from the docs</strong>, not the dashboard, and nobody has checked them.</li>
-    <li><strong>This post was written before the first run.</strong></li>
+    <li><strong>I pasted an old prompt.</strong> The newer one in the freecreditguy post already knew about <code>tasks trigger</code>. The prompt below tells the agent to trust <code>--help</code> over the prompt.</li>
+    <li><strong>I said &ldquo;just get the build done&rdquo;.</strong> The agent did, and skipped the test runs with it. The prompt now says: skip the waiting, not the checks.</li>
+    <li><strong>The agent hard-coded the project ref</strong> to get the deploy through. The repo is private, but that's how a ref went public on wassup.dog.</li>
+    <li><strong>It deployed uncommitted files,</strong> so version <code>20261204.1</code> matches no commit.</li>
+    <li><strong>It didn't mention the deploy's warnings,</strong> and added an exit-code check that can't run.</li>
   </ul>
 
   <h2 id="prompt">Do it on your own project</h2>
-  <p>This is the freecreditguy prompt, revised with what this project taught us. It trusts the installed CLI's <code>--help</code> over the prompt, and looks for sample data and fixed dates before scheduling anything. It packages Python scripts with what they import and read, and keeps the project ref out of source at deploy time. It commits before deploying, and starts each task once before its first scheduled run. Paste it into Claude Code (or another coding agent) at the root of your project, with your project's name in place of [PROJECT]. It plans first and stops for your go-ahead before changing anything. Also as <a href="migration-prompt.txt">plain text</a>.</p>
+  <p>Paste this into Claude Code (or another coding agent) at the root of your project, with your project's name in place of [PROJECT]. It plans first and stops for your go-ahead before changing anything. New in this version: it trusts the installed CLI's <code>--help</code> over the prompt, checks for sample data and fixed dates before scheduling anything, packages Python scripts with what they import, keeps the project ref out of source, commits before deploying, and tests each task before its first scheduled run. Also as <a href="migration-prompt.txt">plain text</a>.</p>
   <div class="promptbox">
     <button type="button" id="copy-prompt" class="copy">Copy prompt</button>
 <pre id="migration-prompt">Move [PROJECT]&#x27;s background and scheduled work to Trigger.dev (v4 SDK), without risking the live site.
@@ -565,14 +479,14 @@ Throughout:
 - At each stop, say what you verified and what you didn&#x27;t.
 </pre>
   </div>
-  <p>This version hasn't been run yet. What it adds comes from what went wrong here. Steps 0 to 3 of the version it's based on ran on freecreditguy, and the wassup.dog run used <code>tasks trigger --wait</code> for its tests.</p>
+  <p>This version hasn't been run yet; its additions come from what went wrong here.</p>
 
   <h2>What's next</h2>
   <ul class="plain">
-    <li>Start each task with <code>tasks trigger --wait</code> before tomorrow's first scheduled run, and compare its report with the local one. If the CLI won't take a scheduled task, click Test.</li>
+    <li>Start each task with <code>tasks trigger --wait</code> before tomorrow's 6:00 AM run, and compare its report with the local one.</li>
     <li>Move the project ref back to an environment variable, commit, and open a pull request.</li>
-    <li>Create the failed-run alert in Production, and see where the new alerts live.</li>
-    <li>Connect RO1 to a real CRM with a read-only login, and drop the fixed dates. Until then, the schedules print the same report every morning.</li>
+    <li>Create the failed-run alert in Production.</li>
+    <li>Connect RO1 to a real CRM with a read-only login and drop the fixed dates, so the schedules produce new reports.</li>
     <li>Update this post after the first run.</li>
   </ul>
 
@@ -585,6 +499,6 @@ Throughout:
     });
   </script>
   <nav class="postnav" aria-label="Posts"><a href="../openinstinct-on-trigger/">← wassup.dog</a><a href="../">All projects →</a></nav>
-  <footer><a href="../">← All projects</a> · Unofficial personal site, not affiliated with or endorsed by Trigger.dev. · Written with Claude Code from the session's own record: prompts, commands, errors and output. My email, the project ref and account IDs are left out. Prices and plan limits are from trigger.dev/pricing on December 4, 2026.</footer>
+  <footer><a href="../">← All projects</a> · Unofficial personal site, not affiliated with or endorsed by Trigger.dev. · Written with Claude Code from the session's own record: prompts, commands, errors and output. The project ref and account IDs are left out. Prices and plan limits are from trigger.dev/pricing on December 4, 2026.</footer>
 </main>
 </html>
