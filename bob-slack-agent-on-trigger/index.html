@@ -86,11 +86,31 @@ footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule
   .prompts li { grid-template-columns: 1fr; gap: .15rem; }
   ol.steps > li { grid-template-columns: 1.6rem 1fr; gap: .6rem; }
 }
+
+/* Navigation and project header */
+.topnav { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; font: 500 .85rem var(--f-body); margin-bottom: 1.8rem; padding-bottom: .7rem; border-bottom: 1px solid var(--rule); }
+.topnav a { text-decoration: none; }
+.topnav a:hover { text-decoration: underline; }
+figure.app { margin: 1.4rem 0; }
+figure.app > a { display: block; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; aspect-ratio: 16 / 9; }
+figure.app img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+figure.app figcaption { color: var(--muted); font-size: .9rem; margin-top: .5rem; max-width: 65ch; }
+.forteam { background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--accent); border-radius: 6px; padding: .9rem 1.1rem; margin: 1.4rem 0; }
+.forteam h2 { font: 600 .8rem var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 .4rem; }
+.forteam ol { margin: 0; padding-left: 1.2rem; }
+.forteam li { margin: .3rem 0; }
+.forteam p { margin: .5rem 0 0; font-size: .9rem; }
+details.prompt { margin: 1rem 0; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); }
+details.prompt summary { cursor: pointer; padding: .6rem .9rem; font-weight: 500; }
+details.prompt pre { margin: 0; border-radius: 0 0 6px 6px; }
+.postnav { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-top: 3rem; padding: 1rem 0; border-top: 1px solid var(--rule); font-weight: 500; }
+.postnav a { text-decoration: none; }
 </style>
 <main>
+  <nav class="topnav" aria-label="Site"><a href="../">← All projects</a><span>Project 4 of 5</span></nav>
   <div class="kicker">Build log · December 4, 2026</div>
   <h1>bob.chat on Trigger.dev: a Slack agent, starting from the wrong prompt</h1>
-  <p class="lede">The <a href="../colinslist-on-trigger/">colinslist post</a> ended with a prompt for migrating a project's jobs to Trigger.dev, and a promise to try it on another project. This is that test. The second project turned out to have no jobs to migrate, so the prompt's first step found nothing, and we built a Slack agent on Trigger.dev instead. It is deployed. It has not yet answered a real Slack message, and this post says so wherever that matters.</p>
+  <p class="lede">The <a href="../colinslist-on-trigger/">colinslist post</a> ended with a prompt for migrating a project's jobs to Trigger.dev, and a promise to try it on another project. This is one of those tests, on a project that turned out to have no jobs to migrate. The prompt's first step found nothing, and we built a Slack agent on Trigger.dev instead. It is deployed. It has not yet answered a real Slack message, and this post says so wherever that matters.</p>
 
   <div class="meta">
     <span>Colin Lowenberg</span>
@@ -98,6 +118,19 @@ footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule
     <span>Trigger.dev SDK 4.9.1</span>
     <span>December 3 to 4, 2026</span>
   </div>
+  <figure class="app">
+    <a href="https://bob.chat"><img src="../img/bob.jpg" alt="The bob.chat home page at bob.chat" width="1400" height="875"></a>
+    <figcaption><strong><a href="https://bob.chat">bob.chat</a></strong>: An AI coworker for small teams in Slack: it pulls data, writes reports and runs scheduled tasks, and waits for the right person's OK before anything hard to undo.</figcaption>
+  </figure>
+  <section class="forteam">
+    <h2>For the Trigger.dev team</h2>
+    <ol>
+      <li><strong>Turn <code>needsApproval</code> into Slack buttons.</strong> Today only tools with no <code>execute</code> become Approve and Deny.</li>
+      <li><strong>Tell the tool who approved, and let us limit who may.</strong> Anyone in the thread can click Approve, and the clicker isn't passed on.</li>
+      <li><strong>Print the webhook endpoint URL after deploy.</strong> The Slack app can't be created without it, and neither the docs nor the CLI say where it is.</li>
+    </ol>
+    <p><a href="#feedback">All feedback from this project</a> · <a href="../#feedback">Feedback across all five projects</a></p>
+  </section>
 
   <div class="callout"><p><strong>Status at the time of writing:</strong> built, tested offline, pushed to a private repo and deployed twice. Not done: the Slack app, the two secrets, the first real message, and the failure alert. Nothing below about Slack or the model is confirmed in production.</p></div>
 
@@ -115,7 +148,7 @@ footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule
     <li><div><q class="said">let&#x27;s investigate using trigger.dev as the backend for our openbot</q></div></li>
     <li><div>
       <p>The migration prompt from the colinslist post, with one sentence added at the top: &ldquo;Create a new github repo.&rdquo;</p>
-      <div class="promptbox"><pre style="padding-top:.9rem">Migrate this project&#x27;s background and scheduled jobs to Trigger.dev (v4 SDK), without risking the live site. Create a new github repo.
+      <details class="prompt"><summary>Show the prompt as pasted</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere">Migrate this project&#x27;s background and scheduled jobs to Trigger.dev (v4 SDK), without risking the live site. Create a new github repo.
 
 1. Plan first, change nothing yet.
    - List every job: cron functions, CI workflows that fetch or commit data, scripts run by hand, and pages that fetch from slow sources when a visitor loads them.
@@ -161,7 +194,7 @@ footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule
 
 Throughout:
 - Never print or commit secrets or database addresses. Quote values in .env files: connection strings often contain &amp;.
-- Tell me at each step what you verified and what you didn&#x27;t.</pre></div>
+- Tell me at each step what you verified and what you didn&#x27;t.</pre></details>
     </div></li>
     <li><div><q class="said">And yes, make it a slack agent.<span class="note">Sent while the agent was still working on the prompt above. It answered a question from two turns earlier.</span></q></div></li>
     <li><div><q class="said">New repo</q></div></li>
@@ -281,7 +314,7 @@ export default defineConfig({
   </table></div>
   <p>What I gave up: OpenBot's web app, its sandboxed browser and file tools, and its built-in memory.</p>
 
-  <h2>Feedback for Trigger.dev</h2>
+  <h2 id="feedback">Feedback for Trigger.dev</h2>
   <div class="tickets">
     <div class="ticket">
       <h3><span class="pill high">High</span> <code>needsApproval</code> is not turned into Slack buttons</h3>
@@ -351,7 +384,7 @@ export default defineConfig({
     <li><strong>This post was written before the first real run.</strong> The comparison table has an untested column.</li>
   </ul>
 
-  <h2>Do it on your own project</h2>
+  <h2 id="prompt">Do it on your own project</h2>
   <p>This is the colinslist prompt, revised with what this run taught us. It now starts by working out whether the project has jobs at all, and it has a second path for building a chat or Slack agent. Paste it into Claude Code (or another coding agent) at the root of your project. It plans first and stops for your go-ahead before changing anything.</p>
   <div class="promptbox">
     <button type="button" id="copy-prompt" class="copy">Copy prompt</button>
@@ -450,6 +483,7 @@ Throughout:
       setTimeout(() => { btn.textContent = "Copy prompt"; }, 2500);
     });
   </script>
-  <footer><a href="../">All posts</a> · Written with Claude Code from the session's own record: prompts, commands, errors and test results. Prices and plan limits are from trigger.dev/pricing on December 3, 2026.</footer>
+  <nav class="postnav" aria-label="Posts"><a href="../colin-chat-on-trigger/">← colin.chat</a><a href="../agentcamp-on-trigger/">AgentCamp →</a></nav>
+  <footer><a href="../">← All projects</a> · Written with Claude Code from the session's own record: prompts, commands, errors and test results. Prices and plan limits are from trigger.dev/pricing on December 3, 2026.</footer>
 </main>
 </html>

@@ -1,6 +1,6 @@
 # Trigger.dev build logs
 
-Build logs from moving real projects to Trigger.dev with a coding agent. Each post covers every step, the prompts used, what broke, and product feedback for the Trigger.dev team.
+Five real projects moved to Trigger.dev by a coding agent. The front page is a showcase of the projects, with a screenshot and use case for each, and a summary of the product feedback counted across all five. Each post covers every step, the prompts used, what broke, and product feedback for the Trigger.dev team.
 
 Read them at https://opencolin.github.io/trigger-blog/
 
@@ -15,7 +15,8 @@ Read them at https://opencolin.github.io/trigger-blog/
 ## Adding a post
 
 1. Make a folder named after the post, with the post as `index.html` inside it.
-2. Add it to the top of the list in the root `index.html` and to the list above.
+2. Add a project card to the root `index.html`, with a screenshot in `img/` (1400 px wide JPEG), and add it to the list above.
+   Update the post navigation (`topnav` and `postnav`) in the neighbouring posts, and the cross-project feedback table if the post adds to it.
 3. Before pushing, check the post has no secrets, database addresses, project IDs or private data.
 
 GitHub Pages publishes `main` as it is, with no build step.

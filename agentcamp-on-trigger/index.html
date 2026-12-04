@@ -93,9 +93,29 @@ blockquote { margin: .5rem 0 1rem; background: var(--surface); border: 1px solid
 blockquote p, blockquote li { max-width: none; margin: .35rem 0; }
 blockquote ol, blockquote ul { padding-left: 1.3rem; }
 main > ol > li, main > ul > li { margin: .35rem 0; }
+
+/* Navigation and project header */
+.topnav { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; font: 500 .85rem var(--f-body); margin-bottom: 1.8rem; padding-bottom: .7rem; border-bottom: 1px solid var(--rule); }
+.topnav a { text-decoration: none; }
+.topnav a:hover { text-decoration: underline; }
+figure.app { margin: 1.4rem 0; }
+figure.app > a { display: block; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; aspect-ratio: 16 / 9; }
+figure.app img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+figure.app figcaption { color: var(--muted); font-size: .9rem; margin-top: .5rem; max-width: 65ch; }
+.forteam { background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--accent); border-radius: 6px; padding: .9rem 1.1rem; margin: 1.4rem 0; }
+.forteam h2 { font: 600 .8rem var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 .4rem; }
+.forteam ol { margin: 0; padding-left: 1.2rem; }
+.forteam li { margin: .3rem 0; }
+.forteam p { margin: .5rem 0 0; font-size: .9rem; }
+details.prompt { margin: 1rem 0; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); }
+details.prompt summary { cursor: pointer; padding: .6rem .9rem; font-weight: 500; }
+details.prompt pre { margin: 0; border-radius: 0 0 6px 6px; }
+.postnav { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-top: 3rem; padding: 1rem 0; border-top: 1px solid var(--rule); font-weight: 500; }
+.postnav a { text-decoration: none; }
 </style>
 
 <main>
+  <nav class="topnav" aria-label="Site"><a href="../">← All projects</a><span>Project 5 of 5</span></nav>
   <div class="kicker">Build log · December 4, 2026</div>
   <h1>trigger.community on Trigger.dev: rebuilding AgentCamp</h1>
   <p class="lede">AgentCamp gives every visitor a real Linux machine in a browser tab: a desktop, a terminal, and a dozen coding agents already installed. Behind that tab is a surprising amount of choreography. A machine has to be claimed from a pool, restored from an image, bootstrapped, kept alive while someone is using it, paused when they wander off, archived if they asked us to keep it, and ended when its time is up.</p>
@@ -106,6 +126,19 @@ main > ol > li, main > ul > li { margin: .35rem 0; }
     <span>Trigger.dev SDK 4.9.1</span>
     <span>December 4, 2026</span>
   </div>
+  <figure class="app">
+    <a href="https://trigger.community"><img src="../img/agentcamp.jpg" alt="The trigger.community desktop at trigger.community, with the Welcome window open" width="1400" height="875"></a>
+    <figcaption><strong><a href="https://trigger.community">trigger.community</a></strong>: AgentCamp on Trigger.dev. Every visitor gets a real Linux machine in a browser tab, with coding agents installed, and can watch the runs that boot, keep and end it.</figcaption>
+  </figure>
+  <section class="forteam">
+    <h2>For the Trigger.dev team</h2>
+    <ol>
+      <li><strong>Name the common case when creating an API key.</strong> Nine presets, and none says "triggers tasks and mints browser read tokens". On a new project, the root-key banner and the Development environment added two more wrong turns.</li>
+      <li><strong>Say what queue time to expect.</strong> A boot run waited 6.6 s before a 5.7 s job, and warm starts are only documented for <code>chat.agent</code>.</li>
+      <li><strong>Let a task prove which run it is.</strong> Run and task ID claims in the OIDC token would let an app trust a callback without reading the run back.</li>
+    </ol>
+    <p><a href="#feedback">All feedback from this project</a> · <a href="../#feedback">Feedback across all five projects</a></p>
+  </section>
 
 <p>We built all of that by hand, as route handlers and a cron job on Vercel, calling our sandbox
 provider&#39;s SDK directly. It works. It also fails in ways we find out about too late. So we&#39;re
@@ -421,7 +454,7 @@ deleted, so you can see what we got wrong.</p>
 <p>Where it stands: boots and reaping on trigger.community run on Trigger.dev, and the tasks are
 at version <code>20261204.2</code>. Still to come: <code>chat.agent</code>, human-in-the-loop approval, and an
 answer on the queue wait.</p>
-<h2>Notes for the Trigger.dev team</h2>
+<h2 id="feedback">Notes for the Trigger.dev team</h2>
 <p>Most of this was smooth. What helped, and what didn&#39;t:</p>
 <p><strong>What worked well</strong></p>
 <ul>
@@ -505,6 +538,7 @@ an id that didn&#39;t exist yet, a terminal message that read like a command, an
 commits from staging part of a file another session was editing. None of those
 were Trigger.dev&#39;s doing.</p>
 
-  <footer><a href="../">All posts</a> · Written with Claude Code from the session's own record: prompts, commands, errors and run results. Keys, tokens, and account and project IDs are left out.</footer>
+  <nav class="postnav" aria-label="Posts"><a href="../bob-slack-agent-on-trigger/">← bob.chat</a><a href="../">All projects →</a></nav>
+  <footer><a href="../">← All projects</a> · Written with Claude Code from the session's own record: prompts, commands, errors and run results. Keys, tokens, and account and project IDs are left out.</footer>
 </main>
 </html>

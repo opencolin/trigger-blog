@@ -93,9 +93,29 @@ blockquote { margin: .5rem 0 1rem; background: var(--surface); border: 1px solid
 blockquote p, blockquote li { max-width: none; margin: .35rem 0; }
 blockquote ol, blockquote ul { padding-left: 1.3rem; }
 main > ol > li, main > ul > li { margin: .35rem 0; }
+
+/* Navigation and project header */
+.topnav { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; font: 500 .85rem var(--f-body); margin-bottom: 1.8rem; padding-bottom: .7rem; border-bottom: 1px solid var(--rule); }
+.topnav a { text-decoration: none; }
+.topnav a:hover { text-decoration: underline; }
+figure.app { margin: 1.4rem 0; }
+figure.app > a { display: block; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; aspect-ratio: 16 / 9; }
+figure.app img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+figure.app figcaption { color: var(--muted); font-size: .9rem; margin-top: .5rem; max-width: 65ch; }
+.forteam { background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--accent); border-radius: 6px; padding: .9rem 1.1rem; margin: 1.4rem 0; }
+.forteam h2 { font: 600 .8rem var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 .4rem; }
+.forteam ol { margin: 0; padding-left: 1.2rem; }
+.forteam li { margin: .3rem 0; }
+.forteam p { margin: .5rem 0 0; font-size: .9rem; }
+details.prompt { margin: 1rem 0; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); }
+details.prompt summary { cursor: pointer; padding: .6rem .9rem; font-weight: 500; }
+details.prompt pre { margin: 0; border-radius: 0 0 6px 6px; }
+.postnav { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-top: 3rem; padding: 1rem 0; border-top: 1px solid var(--rule); font-weight: 500; }
+.postnav a { text-decoration: none; }
 </style>
 
 <main>
+  <nav class="topnav" aria-label="Site"><a href="../">← All projects</a><span>Project 2 of 5</span></nav>
   <div class="kicker">Build log · December 4, 2026</div>
   <h1>buildweek.ai on Trigger.dev</h1>
   <p class="lede">The second migration, and a test of the prompt the first one produced. I moved the daily jobs behind <a href="https://buildweek.ai">buildweek.ai</a> from a GitHub Action that committed JSON files to Trigger.dev tasks that write Postgres. Every prompt I typed is quoted as typed, typos included. The pitfalls are written as product feedback for the Trigger.dev team, and the prompt at the end has this run's lessons folded in.</p>
@@ -106,6 +126,19 @@ main > ol > li, main > ul > li { margin: .35rem 0; }
     <span>Trigger.dev SDK 4.9.1</span>
     <span>December 3–4, 2026</span>
   </div>
+  <figure class="app">
+    <a href="https://buildweek.ai"><img src="../img/buildweek.jpg" alt="The buildweek.ai home page at buildweek.ai" width="1400" height="875"></a>
+    <figcaption><strong><a href="https://buildweek.ai">buildweek.ai</a></strong>: San Francisco Build Week: a daily newspaper-style front page of every hackathon, demo night and free lunch in the city, found each morning by an events agent.</figcaption>
+  </figure>
+  <section class="forteam">
+    <h2>For the Trigger.dev team</h2>
+    <ol>
+      <li><strong>Let the CLI start a run.</strong> It was the one step of the migration an agent couldn't do.</li>
+      <li><strong>Document the Python extension.</strong> The image's Python version had to be read from the Containerfile, and <code>runScript</code> passes the whole task environment, database address included, to Python.</li>
+      <li><strong>Close the gaps that fail quietly.</strong> No failed-deploy alert for new projects, and <code>syncEnvVars</code>'s record form is never secret.</li>
+    </ol>
+    <p><a href="#feedback">All feedback from this project</a> · <a href="../#feedback">Feedback across all five projects</a></p>
+  </section>
 
 <p>buildweek.ai is a static page on Vercel. Its data (Bay Area builder events, plus bounties, jobs and startup programs pulled from colinslist.org) was refreshed once a day by a GitHub Actions workflow that ran Python scripts and committed JSON files to <code>main</code>. Every commit redeployed the site.</p>
 <p>That worked, and it hid a bug for two weeks. This post is how we moved it to Trigger.dev (v4 SDK) without taking the site down, what got better, and everything that went wrong on the way.</p>
@@ -163,8 +196,8 @@ main > ol > li, main > ul > li { margin: .35rem 0; }
 </table></div>
 <p>One number that says why this was worth doing: the last 23 workflow runs were all green, and in at least the last one, one of the four event sources had crashed.</p>
 <h2>Step 1: Plan first, change nothing</h2>
-<p><strong>Prompt:</strong></p>
-<pre class="typed">Migrate the buildweek.ai project&#x27;s background and scheduled jobs to Trigger.dev (v4 SDK), without risking the live site. Follow these steps in order, and stop where a step says to.
+<p><strong>Prompt:</strong> the <a href="../colinslist-on-trigger/#prompt">colinslist prompt</a>, reworded for this project.</p>
+<details class="prompt"><summary>Show the prompt as pasted</summary><pre class="typed">Migrate the buildweek.ai project&#x27;s background and scheduled jobs to Trigger.dev (v4 SDK), without risking the live site. Follow these steps in order, and stop where a step says to.
 
 1. **Plan first; change nothing yet.**
    - List every job: cron functions (for example `crons` in `vercel.json`), GitHub Actions workflows that fetch or commit data, scripts run by hand (`scripts/`), and pages that fetch from slow sources when a visitor loads them.
@@ -210,7 +243,7 @@ main > ol > li, main > ul > li { margin: .35rem 0; }
 **Throughout:**
 - Never print or commit secrets or database addresses.
 - Quote values in `.env` files, because connection strings often contain `&amp;`.
-- At each step, say what you verified and what you didn&#x27;t.</pre>
+- At each step, say what you verified and what you didn&#x27;t.</pre></details>
 <p><strong>What came back.</strong> An inventory of eight things that could be called a job:</p>
 <ul>
 <li>One real daily job: the "daily agent" workflow. It reads eventhunt.ai, Luma calendars, aicollective.com, Tavily search and AIsa (X search and a model), and wrote <code>events.json</code>, <code>social.json</code> and <code>agent.json</code>. It took 3.5 to 8 minutes.</li>
@@ -374,7 +407,7 @@ main > ol > li, main > ul > li { margin: .35rem 0; }
 <p><strong>How to undo it.</strong> Quick: set one Vercel variable (<code>BUILDWEEK_DATA_FROM=file</code>) and redeploy; the site serves the last committed copies. Full: revert the merge commit, which restores the files and the committing workflow, then set the task login back to the shadow one and redeploy.</p>
 <h2>Step 7: Alerts</h2>
 <p>Dashboard → Alerts (Production) → ⋮ → Channels → Add channel. Then New alert → Runs → "Any run failing". Because the compare task fails on stale or drifting data, that one alert covers a crash, a stall and a divergence.</p>
-<h2>Pitfalls, confusion, errors and mistakes</h2>
+<h2 id="feedback">Pitfalls, confusion, errors and mistakes</h2>
 <h3>Feedback for Trigger.dev</h3>
 <ol>
 <li><strong>The CLI can't start a run.</strong> Every test needed a human to click in the dashboard. For an agent-driven migration this is the one step that can't be automated, and it is where the work stopped and waited.</li>
@@ -427,7 +460,7 @@ main > ol > li, main > ul > li { margin: .35rem 0; }
 <li>The alert is Colin's to create.</li>
 <li>The file fallback on Vercel has been tested locally but not exercised in production, because the database has always answered.</li>
 </ul>
-<h2>A prompt you can reuse</h2>
+<h2 id="prompt">A prompt you can reuse</h2>
 <p>This is the original prompt with the lessons above folded in. Replace the bracketed parts.</p>
 <div class="promptbox"><button class="copy" id="copy-prompt" type="button">Copy prompt</button><pre id="migration-prompt">Migrate [PROJECT]&#x27;s background and scheduled jobs to Trigger.dev (v4 SDK), without risking the live site.
 Work in order and stop where a step says to. Start each reply at a stop with: the repo and branch you
@@ -516,6 +549,7 @@ Throughout:
       setTimeout(() => { btn.textContent = "Copy prompt"; }, 2500);
     });
   </script>
-  <footer><a href="../">All posts</a> · Written with Claude Code from the session's own record: prompts, commands, errors and run results. The project ref and local paths are left out.</footer>
+  <nav class="postnav" aria-label="Posts"><a href="../colinslist-on-trigger/">← colinslist.org</a><a href="../colin-chat-on-trigger/">colin.chat →</a></nav>
+  <footer><a href="../">← All projects</a> · Written with Claude Code from the session's own record: prompts, commands, errors and run results. The project ref and local paths are left out.</footer>
 </main>
 </html>

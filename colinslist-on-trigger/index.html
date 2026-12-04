@@ -86,9 +86,29 @@ footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule
   .prompts li { grid-template-columns: 1fr; gap: .15rem; }
   ol.steps > li { grid-template-columns: 1.6rem 1fr; gap: .6rem; }
 }
+
+/* Navigation and project header */
+.topnav { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; font: 500 .85rem var(--f-body); margin-bottom: 1.8rem; padding-bottom: .7rem; border-bottom: 1px solid var(--rule); }
+.topnav a { text-decoration: none; }
+.topnav a:hover { text-decoration: underline; }
+figure.app { margin: 1.4rem 0; }
+figure.app > a { display: block; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; aspect-ratio: 16 / 9; }
+figure.app img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+figure.app figcaption { color: var(--muted); font-size: .9rem; margin-top: .5rem; max-width: 65ch; }
+.forteam { background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--accent); border-radius: 6px; padding: .9rem 1.1rem; margin: 1.4rem 0; }
+.forteam h2 { font: 600 .8rem var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 .4rem; }
+.forteam ol { margin: 0; padding-left: 1.2rem; }
+.forteam li { margin: .3rem 0; }
+.forteam p { margin: .5rem 0 0; font-size: .9rem; }
+details.prompt { margin: 1rem 0; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); }
+details.prompt summary { cursor: pointer; padding: .6rem .9rem; font-weight: 500; }
+details.prompt pre { margin: 0; border-radius: 0 0 6px 6px; }
+.postnav { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-top: 3rem; padding: 1rem 0; border-top: 1px solid var(--rule); font-weight: 500; }
+.postnav a { text-decoration: none; }
 </style>
 
 <main>
+  <nav class="topnav" aria-label="Site"><a href="../">← All projects</a><span>Project 1 of 5</span></nav>
   <div class="kicker">Build log · December 3, 2026</div>
   <h1>colinslist.org on Trigger.dev</h1>
   <p class="lede">I moved the daily content jobs behind <a href="https://colinslist.org">colinslist.org</a> to Trigger.dev in under two hours, working with Claude Code. First the new version ran beside the live site on its own copy of the data. Then it took over the live site, and the old jobs kept running on a copy, so the two are still compared every day. This is every step we took, with the prompts I typed at each one, and everything that went wrong, written up as feedback for the Trigger.dev team.</p>
@@ -99,6 +119,19 @@ footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule
     <span>Trigger.dev SDK 4.9.1</span>
     <span>Elapsed: 8:09 PM → 10:03 PM PT</span>
   </div>
+  <figure class="app">
+    <a href="https://colinslist.org"><img src="../img/colinslist.jpg" alt="The colinslist home page at colinslist.org" width="1400" height="875"></a>
+    <figcaption><strong><a href="https://colinslist.org">colinslist.org</a></strong>: A directory of the Bay Area tech scene: about 37,000 listings of companies, investors, founders, jobs, events and tools, kept fresh by daily jobs.</figcaption>
+  </figure>
+  <section class="forteam">
+    <h2>For the Trigger.dev team</h2>
+    <ol>
+      <li><strong>Let the CLI start a run.</strong> The agent deployed on its own, then had to wait for me to click Test before it could verify anything.</li>
+      <li><strong>Show what <code>syncEnvVars</code> will upload and overwrite.</strong> It nearly uploaded a personal GitHub token from the shell.</li>
+      <li><strong>Make the Test page obvious for scheduled tasks.</strong> The placeholder payload made me think I'd done it wrong.</li>
+    </ol>
+    <p><a href="#feedback">All feedback from this project</a> · <a href="../#feedback">Feedback across all five projects</a></p>
+  </section>
 
   <h2>Why move at all</h2>
   <p>colinslist is a directory of the Bay Area tech scene: about 37,000 listings of companies, investors, founders, jobs, events and tools. Its content was kept fresh by jobs spread across three systems, none of which told me when something broke:</p>
@@ -228,46 +261,46 @@ compare-v1-v2        0 13 * * *    v1 vs v2 report, saved daily</code></pre>
   </ul>
   <p>One alert in the dashboard, for failed task runs and failed deploys, then covers all four tasks. Creating the alert was a dashboard-only step.</p>
 
-  <h2>Feedback for Trigger.dev</h2>
-  <p>Ordered by how much each one cost us. Most are about an AI agent doing the work while a person clicks the dashboard, which I expect will be a common way people set up Trigger.dev.</p>
+  <h2 id="feedback">Feedback for Trigger.dev</h2>
+  <p>Ordered by how much each one cost us, most first. Most are about an AI agent doing the work while a person clicks the dashboard, which I expect will be a common way people set up Trigger.dev.</p>
   <div class="tickets">
     <div class="ticket">
-      <h3><span class="pill high">Blocker</span>An agent can deploy, but can't run or check a task</h3>
-      <p>After deploying, the agent wanted to trigger <code>compare-v1-v2</code> once and read the result. The CLI has no command to start a run or read one. The only way was the REST API with an environment secret key, which meant pulling the token the CLI had saved in <code>~/.config/trigger/config.json</code>. Claude Code's own safety check blocked reading another tool's stored token, correctly. So I had to click Test and send screenshots, and the agent read the database to see whether it worked.</p>
-      <p class="ask"><strong>Ask:</strong> <code>trigger.dev run &lt;task&gt; --env prod --wait</code> and <code>trigger.dev runs get &lt;id&gt;</code>, authenticated by the existing CLI login, printing status and output. That closes the deploy → verify loop for agents without anyone handling keys.</p>
+      <h3><span class="pill high">High</span>An agent can deploy, but can't run or check a task</h3>
+      <p>After deploying, the agent wanted to trigger <code>compare-v1-v2</code> once and read the result. The CLI has no command to start a run. (It can read runs, with <code>runs list</code> and <code>runs get</code>, which we only found during the <a href="../colin-chat-on-trigger/">colin.chat migration</a>.) The only way was the REST API with an environment secret key, which meant pulling the token the CLI had saved in <code>~/.config/trigger/config.json</code>. Claude Code's own safety check blocked reading another tool's stored token, correctly. So I had to click Test and send screenshots, and the agent read the database to see whether it worked.</p>
+      <p class="ask"><strong>Ask:</strong> <code>trigger.dev trigger &lt;task&gt; --env prod --wait</code>, authenticated by the existing CLI login, printing status and output. That closes the deploy → verify loop for agents without anyone handling keys.</p>
     </div>
     <div class="ticket">
-      <h3><span class="pill high">Blocker</span>Creating the project needs a human</h3>
+      <h3><span class="pill low">Low</span>Creating the project needs a human</h3>
       <p>Expected, since it creates an account. But the agent didn't know the CLI was already logged in, so it asked me to create the project and paste the ref. It found out later with <code>whoami</code>.</p>
       <p class="ask"><strong>Ask:</strong> <code>trigger.dev init --create-project &lt;name&gt;</code> when the CLI is already logged in, and have <code>deploy</code> offer to create the project when the config's ref doesn't exist.</p>
     </div>
     <div class="ticket">
-      <h3><span class="pill mid">Security</span>syncEnvVars makes it easy to upload the wrong secret</h3>
+      <h3><span class="pill mid">Medium</span>syncEnvVars makes it easy to upload the wrong secret</h3>
       <p>We first used <code>syncEnvVars</code> to upload the database address and <code>GITHUB_TOKEN</code> from the deploying shell. A security review flagged that whatever token happens to be in that shell gets uploaded, possibly a personal token with far wider access, and it silently overwrites the value set in the dashboard. We narrowed it to the one database login and moved <code>GITHUB_TOKEN</code> to the dashboard.</p>
       <p class="ask"><strong>Ask:</strong> show which variables a deploy will sync and whether each would overwrite a dashboard value, and warn when a value looks like a personal access token.</p>
     </div>
     <div class="ticket">
-      <h3><span class="pill mid">Security</span>A secret was visible while I pasted it</h3>
+      <h3><span class="pill mid">Medium</span>A secret was visible while I pasted it</h3>
       <p>The new variable form had Reveal switched on while I pasted a GitHub token, so the token showed in plain text on screen, even though the field was marked Secret.</p>
       <p class="ask"><strong>Ask:</strong> default Reveal to off when the value type is Secret.</p>
     </div>
     <div class="ticket">
-      <h3><span class="pill mid">Confusing</span>The test payload looks like something I had to fill in</h3>
+      <h3><span class="pill mid">Medium</span>The test payload looks like something I had to fill in</h3>
       <p>The Test page pre-fills a schedule payload with <code>"scheduleId": "sched_1234"</code> and <code>"type": "IMPERATIVE"</code>. My first question after a successful run was "did i do it right?", because it looked like I'd left placeholder values.</p>
       <p class="ask"><strong>Ask:</strong> for scheduled tasks, label it "Run now as if scheduled", or hide the payload behind an Advanced toggle.</p>
     </div>
     <div class="ticket">
-      <h3><span class="pill low">Navigation</span>I couldn't find the task or the variables</h3>
+      <h3><span class="pill low">Low</span>I couldn't find the task or the variables</h3>
       <p>I asked "where do i find refresh-data-files" and how to add a variable. Environment Variables sits below the fold in the sidebar, under Observability, and a task can be tested from two places (Tasks, or the Test page) that don't obviously connect.</p>
       <p class="ask"><strong>Ask:</strong> a Run button on each row of the Tasks list, and Environment Variables in the top group of the sidebar.</p>
     </div>
     <div class="ticket">
-      <h3><span class="pill low">Noise</span>"Needs attention 3" for a production-only setup</h3>
+      <h3><span class="pill low">Low</span>"Needs attention 3" for a production-only setup</h3>
       <p>All three variables showed as needing attention because they only exist in Production. For a project that only deploys to Production, that's expected, but it reads as a problem.</p>
       <p class="ask"><strong>Ask:</strong> only flag a variable missing from an environment that has deploys.</p>
     </div>
     <div class="ticket">
-      <h3><span class="pill low">Noise</span>Unexplained variable and build warnings</h3>
+      <h3><span class="pill low">Low</span>Unexplained variable and build warnings</h3>
       <p><code>PYTHON_BIN_PATH</code> appeared in my variables after the first deploy, with no note that the Python extension added it. The deploy log ended with three <code>UndefinedVar</code> Docker warnings (<code>$SSL_CERT_FILE</code>, <code>$REQUESTS_CA_BUNDLE</code>, <code>$PIP_CERT</code>), which look like my mistake but come from the generated Dockerfile.</p>
       <p class="ask"><strong>Ask:</strong> mark system-added variables as such, and silence warnings from the platform's own Dockerfile.</p>
     </div>
@@ -295,7 +328,7 @@ compare-v1-v2        0 13 * * *    v1 vs v2 report, saved daily</code></pre>
     <li><strong>An open question:</strong> the Trigger.dev run saved 1,262 open source projects, 15 fewer than the local run an hour earlier. Not explained yet; tomorrow's comparison will show if it persists.</li>
   </ul>
 
-  <h2>Do it on your own project</h2>
+  <h2 id="prompt">Do it on your own project</h2>
   <p>This prompt carries everything above, including the mistakes, so your agent can skip them. Paste it into Claude Code (or another coding agent) at the root of your project. It plans first and stops for your go-ahead before changing anything.</p>
   <div class="promptbox">
     <button type="button" id="copy-prompt" class="copy">Copy prompt</button>
@@ -347,7 +380,7 @@ Throughout:
 - Never print or commit secrets or database addresses. Quote values in .env files: connection strings often contain &amp;.
 - Tell me at each step what you verified and what you didn't.</pre>
   </div>
-  <p>I'm trying it on another project next and will update this post with what breaks.</p>
+  <p>I then tried this prompt on three more projects, and each post ends with the version it produced. The newest is in the <a href="../colin-chat-on-trigger/#prompt">colin.chat post</a>.</p>
 
   <h2>What's next</h2>
   <ul class="plain">
@@ -364,6 +397,7 @@ Throughout:
       setTimeout(() => { btn.textContent = "Copy prompt"; }, 2500);
     });
   </script>
-  <footer><a href="../">All posts</a> · Written with Claude Code from the session's own record: prompts, commands, errors and run results. Times are Pacific; run times are from the Trigger.dev dashboard and the v2 database.</footer>
+  <nav class="postnav" aria-label="Posts"><a href="../">← All projects</a><a href="../buildweek-on-trigger/">buildweek.ai →</a></nav>
+  <footer><a href="../">← All projects</a> · Written with Claude Code from the session's own record: prompts, commands, errors and run results. Times are Pacific; run times are from the Trigger.dev dashboard and the v2 database.</footer>
 </main>
 </html>

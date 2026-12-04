@@ -93,9 +93,29 @@ blockquote { margin: .5rem 0 1rem; background: var(--surface); border: 1px solid
 blockquote p, blockquote li { max-width: none; margin: .35rem 0; }
 blockquote ol, blockquote ul { padding-left: 1.3rem; }
 main > ol > li, main > ul > li { margin: .35rem 0; }
+
+/* Navigation and project header */
+.topnav { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; font: 500 .85rem var(--f-body); margin-bottom: 1.8rem; padding-bottom: .7rem; border-bottom: 1px solid var(--rule); }
+.topnav a { text-decoration: none; }
+.topnav a:hover { text-decoration: underline; }
+figure.app { margin: 1.4rem 0; }
+figure.app > a { display: block; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; aspect-ratio: 16 / 9; }
+figure.app img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+figure.app figcaption { color: var(--muted); font-size: .9rem; margin-top: .5rem; max-width: 65ch; }
+.forteam { background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--accent); border-radius: 6px; padding: .9rem 1.1rem; margin: 1.4rem 0; }
+.forteam h2 { font: 600 .8rem var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 .4rem; }
+.forteam ol { margin: 0; padding-left: 1.2rem; }
+.forteam li { margin: .3rem 0; }
+.forteam p { margin: .5rem 0 0; font-size: .9rem; }
+details.prompt { margin: 1rem 0; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); }
+details.prompt summary { cursor: pointer; padding: .6rem .9rem; font-weight: 500; }
+details.prompt pre { margin: 0; border-radius: 0 0 6px 6px; }
+.postnav { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-top: 3rem; padding: 1rem 0; border-top: 1px solid var(--rule); font-weight: 500; }
+.postnav a { text-decoration: none; }
 </style>
 
 <main>
+  <nav class="topnav" aria-label="Site"><a href="../">← All projects</a><span>Project 3 of 5</span></nav>
   <div class="kicker">Build log · December 4, 2026</div>
   <h1>colin.chat on Trigger.dev, and the database that reset on every deploy</h1>
   <p class="lede">The third migration with the same prompt. colin.chat is a Boardy-style AI connector: a chat page plus background jobs that email people. Moving its jobs to Trigger.dev turned up something worse than a flaky cron: production had no stable database at all. Every prompt I gave the agent is below, word for word, with every pitfall, wrong turn and mistake, written up as product feedback for the Trigger.dev team.</p>
@@ -106,6 +126,19 @@ main > ol > li, main > ul > li { margin: .35rem 0; }
     <span>Trigger.dev SDK 4.9.1</span>
     <span>December 3–4, 2026, about two hours</span>
   </div>
+  <figure class="app">
+    <a href="https://colin.chat"><img src="../img/colin-chat.jpg" alt="The colin.chat home page at colin.chat" width="1400" height="875"></a>
+    <figcaption><strong><a href="https://colin.chat">colin.chat</a></strong>: An AI connector: a two-minute chat about what you're building, then an email intro to the right person from my events once both of you say yes.</figcaption>
+  </figure>
+  <section class="forteam">
+    <h2>For the Trigger.dev team</h2>
+    <ol>
+      <li><strong>Let the CLI start a run.</strong> <code>runs list</code> and <code>runs get</code> were great for checking; there's no way to start one.</li>
+      <li><strong>Fix the alert defaults.</strong> Ask Trigger drafted a "&gt; 50 failed runs" alert that would never fire, and new projects can't alert on a failed deploy.</li>
+      <li><strong>Say what a deploy did.</strong> End it with the tasks, schedules (and next run time) and synced variables, and let schedules be deployed switched off.</li>
+    </ol>
+    <p><a href="#feedback">All feedback from this project</a> · <a href="../#feedback">Feedback across all five projects</a></p>
+  </section>
 
 <div class="callout"><p><strong>Where it stands:</strong> steps 1–5 are done and verified. Step 7 (alerts) is half done: the failed-runs alert exists but needed its threshold fixed, and Trigger.dev can't alert on failed deploys for new projects. Step 6, the switchover, hasn't happened. The code is on a branch, not yet merged.</p></div>
 
@@ -156,8 +189,8 @@ main > ol > li, main > ul > li { margin: .35rem 0; }
 </ol>
 
 <h2>Step 1: Plan first, change nothing</h2>
-<p>The brief, as I pasted it:</p>
-<pre class="typed">Migrate this project&#x27;s background and scheduled jobs to Trigger.dev (v4 SDK), without risking the live site. Follow these steps in order, and stop where a step says to.
+<p>The brief I pasted was the same one used for <a href="../buildweek-on-trigger/">buildweek.ai</a>, with "the buildweek.ai project" changed to "this project".</p>
+<details class="prompt"><summary>Show the brief as pasted</summary><pre class="typed">Migrate this project&#x27;s background and scheduled jobs to Trigger.dev (v4 SDK), without risking the live site. Follow these steps in order, and stop where a step says to.
 
 1. **Plan first; change nothing yet.**
    - List every job: cron functions (for example `crons` in `vercel.json`), GitHub Actions workflows that fetch or commit data, scripts run by hand (`scripts/`), and pages that fetch from slow sources when a visitor loads them.
@@ -203,7 +236,7 @@ main > ol > li, main > ul > li { margin: .35rem 0; }
 **Throughout:**
 - Never print or commit secrets or database addresses.
 - Quote values in `.env` files, because connection strings often contain `&amp;`.
-- At each step, say what you verified and what you didn&#x27;t.</pre>
+- At each step, say what you verified and what you didn&#x27;t.</pre></details>
 <p>The session that relayed it added some background: the folder it was running in was the event-leads repo, and two other repos had been worked on that day. "This project" was ambiguous, and the brief said to ask if so.</p>
 <p><strong>What happened.</strong> The agent started in the leads repo, found no crons, no workflows and no schedulers, and stopped to ask instead of planning. It listed where the brief's kinds of jobs actually lived: a GitHub Action in colinslist, Vercel crons in colin-ai, and a GitHub Action in a third repo. I answered with prompt 2.</p>
 <p>For colin-ai, the agent read the cron routes, the job functions and the last day of Vercel runtime logs (every <code>/cron/offers</code> call returned 200, every 15 minutes). The plan it showed me:</p>
@@ -283,7 +316,7 @@ main > ol > li, main > ul > li { margin: .35rem 0; }
 <p>Alerts are under <strong>Observability</strong> in the sidebar, per environment. I created one with Ask Trigger, the dashboard's assistant. It came out as "Failed runs above 50 on all runs": more than 50 failed runs in 10 minutes. For jobs that run a few times a day that never fires, even though its counter already showed my test failure (1 / 50). The fix is to edit the threshold to more than 0.</p>
 <p>There's no way to alert on a failed deploy in a new project. The docs list "Deployment failure" only as a legacy alert, with its replacement "Coming soon".</p>
 
-<h2>Pitfalls, confusion, errors and mistakes</h2>
+<h2 id="feedback">Pitfalls, confusion, errors and mistakes</h2>
 <h3>Feedback for Trigger.dev</h3>
 <div class="tickets">
   <div class="ticket"><h3><span class="pill high">High</span> The CLI can't start a run</h3>
@@ -295,16 +328,16 @@ main > ol > li, main > ul > li { margin: .35rem 0; }
   <div class="ticket"><h3><span class="pill high">High</span> No failed-deploy alert for new projects</h3>
     <p>The docs list "Deployment failure" as a legacy alert with "Coming soon" for its replacement, and say legacy alerts only appear if you already have them. A brand-new project can't be told its deploy failed, except by watching the terminal. The agent misread this at first and told me to create one.</p>
     <p class="ask"><strong>Ask:</strong> a deploy-failure alert in the new system. Until then, one sentence on the Alerts page: "Deploy failures can't be alerted on yet."</p></div>
-  <div class="ticket"><h3><span class="pill mid">Mid</span> Where is Alerts?</h3>
+  <div class="ticket"><h3><span class="pill mid">Medium</span> Where is Alerts?</h3>
     <p>The docs say "the Alerts page in the dashboard" but not where. It's under Observability, which my sidebar had scrolled past. My prompt 20 was literally "where is the alert?". The agent couldn't answer from the docs either and guessed.</p>
     <p class="ask"><strong>Ask:</strong> name the sidebar section in the docs, and print a link to Alerts at the end of the first deploy, next to the Test link.</p></div>
-  <div class="ticket"><h3><span class="pill mid">Mid</span> The deploy log has no summary</h3>
+  <div class="ticket"><h3><span class="pill mid">Medium</span> The deploy log has no summary</h3>
     <p>The deploy prints hundreds of Docker layer lines, then "Deployment completed successfully" and a Test link. It doesn't say which tasks it found, which schedules it created or changed, or which variables <code>syncEnvVars</code> set. The agent kept only the tail of the log and couldn't tell me whether the one synced variable had arrived. I had to check by hand.</p>
     <p class="ask"><strong>Ask:</strong> a closing summary: tasks, schedules (with the next run time), and synced variable names.</p></div>
-  <div class="ticket"><h3><span class="pill mid">Mid</span> Schedules go live the moment you deploy</h3>
+  <div class="ticket"><h3><span class="pill mid">Medium</span> Schedules go live the moment you deploy</h3>
     <p>For "build it beside the old one" you want to deploy, test by hand, then turn schedules on. Declarative schedules can't be disabled in the dashboard, so the agent worked out when each would first fire (8:14 the next morning) and relied on the login check to refuse anything early.</p>
     <p class="ask"><strong>Ask:</strong> <code>active: false</code> on <code>schedules.task</code>, or <code>deploy --schedules=off</code>.</p></div>
-  <div class="ticket"><h3><span class="pill mid">Mid</span> <code>python.runScript</code> behaviour is only in the source</h3>
+  <div class="ticket"><h3><span class="pill mid">Medium</span> <code>python.runScript</code> behaviour is only in the source</h3>
     <p>The docs don't say a non-zero exit throws. It does, with the script's stdout and stderr in the error, which the agent found by reading the package. That's the right behaviour, but it means anything a script prints on failure ends up in the run's error and logs, so print carefully. It's also not stated that <code>scripts</code> globs copy any file, not just <code>.py</code>; we needed config folders too, and it worked.</p>
     <p class="ask"><strong>Ask:</strong> document both, and the image's Python version.</p></div>
   <div class="ticket"><h3><span class="pill low">Low</span> Smaller things</h3>
@@ -355,7 +388,7 @@ main > ol > li, main > ul > li { margin: .35rem 0; }
   <li>Give preview deploys their own database, and delete the 38 old per-deploy copies.</li>
 </ul>
 
-<h2>A prompt you can reuse</h2>
+<h2 id="prompt">A prompt you can reuse</h2>
 <p>The brief from Step 1, rewritten with everything this run taught: find the real live data first and prove it persists; check the job does anything in production; jobs that send email never send from the copy; the alert threshold; no deploy alerts; and screenshots before UI directions. It's also at <a href="migration-prompt.txt">migration-prompt.txt</a> if you'd rather fetch it.</p>
 <div class="promptbox"><button class="copy" id="copy-prompt" type="button">Copy prompt</button><pre id="migration-prompt">Migrate [PROJECT]&#x27;s background and scheduled jobs to Trigger.dev (v4 SDK), without risking the live site.
 Follow these steps in order, and stop where a step says to. I may be on my phone: put every question and its
@@ -456,6 +489,7 @@ Throughout:
       setTimeout(() => { btn.textContent = "Copy prompt"; }, 2500);
     });
   </script>
-  <footer><a href="../">All posts</a> · Written with Claude Code from the session's own record: prompts, commands, errors and run results. Tokens, database addresses, account and project IDs, and the sponsor companies' names are left out.</footer>
+  <nav class="postnav" aria-label="Posts"><a href="../buildweek-on-trigger/">← buildweek.ai</a><a href="../bob-slack-agent-on-trigger/">bob.chat →</a></nav>
+  <footer><a href="../">← All projects</a> · Written with Claude Code from the session's own record: prompts, commands, errors and run results. Tokens, database addresses, account and project IDs, and the sponsor companies' names are left out.</footer>
 </main>
 </html>
