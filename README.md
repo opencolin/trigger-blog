@@ -1,12 +1,12 @@
 # The Build Log
 
-My personal projects built on or moved to Trigger.dev, mostly with a coding agent. This is an unofficial personal site: it isn't the Trigger.dev blog and isn't affiliated with or endorsed by Trigger.dev. The front page is a showcase of the projects, with a screenshot and use case for each, and the migration prompt with a copy button. The launch post, [What seven projects on Trigger.dev taught us](what-we-learned/), sums up the lessons, how the prompt grew, and the product feedback counted across projects. Each post covers every step, the prompts used, what broke, and product feedback for the Trigger.dev team.
+My personal projects built on or moved to Trigger.dev, mostly with a coding agent. This is an unofficial personal site: it isn't the Trigger.dev blog and isn't affiliated with or endorsed by Trigger.dev. The front page is a showcase of the projects, with a screenshot and use case for each, and the migration prompt with a copy button. The launch post, [What I learned building on Trigger.dev](what-i-learned/), sums up the lessons, how the prompt grew, and the product feedback counted across projects. Each post covers every step, the prompts used, what broke, and product feedback for the Trigger.dev team.
 
 Read them at https://trigger.blog/ (the old address, https://opencolin.github.io/trigger-blog/, redirects there).
 
 ## Posts
 
-- [What seven projects on Trigger.dev taught us](what-we-learned/): the launch post: what the site is, a line on each project, the migration prompt and how it grew, lessons learned, and the feedback table (December 4, 2026)
+- [What I learned building on Trigger.dev](what-i-learned/): the launch post: what the site is, a line on each project, the migration prompt and how it grew, lessons learned, and the feedback table (December 4, 2026)
 - [wassup.dog: OpenInstinct, rebuilt on Trigger.dev](openinstinct-on-trigger/): rebuilding an open source iMessage agent (OpenInstinct) with a cloud browser and approvals on waitpoint tokens, with a migration prompt for agents (December 4, 2026)
 - [freecreditguy on Trigger.dev: the migration prompt on a site with no jobs](freecreditguy-on-trigger/): two tasks for a company intake form, a least-privilege database login, eight rounds of security review, and a revised migration prompt; built and tested, not yet deployed (December 4, 2026)
 - [trigger.community on Trigger.dev: rebuilding AgentCamp](agentcamp-on-trigger/): a browser-based Linux machine's boot, keep-alive and cleanup moved to Trigger.dev tasks that call back to the app, so no task holds a secret (December 4, 2026)
@@ -19,7 +19,7 @@ Read them at https://trigger.blog/ (the old address, https://opencolin.github.io
 
 1. Make a folder named after the post, with the post as `index.html` inside it.
 2. Add a project card to the root `index.html`, with a screenshot in `img/` (1400 px wide JPEG), and add it to the list above.
-   Link it from the previous post's `postnav`, and in the cross-project feedback table in `what-we-learned/index.html` add a square for it to every row and update the "N of M" counts.
+   Link it from the previous post's `postnav`, and in the cross-project feedback table in `what-i-learned/index.html` add a square for it to every row and update the "N of M" counts.
 3. Add a line for it to "The projects, in a line each" in the launch post, and a bullet to "How it grew" if it changed the prompt. If it changes the general prompt, update `migration-prompt.txt` and the copies in the root `index.html` and the launch post.
 4. Before pushing, check the post has no secrets, database addresses, project IDs or private data.
 
