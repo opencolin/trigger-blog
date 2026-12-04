@@ -2,7 +2,7 @@
 
 Five real projects moved to Trigger.dev by a coding agent. The front page is a showcase of the projects, with a screenshot and use case for each, and a summary of the product feedback counted across all five. Each post covers every step, the prompts used, what broke, and product feedback for the Trigger.dev team.
 
-Read them at https://opencolin.github.io/trigger-blog/
+Read them at https://trigger.blog/ (the old address, https://opencolin.github.io/trigger-blog/, redirects there).
 
 ## Posts
 
@@ -19,4 +19,4 @@ Read them at https://opencolin.github.io/trigger-blog/
    Update the post navigation (`topnav` and `postnav`) in the neighbouring posts, and the cross-project feedback table if the post adds to it.
 3. Before pushing, check the post has no secrets, database addresses, project IDs or private data.
 
-GitHub Pages publishes `main` as it is, with no build step.
+GitHub Pages publishes `main` as it is, with no build step, at trigger.blog. The `CNAME` file holds the domain; its DNS is in Vercel (the `dablclub` team), pointing at GitHub Pages. Keep `CNAME` in the repo.
