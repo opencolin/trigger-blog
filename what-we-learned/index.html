@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>What seven projects on Trigger.dev taught us</title>
+<meta name="description" content="The launch post for Colin's projects on Trigger.dev: what the site is, a line on each project, the migration prompt and how it grew, lessons learned, and product feedback for the Trigger.dev team. Unofficial.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,600&display=swap">
+<style>
+:root {
+  --bg: #f6f7f5; --surface: #ffffff; --fg: #1b2420; --muted: #5d6a64; --rule: #d9dfdb; --accent: #1f6f5c; --accent-soft: #e2efe9;
+  --warn: #9a5b12; --warn-soft: #f6ecdc; --bad: #a33a2f; --bad-soft: #f6e3e0;
+  --f-display: "Fraunces", Georgia, serif;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121815; --surface: #19211d; --fg: #e3e9e5; --muted: #98a59f; --rule: #2c3732; --accent: #6cc4a8; --accent-soft: #1d3029;
+  --warn: #e0a95c; --warn-soft: #33281a; --bad: #ef8a7e; --bad-soft: #3a2220; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #121815; --surface: #19211d; --fg: #e3e9e5; --muted: #98a59f; --rule: #2c3732; --accent: #6cc4a8; --accent-soft: #1d3029;
+  --warn: #e0a95c; --warn-soft: #33281a; --bad: #ef8a7e; --bad-soft: #3a2220; color-scheme: dark }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 16px/1.65 var(--f-body); margin: 0; }
+main { max-width: 64rem; margin: 0 auto; padding-block: 3rem 5rem;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.kicker { font: 500 .78rem var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h1 { font: 600 clamp(2rem, 6vw, 3rem)/1.1 var(--f-display); margin: .4rem 0 1rem; letter-spacing: -.01em; text-wrap: balance; max-width: 22ch; }
+h2 { font: 600 1.6rem/1.25 var(--f-display); margin: 3.5rem 0 .6rem; text-wrap: balance; }
+p { max-width: 65ch; }
+.lede { font-size: 1.12rem; }
+a { color: var(--accent); }
+code { font-family: var(--f-mono); font-size: .88em; }
+
+.unofficial { background: var(--warn-soft); color: var(--fg); border-radius: 6px; padding: .6rem .9rem; margin: 0 0 1.6rem; font-size: .9rem; max-width: none; }
+.unofficial strong { color: var(--warn); }
+.stats { display: flex; flex-wrap: wrap; gap: .5rem 2rem; margin: 1.6rem 0 0; padding: .8rem 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); color: var(--muted); font-size: .9rem; }
+.stats b { color: var(--fg); font: 600 1.05rem var(--f-mono); margin-right: .3rem; }
+
+.projects { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 28rem), 1fr)); gap: 1.4rem; margin-top: 1.4rem; }
+.project { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
+.project .shot { display: block; aspect-ratio: 16 / 10; overflow: hidden; border-bottom: 1px solid var(--rule); background: var(--rule); }
+.project .shot img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+.project .body { padding: 1rem 1.1rem 1.2rem; display: flex; flex-direction: column; gap: .55rem; flex: 1; }
+.project h3 { font: 600 1.35rem/1.2 var(--f-display); margin: 0; display: flex; justify-content: space-between; align-items: baseline; gap: .8rem; flex-wrap: wrap; }
+.project h3 a { color: var(--fg); text-decoration: none; }
+.project h3 a:hover { color: var(--accent); }
+.project .site { font: .8rem var(--f-mono); font-weight: 400; }
+.project p { margin: 0; }
+.project dl { margin: .2rem 0 0; display: grid; grid-template-columns: 7.5rem 1fr; gap: .35rem .8rem; font-size: .92rem; }
+.project dt { color: var(--muted); font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; padding-top: .15rem; }
+.project dd { margin: 0; min-width: 0; }
+.status { display: inline-block; font: 500 .7rem var(--f-mono); letter-spacing: .06em; text-transform: uppercase; padding: .15rem .45rem; border-radius: 3px; }
+.status.live { background: var(--accent-soft); color: var(--accent); }
+.status.part { background: var(--warn-soft); color: var(--warn); }
+.project .actions { margin-top: auto; padding-top: .8rem; display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.2rem; }
+.project .visit { background: var(--accent); color: var(--bg); text-decoration: none; font-weight: 500; padding: .45rem .85rem; border-radius: 5px; }
+.project .visit:hover { filter: brightness(1.1); }
+.project .visit:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+.project .read { font-weight: 500; }
+
+.tablewrap { overflow-x: auto; margin: 1rem 0; }
+table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+th, td { text-align: left; padding: .55rem .6rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-weight: 600; color: var(--muted); font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; }
+td.hits { white-space: nowrap; font-family: var(--f-mono); font-size: .85rem; }
+td.hits span { display: inline-block; width: .7rem; height: .7rem; border-radius: 2px; background: var(--rule); margin-right: 2px; vertical-align: -1px; }
+td.hits span.on { background: var(--accent); }
+.pill { font: 500 .68rem var(--f-mono); letter-spacing: .06em; text-transform: uppercase; padding: .12rem .4rem; border-radius: 3px; white-space: nowrap; }
+.pill.high { background: var(--bad-soft); color: var(--bad); }
+.pill.mid { background: var(--warn-soft); color: var(--warn); }
+.pill.low { background: var(--accent-soft); color: var(--accent); }
+td .src { display: block; color: var(--muted); font-size: .82rem; margin-top: .15rem; }
+ul.plain { padding-left: 1.2rem; max-width: 65ch; }
+ul.plain li { margin: .3rem 0; }
+.migrate { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1.2rem 1.3rem 1.3rem; margin: 2rem 0 0; }
+.migrate h2 { margin: 0 0 .4rem; }
+.migrate p { margin: .3rem 0; }
+.promptbox { position: relative; margin: .9rem 0 .5rem; }
+.promptbox pre { background: var(--bg); white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; padding: 2.8rem 1rem .9rem; max-height: 22rem; overflow-y: auto; border: 1px solid var(--rule); border-radius: 6px; font: .84rem/1.55 var(--f-mono); }
+.copy { position: absolute; top: .55rem; right: .55rem; font: 500 .85rem var(--f-body); background: var(--accent); color: var(--bg); border: 0; border-radius: 5px; padding: .4rem .85rem; cursor: pointer; }
+.copy:hover { filter: brightness(1.1); }
+.copy:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+.migrate .small { font-size: .88rem; color: var(--muted); }
+footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule); color: var(--muted); font-size: .88rem; }
+@media (max-width: 480px) { .project dl { grid-template-columns: 1fr; gap: 0 0; } .project dd { margin-bottom: .4rem; } }
+
+.topnav { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; font: 500 .85rem var(--f-body); margin-bottom: 1.8rem; padding-bottom: .7rem; border-bottom: 1px solid var(--rule); }
+.topnav a, .postnav a { text-decoration: none; }
+.topnav a:hover, .postnav a:hover { text-decoration: underline; }
+.meta { color: var(--muted); font-size: .9rem; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: .7rem 0; margin: 1.6rem 0; display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; }
+.forteam { background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--accent); border-radius: 6px; padding: .9rem 1.1rem; margin: 1.4rem 0; max-width: 65ch; }
+.forteam h2 { font: 600 .8rem var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 .4rem; }
+.forteam ol { margin: 0; padding-left: 1.2rem; }
+.forteam li { margin: .3rem 0; }
+.forteam p { margin: .5rem 0 0; font-size: .9rem; }
+ol.lessons { padding-left: 1.3rem; max-width: 65ch; }
+ol.lessons li { margin: .7rem 0; }
+.plist { list-style: none; padding: 0; margin: 1rem 0; display: grid; gap: .8rem; max-width: 70ch; }
+.plist li { background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: .7rem .9rem; }
+.plist .t { color: var(--muted); font: .8rem var(--f-mono); margin-left: .4rem; }
+h3 { font: 600 1.15rem/1.3 var(--f-display); margin: 2rem 0 .4rem; }
+.postnav { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-top: 3rem; padding: 1rem 0; border-top: 1px solid var(--rule); font-weight: 500; }
+</style>
+<main>
+  <nav class="topnav" aria-label="Site"><a href="../">← All projects</a><span><a href="../migration-prompt.txt">The prompt as plain text</a></span></nav>
+  <p class="unofficial" role="note"><strong>Unofficial:</strong> a personal site about my own projects. Not the Trigger.dev blog, and not affiliated with or endorsed by Trigger.dev.</p>
+  <div class="kicker">Launch post · December 4, 2026</div>
+  <h1>What seven projects on Trigger.dev taught us</h1>
+  <p class="lede">I run AI events in San Francisco, and most of what I build is the software around them: a directory of who's building what, an events calendar, an AI connector, a team agent, a workshop sandbox. Over two days, Claude Code and I moved or built seven of those apps on Trigger.dev, wrote down the prompts as we went, and kept one migration prompt that got better with each project. This post is the summary: what the site is, a line on each project, the prompt, what we learned, and what we'd ask the Trigger.dev team for.</p>
+  <div class="meta">
+    <span>Colin Lowenberg</span>
+    <span>Agent: Claude Code (Opus 5.5)</span>
+    <span>Trigger.dev SDK 4.9.1–4.9.2</span>
+    <span>7 projects, 45 minutes to 3 hours each</span>
+  </div>
+
+  <section class="forteam">
+    <h2>For the Trigger.dev team</h2>
+    <ol>
+      <li><strong>Let an agent close the loop from the CLI.</strong> <code>tasks trigger --wait</code> in 4.9.2 fixed most of it. Next: print a run's output, metadata and child runs from <code>runs get</code>.</li>
+      <li><strong>Alerts for the basics:</strong> a failed deploy, and "any run failed" as the default threshold.</li>
+      <li><strong>End every deploy with a summary</strong> of tasks, schedules and synced variables, with links to the dashboard pages a person has to visit next.</li>
+    </ol>
+    <p><a href="#feedback">All the feedback, counted across projects</a></p>
+  </section>
+
+  <h2 id="site">What this site is</h2>
+  <p>Each project gets a build log: the prompts I typed, what broke, what we got wrong ourselves, and a ticket list of product feedback. They're written from each session's own record, not from memory, and they say what was verified and what wasn't. The <a href="../">front page</a> shows the apps themselves, with screenshots and links, because the point is working software, not a write-up. It's my own site, not Trigger.dev's, and more projects are coming.</p>
+
+  <h2 id="projects">The projects, in a line each</h2>
+  <ul class="plist">
+    <li><a href="../colinslist-on-trigger/"><strong>colinslist.org</strong></a><span class="t">under 2 h · live</span><br>A classifieds page of about 37,000 companies, investors, jobs and events. Four daily jobs moved off Vercel cron and a GitHub Action. This is where the prompt started.</li>
+    <li><a href="../buildweek-on-trigger/"><strong>buildweek.ai</strong></a><span class="t">about 1½ h · live</span><br>A daily newspaper of SF builder events, found each morning by an agent. The data moved out of git into Postgres, and we found a source that had crashed every day behind a green workflow.</li>
+    <li><a href="../colin-chat-on-trigger/"><strong>colin.chat</strong></a><span class="t">about 2 h · tested</span><br>An AI connector that introduces people from my events. Its email jobs moved, and on the way we found its production database reset on every deploy.</li>
+    <li><a href="../bob-slack-agent-on-trigger/"><strong>bob.chat</strong></a><span class="t">about 2 h · live</span><br>A team agent in Slack, built from scratch as a Trigger.dev chat agent, replacing seven Docker containers on my laptop. Only the person who asked can approve its actions.</li>
+    <li><a href="../agentcamp-on-trigger/"><strong>AgentCamp</strong></a><span class="t">3 h · live, in part</span><br>A workshop sandbox that gives each visitor a machine with a terminal. The plan was a 5-to-7-week rebuild; we cut it to the part that fit in three hours: booting and cleaning up machines as runs.</li>
+    <li><a href="../freecreditguy-on-trigger/"><strong>The Free Credit Guy</strong></a><span class="t">about 45 min · built</span><br>A directory of startup credits. A form that returned a 500 now saves the submission, checks its links, and notifies by email and Slack. Not deployed yet.</li>
+    <li><a href="../openinstinct-on-trigger/"><strong>wassup.dog (OpenInstinct)</strong></a><span class="t">about 45 min · tested</span><br>An assistant in your iMessage thread, rebuilt from Merit Systems' open source OpenInstinct. Its approvals became waitpoint tokens that sleep for free until you text back. Fourteen prompts.</li>
+  </ul>
+
+  <h2 id="prompt">The prompt</h2>
+  <p>Every migration started from the same prompt, pasted at the root of the project. It does three things a hurried migration skips: it plans before it changes anything, it builds the new pipeline beside the live one instead of over it, and it proves the new one right against the old one before anything switches. Paste it into Claude Code, or another coding agent. It will stop and show you its plan first.</p>
+  <div class="promptbox">
+    <button type="button" id="copy-prompt" class="copy">Copy prompt</button>
+<pre id="migration-prompt">Migrate this project's background and scheduled jobs to Trigger.dev (v4 SDK), without risking the live site. Follow these steps in order, and stop where a step says to.
+
+1. **Plan first; change nothing yet.**
+   - List every job: cron functions (for example `crons` in `vercel.json`), GitHub Actions workflows that fetch or commit data, scripts run by hand (`scripts/`), and pages that fetch from slow sources when a visitor loads them.
+   - For each job: what it reads, what it writes, how often it runs, how long it runs, and what happens today when it fails.
+   - Say which ones Trigger.dev should run and which should stay where they are. Trigger.dev runs jobs, not the website.
+   - Check Trigger.dev's current docs and pricing, and say which plan the number of schedules needs.
+   - **Stop and show me the plan before building anything.**
+
+2. **Build the new version beside the old one, not instead of it.**
+   - Give the new pipeline its own copy of the data: a separate database schema or branch.
+   - Use a database login that can read the live data but gets "permission denied" if it writes to it. Prove that with a real query.
+   - Every task checks which login it connected as, and refuses to run as any other.
+   - Reuse the existing job code: call it from Trigger.dev tasks rather than rewriting it.
+   - Run existing Python with `@trigger.dev/python` (`python.runScript` plus the `pythonExtension` build extension).
+   - Data files that a job commits to git move into a database table, served by an API route that falls back to the old file.
+   - Find any job code that runs CREATE or ALTER on every run. That needs the table owner, so make it skip the setup when the tables already exist.
+
+3. **Prove it locally before Trigger.dev is involved.**
+   - Write a script that runs the same steps as the tasks, against the new copy.
+   - Add a compare step: counts per section and per source, rows found on one side only, and how fresh each data file is.
+   - Show me the comparison.
+
+4. **Set up Trigger.dev.**
+   - I create the account and project myself. First run `npx trigger.dev whoami` to see whether the CLI is already logged in, then ask me for the project ref.
+   - Use `syncEnvVars` only for the one database address the tasks need.
+   - For any other secret (API tokens), tell me to add it in the dashboard by hand, as a Secret, with the narrowest scope that works. Never upload a token from the shell.
+   - Deploy with `npx trigger.dev deploy`.
+
+5. **Test it.**
+   - The CLI can't start a run yet, so ask me to click Test on each task in the dashboard. Tell me exactly where it is: Tasks in the sidebar, or the Test page.
+   - Verify each run by reading what it wrote in the database. Don't trust the run status alone.
+   - Don't read the CLI's stored login token to call the API yourself.
+
+6. **Switch over only when I say so.**
+   - Then the new pipeline writes the live data, with a login that can change rows but can't drop or alter tables.
+   - The old jobs keep running, but against a copy, with a login that can't write to the live data.
+   - Each job refuses to run without its own login.
+   - Keep the daily comparison running. Make it fail when the live pipeline hasn't refreshed in 36 hours, or drifts more than 5% from the old one, so Trigger.dev's failure alert covers it.
+   - Explain how to undo the switch.
+
+7. **Alerts.** Walk me through creating an alert in the dashboard for failed task runs and failed deploys. That has to be done by hand.
+
+**Throughout:**
+- Never print or commit secrets or database addresses.
+- Quote values in `.env` files, because connection strings often contain `&amp;`.
+- At each step, say what you verified and what you didn't.</pre>
+  </div>
+  <p class="small" style="font-size:.88rem;color:var(--muted)">Also as <a href="../migration-prompt.txt">plain text</a>.</p>
+
+  <h3>How it grew</h3>
+  <p>The prompt ended each build log with whatever that project taught it. Read in order, the changes are a list of things that went wrong once:</p>
+  <ul class="plain">
+    <li><strong>colinslist:</strong> the first version. A separate copy of the data, a login proven unable to write to the live data, a daily comparison, and quoting <code>.env</code> values after a <code>&amp;</code> in a connection string broke the shell.</li>
+    <li><strong>buildweek:</strong> what to do when the "live data" is JSON files in git (move it into a table, served by a route that falls back to the file), and commands meant to be pasted start with an absolute <code>cd</code>.</li>
+    <li><strong>colin.chat:</strong> find where the live data really lives and prove it persists; jobs that send email never send from the copy; an alert threshold that can actually fire; screenshots before giving directions in a UI.</li>
+    <li><strong>bob.chat:</strong> first check whether there are any jobs at all, and a second path for building a chat or Slack agent.</li>
+    <li><strong>The Free Credit Guy:</strong> work that runs after a request, not just on a schedule; check which CLI commands the installed version has; rules for values from a public form; review the diff before the first push.</li>
+    <li><strong>OpenInstinct:</strong> agents and anything that waits on a person; keep the project ref out of source; a test task that stands in for the real channel; a security review and a history check before a repo goes public.</li>
+  </ul>
+  <p>The version above is the general one. For a chat or Slack agent, use the one in the <a href="../bob-slack-agent-on-trigger/#prompt">bob.chat post</a>. For an agent or anything that waits on a person, use the one in the <a href="../openinstinct-on-trigger/#prompt">OpenInstinct post</a>. For a form or other work that runs after a request, use the one in the <a href="../freecreditguy-on-trigger/#prompt">freecreditguy post</a>.</p>
+
+  <h2 id="lessons">What we learned</h2>
+  <ol class="lessons">
+    <li><strong>Build it beside the live app, never instead of it.</strong> Every migration ran the new pipeline on its own copy of the data first, with a database login that gets "permission denied" if it writes to the live data. We proved that with a real query rather than trusting the grants.</li>
+    <li><strong>A green run proves nothing. Read what it wrote.</strong> buildweek's workflow stayed green for 23 runs while one of its sources crashed every day. AgentCamp's cleanup job failed for hours while returning success. So the rule became: check each run by reading what it wrote.</li>
+    <li><strong>Make the check fail when it should.</strong> Trigger.dev alerts on failed runs, so the daily comparison fails on purpose when the live data goes stale for 36 hours or drifts more than 5% from the old pipeline. One review caught a compare that passed because its baseline had died: a monitor that fails open.</li>
+    <li><strong>Plan first, change nothing.</strong> On bob.chat I ran a migration prompt on a project with nothing to migrate. Because the first step only plans, that cost a few minutes, not a pile of invented work.</li>
+    <li><strong>Find out where the live data really is.</strong> colin.chat's production database was a fresh, empty branch on every deploy. Nothing important was lost yet, but once its offers went on, the opt-out list would have reset with every push.</li>
+    <li><strong>Review before the push, not after.</strong> Automated security review caught real bugs: a fallback address built from the request's Host header, a URL check that reached private addresses, a lookup keyed on an id the model supplied. Twice it was after the push. The prompt now says to review the diff first.</li>
+    <li><strong>Keep secrets out of the shell.</strong> <code>syncEnvVars</code> uploads whatever token is in the deploying shell. We narrowed it to the one database address and added every other secret in the dashboard by hand, as a Secret, with the narrowest scope.</li>
+    <li><strong>Ask for one thing at a time.</strong> Some of the mistakes were mine: a new request sent mid-task, so one turn carried two goals; a question that could mean two things.</li>
+    <li><strong>Cut the scope to fit, and say so.</strong> AgentCamp's full plan was five to seven weeks. We built the three-hour slice that mattered most and wrote down what isn't done.</li>
+  </ol>
+
+  <h2 id="worked">What worked</h2>
+  <ul class="plain">
+    <li><strong>Deploys just worked</strong>, Docker build included, with no config beyond a project ref and a folder.</li>
+    <li><strong>Docs an agent can read.</strong> <code>llms.txt</code> and the <code>.md</code> version of every page let the agent find the right pages in one fetch.</li>
+    <li><strong><code>python.runScript</code> ran existing scripts unchanged</strong> in the three Python projects, with each script as its own span in the run view.</li>
+    <li><strong><code>whoami</code>, <code>deploy --dry-run</code>, <code>runs list</code> and <code>runs get</code></strong> let the agent check its own work without touching my token.</li>
+    <li><strong>Schedules in code</strong>: <code>schedules.task({ cron })</code> is about ten lines and went live on deploy.</li>
+    <li><strong>Docs and skills shipped inside the SDK package</strong> let the agent read the installed version's API instead of guessing from memory.</li>
+    <li><strong>Waitpoint tokens</strong> replaced an agent framework's whole approval and question system in OpenInstinct: the run sleeps, for free, until the user texts back.</li>
+    <li><strong>The chat agent test harness</strong> ran whole Slack conversations offline, with real Slack payloads through the real connector.</li>
+  </ul>
+
+
+  <h2 id="feedback">Feedback for the Trigger.dev team</h2>
+  <p>Each post has its own feedback. This is the same feedback counted across projects, so it's clear which problems are one-offs and which every project hits. The pattern: an agent can write, build and deploy a Trigger.dev project on its own. It stalls wherever the next step only exists in the dashboard.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Issue</th><th>Hit in</th><th>Ask</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><span class="pill high">High</span> An agent can't close the loop from the CLI. It can't start a run, so every test waits for a human to click Test, and <code>runs get</code> doesn't print what a run returned.
+          <span class="src"><code>runs list</code> and <code>runs get</code> exist and help. Update: CLI 4.9.2 adds <code>tasks trigger &lt;id&gt; --env prod --wait</code>, which prints the run's output; the freecreditguy run found it in <code>--help</code>, and the OpenInstinct run used it for every test. A child run's output and any run's metadata still need the dashboard.</span></td>
+        <td class="hits"><span class="on"></span><span class="on"></span><span class="on"></span><span></span><span class="on"></span><span></span><span class="on"></span> 5 of 7</td>
+        <td><code>trigger.dev trigger &lt;task&gt; --payload '{}' --env prod --wait</code>, authenticated by the existing CLI login, and <code>runs get --output</code>.</td>
+      </tr>
+      <tr>
+        <td><span class="pill high">High</span> Alerts don't cover the basics. New projects can't alert on a failed deploy, and an alert drafted by Ask Trigger defaulted to "&gt; 50 failed runs in 10 minutes", which never fires for a few jobs a day.</td>
+        <td class="hits"><span></span><span class="on"></span><span class="on"></span><span></span><span></span><span></span><span></span> 2 of 7</td>
+        <td>A failed-deploy alert in the new system, and "any run failing" (&gt; 0) as the default.</td>
+      </tr>
+      <tr>
+        <td><span class="pill high">High</span> Slack approvals: <code>needsApproval</code> tools never become buttons, anyone in the thread can approve, and the tool never learns who did.</td>
+        <td class="hits"><span></span><span></span><span></span><span class="on"></span><span></span><span></span><span></span> 1 of 7</td>
+        <td>Render <code>needsApproval</code> over channels; pass the clicker to the tool; an <code>approvers</code> option on <code>slack()</code>.</td>
+      </tr>
+      <tr>
+        <td><span class="pill mid">Medium</span> The deploy doesn't say what to do next. No summary of tasks, schedules and synced variables, and no link to Alerts, Environment Variables or webhook endpoints. The agent had to guess where things are in the dashboard, or say it couldn't tell. On a 5-minute schedule, "60-minute default cron window" read like it would run hourly.</td>
+        <td class="hits"><span class="on"></span><span></span><span class="on"></span><span class="on"></span><span class="on"></span><span></span><span></span> 4 of 7</td>
+        <td>End <code>deploy</code> with a summary and direct links, the way it already links to Test.</td>
+      </tr>
+      <tr>
+        <td><span class="pill mid">Medium</span> <code>syncEnvVars</code> is easy to misuse: it uploads whatever token is in the shell and overwrites dashboard values, and its record form is never secret.</td>
+        <td class="hits"><span class="on"></span><span class="on"></span><span class="on"></span><span></span><span></span><span></span><span></span> 3 of 7</td>
+        <td>Show what a deploy will sync and overwrite; make secret the default.</td>
+      </tr>
+      <tr>
+        <td><span class="pill mid">Medium</span> The Python extension's behaviour lives in the source: the image's Python version, that <code>runScript</code> passes the whole task environment, that a non-zero exit throws with the output, that <code>scripts</code> globs copy any file. <code>/docs/python</code> is a 404.</td>
+        <td class="hits"><span></span><span class="on"></span><span class="on"></span><span></span><span></span><span></span> 2 of 3 using Python</td>
+        <td>One docs page covering these, and an option to pass only named variables to Python.</td>
+      </tr>
+      <tr>
+        <td><span class="pill mid">Medium</span> Declarative schedules go live on deploy, with no way to deploy first and enable later. It's unclear whether they, or schedules users create, count against the plan limit.</td>
+        <td class="hits"><span></span><span class="on"></span><span class="on"></span><span class="on"></span><span></span><span class="on"></span><span></span> 4 of 7</td>
+        <td><code>active: false</code> on <code>schedules.task</code>; say on the pricing page what counts.</td>
+      </tr>
+      <tr>
+        <td><span class="pill mid">Medium</span> Creating the first API key: nine access presets with no name for the common case (a backend that triggers tasks and gives the browser a read token), the environment shown as a small word in the title, a "replace your root key" banner on a brand-new project, and a URL slug that looks like the project ref but isn't.</td>
+        <td class="hits"><span></span><span></span><span></span><span></span><span class="on"></span><span></span><span></span> 1 of 7</td>
+        <td>A preset named for that case; pick the environment inside the dialog; no migration banner before there's usage; show the ref.</td>
+      </tr>
+      <tr>
+        <td><span class="pill mid">Medium</span> Queue time in front of a short task a visitor is watching: a boot run waited 6.6 s in the queue before a 5.7 s job. Preload and Head Start exist, but only for <code>chat.agent</code>.</td>
+        <td class="hits"><span></span><span></span><span></span><span></span><span class="on"></span><span></span><span></span> 1 of 7</td>
+        <td>Say what queue time to expect, and whether warm starts apply to ordinary tasks.</td>
+      </tr>
+      <tr>
+        <td><span class="pill low">Low</span> A task calling back to your own app can't prove which run it is. The OIDC token names the environment, not the run, so the app reads each run back with <code>runs.retrieve</code>.</td>
+        <td class="hits"><span></span><span></span><span></span><span></span><span class="on"></span><span></span><span></span> 1 of 7</td>
+        <td>Run and task ID claims in the OIDC token, and a short page on calling your own app back from a task.</td>
+      </tr>
+      <tr>
+        <td><span class="pill low">Low</span> Every deploy ends with <code>UndefinedVar</code> Docker warnings for <code>$SSL_CERT_FILE</code>, <code>$REQUESTS_CA_BUNDLE</code> and <code>$PIP_CERT</code>, from the generated Containerfile. An agent has to decide whether to chase them.</td>
+        <td class="hits"><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span></span><span></span><span class="on"></span> 5 of 7</td>
+        <td>Silence warnings from the platform's own Dockerfile.</td>
+      </tr>
+      <tr>
+        <td><span class="pill low">Low</span> Dashboard paper cuts for a human following an agent: a placeholder-looking Test payload on scheduled tasks, Reveal on while pasting a Secret, "Needs attention" for production-only variables.</td>
+        <td class="hits"><span class="on"></span><span></span><span></span><span></span><span></span><span></span><span></span> 1 of 7</td>
+        <td>"Run now as if scheduled"; Reveal off for Secrets; flag only environments with deploys.</td>
+      </tr>
+      <tr>
+        <td><span class="pill high">High</span> The Vercel integration syncs every non-sensitive Vercel variable into Trigger.dev, including the database owner's login that Neon's Marketplace install sets as <code>DATABASE_URL</code>.
+          <span class="src">From the integration docs; the freecreditguy run left the integration off.</span></td>
+        <td class="hits"><span></span><span></span><span></span><span></span><span></span><span class="on"></span><span></span> 1 of 7</td>
+        <td>Leave database variables unselected by default, and suggest a separate task login.</td>
+      </tr>
+      <tr>
+        <td><span class="pill mid">Medium</span> The only alert is a failed run. To be told about a submission that went two days without a notification, the sweep had to fail, and four review rounds went into deciding when.</td>
+        <td class="hits"><span></span><span></span><span></span><span></span><span></span><span class="on"></span><span></span> 1 of 7</td>
+        <td><code>logger.alert</code> with a dedupe key, and <code>lastSuccessfulTimestamp</code> on scheduled payloads.</td>
+      </tr>
+      <tr>
+        <td><span class="pill mid">Medium</span> Waitpoints' edge cases aren't documented: whether one run can wait on two tokens at once (the AI SDK runs tools in parallel), whether a waiting run keeps its queue slot, and what a token does when its run dies.</td>
+        <td class="hits"><span></span><span></span><span></span><span></span><span></span><span></span><span class="on"></span> 1 of 7</td>
+        <td>One docs section on all three; a token that reports its run has ended.</td>
+      </tr>
+      <tr>
+        <td><span class="pill mid">Medium</span> The project ref is hard-coded in <code>trigger.config.ts</code>, so it's in the first commit of every project and goes public with the repo.</td>
+        <td class="hits"><span></span><span></span><span></span><span></span><span></span><span></span><span class="on"></span> 1 of 7</td>
+        <td>Read <code>TRIGGER_PROJECT_REF</code> when <code>project</code> is missing; have <code>init</code> put it in <code>.env</code>.</td>
+      </tr>
+      <tr>
+        <td><span class="pill mid">Medium</span> <code>env set</code> takes a secret only as a command-line argument ("Missing value" otherwise), and has no dev environment.</td>
+        <td class="hits"><span></span><span></span><span></span><span></span><span></span><span></span><span class="on"></span> 1 of 7</td>
+        <td>Prompt for the value, or read it from stdin; say in <code>--help</code> that dev reads <code>.env</code>.</td>
+      </tr>
+    </tbody>
+  </table></div>
+  <p style="font-size:.85rem;color:var(--muted)">Squares, left to right: colinslist.org, buildweek.ai, colin.chat, bob.chat, AgentCamp, The Free Credit Guy, OpenInstinct.</p>
+
+
+  <h2 id="next">What's next</h2>
+  <p>colin.chat switches over when its pull request merges. The Free Credit Guy deploys once its dashboard steps are done. AgentCamp's chat and approvals are next, and OpenInstinct needs its iMessage line. New projects will get a build log and a card on the <a href="../">front page</a>, and the prompt will keep picking up what each one teaches.</p>
+
+  <script>
+    document.getElementById("copy-prompt").addEventListener("click", async (e) => {
+      const btn = e.currentTarget, pre = document.getElementById("migration-prompt");
+      try { await navigator.clipboard.writeText(pre.textContent); btn.textContent = "Copied"; }
+      catch { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = "Selected: press ⌘C"; }
+      setTimeout(() => { btn.textContent = "Copy prompt"; }, 2500);
+    });
+  </script>
+  <nav class="postnav" aria-label="Posts"><a href="../">← All projects</a><a href="../colinslist-on-trigger/">The first project: colinslist.org →</a></nav>
+  <footer><a href="../">← All projects</a> · Unofficial personal site, not affiliated with or endorsed by Trigger.dev. · Written with Claude Code from each project's build log. · <a href="https://github.com/opencolin/trigger-blog">Source on GitHub</a></footer>
+</main>
+</html>

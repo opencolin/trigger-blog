@@ -90,7 +90,7 @@ footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule
   <h1>Colin's projects on Trigger.dev</h1>
   <p class="lede">I run AI events in San Francisco and build the apps around them. These are the ones we've moved onto Trigger.dev, or built on it from scratch: me and Claude Code, working as a pair. Each took between 45 minutes and three hours, which says a lot about how quick Trigger.dev is to adopt.</p>
   <p>It wasn't hands-off. I picked what to move and what to leave alone, and set one rule for every migration: never put the live app at risk. The new pipeline runs beside the old one on its own copy of the data, with a database login that can't touch what it shouldn't, and a daily comparison has to agree before anything switches over. I made the calls along the way, from what to cut to fit three hours to when to go live. Working that way turned up problems the old setups had hidden: a daily job that stayed green for 23 runs while one of its sources crashed, a production database that reset on every deploy, and a cleanup job that failed for hours while reporting success.</p>
-  <p>Each card links to the live app and to its build log: every prompt I typed, what broke, and product feedback for the Trigger.dev team. More are on the way.</p>
+  <p>Each card links to the live app and to its build log: every prompt I typed, what broke, and product feedback for the Trigger.dev team. More are on the way. Start with the <a href="what-we-learned/">launch post</a> for the lessons and feedback across all of them.</p>
   <div class="stats">
     <span><b>7</b>projects</span>
     <span><b>4</b>running live on Trigger.dev</span>
@@ -152,7 +152,7 @@ footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule
 - Quote values in `.env` files, because connection strings often contain `&amp;`.
 - At each step, say what you verified and what you didn't.</pre>
     </div>
-    <p class="small">Also as <a href="migration-prompt.txt">plain text</a>. Each build log ends with the version tuned for that kind of project; see <a href="#try">Try it on your own project</a>.</p>
+    <p class="small">Also as <a href="migration-prompt.txt">plain text</a>. Each build log ends with the version tuned for that kind of project; see <a href="what-we-learned/#prompt">how the prompt grew</a>.</p>
   </section>
   <script>
     document.getElementById("copy-prompt").addEventListener("click", async (e) => {
@@ -273,116 +273,9 @@ footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule
 
   </div>
 
-  <h2 id="feedback">For the Trigger.dev team: what the projects add up to so far</h2>
-  <p>Each post has its own feedback. This is the same feedback counted across projects, so it's clear which problems are one-offs and which every project hits. The pattern: an agent can write, build and deploy a Trigger.dev project on its own. It stalls wherever the next step only exists in the dashboard.</p>
-  <div class="tablewrap"><table>
-    <thead><tr><th>Issue</th><th>Hit in</th><th>Ask</th></tr></thead>
-    <tbody>
-      <tr>
-        <td><span class="pill high">High</span> An agent can't close the loop from the CLI. It can't start a run, so every test waits for a human to click Test, and <code>runs get</code> doesn't print what a run returned.
-          <span class="src"><code>runs list</code> and <code>runs get</code> exist and help. Update: CLI 4.9.2 adds <code>tasks trigger &lt;id&gt; --env prod --wait</code>, which prints the run's output; the freecreditguy run found it in <code>--help</code>, and the OpenInstinct run used it for every test. A child run's output and any run's metadata still need the dashboard.</span></td>
-        <td class="hits"><span class="on"></span><span class="on"></span><span class="on"></span><span></span><span class="on"></span><span></span><span class="on"></span> 5 of 7</td>
-        <td><code>trigger.dev trigger &lt;task&gt; --payload '{}' --env prod --wait</code>, authenticated by the existing CLI login, and <code>runs get --output</code>.</td>
-      </tr>
-      <tr>
-        <td><span class="pill high">High</span> Alerts don't cover the basics. New projects can't alert on a failed deploy, and an alert drafted by Ask Trigger defaulted to "&gt; 50 failed runs in 10 minutes", which never fires for a few jobs a day.</td>
-        <td class="hits"><span></span><span class="on"></span><span class="on"></span><span></span><span></span><span></span><span></span> 2 of 7</td>
-        <td>A failed-deploy alert in the new system, and "any run failing" (&gt; 0) as the default.</td>
-      </tr>
-      <tr>
-        <td><span class="pill high">High</span> Slack approvals: <code>needsApproval</code> tools never become buttons, anyone in the thread can approve, and the tool never learns who did.</td>
-        <td class="hits"><span></span><span></span><span></span><span class="on"></span><span></span><span></span><span></span> 1 of 7</td>
-        <td>Render <code>needsApproval</code> over channels; pass the clicker to the tool; an <code>approvers</code> option on <code>slack()</code>.</td>
-      </tr>
-      <tr>
-        <td><span class="pill mid">Medium</span> The deploy doesn't say what to do next. No summary of tasks, schedules and synced variables, and no link to Alerts, Environment Variables or webhook endpoints. The agent had to guess where things are in the dashboard, or say it couldn't tell. On a 5-minute schedule, "60-minute default cron window" read like it would run hourly.</td>
-        <td class="hits"><span class="on"></span><span></span><span class="on"></span><span class="on"></span><span class="on"></span><span></span><span></span> 4 of 7</td>
-        <td>End <code>deploy</code> with a summary and direct links, the way it already links to Test.</td>
-      </tr>
-      <tr>
-        <td><span class="pill mid">Medium</span> <code>syncEnvVars</code> is easy to misuse: it uploads whatever token is in the shell and overwrites dashboard values, and its record form is never secret.</td>
-        <td class="hits"><span class="on"></span><span class="on"></span><span class="on"></span><span></span><span></span><span></span><span></span> 3 of 7</td>
-        <td>Show what a deploy will sync and overwrite; make secret the default.</td>
-      </tr>
-      <tr>
-        <td><span class="pill mid">Medium</span> The Python extension's behaviour lives in the source: the image's Python version, that <code>runScript</code> passes the whole task environment, that a non-zero exit throws with the output, that <code>scripts</code> globs copy any file. <code>/docs/python</code> is a 404.</td>
-        <td class="hits"><span></span><span class="on"></span><span class="on"></span><span></span><span></span><span></span> 2 of 3 using Python</td>
-        <td>One docs page covering these, and an option to pass only named variables to Python.</td>
-      </tr>
-      <tr>
-        <td><span class="pill mid">Medium</span> Declarative schedules go live on deploy, with no way to deploy first and enable later. It's unclear whether they, or schedules users create, count against the plan limit.</td>
-        <td class="hits"><span></span><span class="on"></span><span class="on"></span><span class="on"></span><span></span><span class="on"></span><span></span> 4 of 7</td>
-        <td><code>active: false</code> on <code>schedules.task</code>; say on the pricing page what counts.</td>
-      </tr>
-      <tr>
-        <td><span class="pill mid">Medium</span> Creating the first API key: nine access presets with no name for the common case (a backend that triggers tasks and gives the browser a read token), the environment shown as a small word in the title, a "replace your root key" banner on a brand-new project, and a URL slug that looks like the project ref but isn't.</td>
-        <td class="hits"><span></span><span></span><span></span><span></span><span class="on"></span><span></span><span></span> 1 of 7</td>
-        <td>A preset named for that case; pick the environment inside the dialog; no migration banner before there's usage; show the ref.</td>
-      </tr>
-      <tr>
-        <td><span class="pill mid">Medium</span> Queue time in front of a short task a visitor is watching: a boot run waited 6.6 s in the queue before a 5.7 s job. Preload and Head Start exist, but only for <code>chat.agent</code>.</td>
-        <td class="hits"><span></span><span></span><span></span><span></span><span class="on"></span><span></span><span></span> 1 of 7</td>
-        <td>Say what queue time to expect, and whether warm starts apply to ordinary tasks.</td>
-      </tr>
-      <tr>
-        <td><span class="pill low">Low</span> A task calling back to your own app can't prove which run it is. The OIDC token names the environment, not the run, so the app reads each run back with <code>runs.retrieve</code>.</td>
-        <td class="hits"><span></span><span></span><span></span><span></span><span class="on"></span><span></span><span></span> 1 of 7</td>
-        <td>Run and task ID claims in the OIDC token, and a short page on calling your own app back from a task.</td>
-      </tr>
-      <tr>
-        <td><span class="pill low">Low</span> Every deploy ends with <code>UndefinedVar</code> Docker warnings for <code>$SSL_CERT_FILE</code>, <code>$REQUESTS_CA_BUNDLE</code> and <code>$PIP_CERT</code>, from the generated Containerfile. An agent has to decide whether to chase them.</td>
-        <td class="hits"><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span></span><span></span><span class="on"></span> 5 of 7</td>
-        <td>Silence warnings from the platform's own Dockerfile.</td>
-      </tr>
-      <tr>
-        <td><span class="pill low">Low</span> Dashboard paper cuts for a human following an agent: a placeholder-looking Test payload on scheduled tasks, Reveal on while pasting a Secret, "Needs attention" for production-only variables.</td>
-        <td class="hits"><span class="on"></span><span></span><span></span><span></span><span></span><span></span><span></span> 1 of 7</td>
-        <td>"Run now as if scheduled"; Reveal off for Secrets; flag only environments with deploys.</td>
-      </tr>
-      <tr>
-        <td><span class="pill high">High</span> The Vercel integration syncs every non-sensitive Vercel variable into Trigger.dev, including the database owner's login that Neon's Marketplace install sets as <code>DATABASE_URL</code>.
-          <span class="src">From the integration docs; the freecreditguy run left the integration off.</span></td>
-        <td class="hits"><span></span><span></span><span></span><span></span><span></span><span class="on"></span><span></span> 1 of 7</td>
-        <td>Leave database variables unselected by default, and suggest a separate task login.</td>
-      </tr>
-      <tr>
-        <td><span class="pill mid">Medium</span> The only alert is a failed run. To be told about a submission that went two days without a notification, the sweep had to fail, and four review rounds went into deciding when.</td>
-        <td class="hits"><span></span><span></span><span></span><span></span><span></span><span class="on"></span><span></span> 1 of 7</td>
-        <td><code>logger.alert</code> with a dedupe key, and <code>lastSuccessfulTimestamp</code> on scheduled payloads.</td>
-      </tr>
-      <tr>
-        <td><span class="pill mid">Medium</span> Waitpoints' edge cases aren't documented: whether one run can wait on two tokens at once (the AI SDK runs tools in parallel), whether a waiting run keeps its queue slot, and what a token does when its run dies.</td>
-        <td class="hits"><span></span><span></span><span></span><span></span><span></span><span></span><span class="on"></span> 1 of 7</td>
-        <td>One docs section on all three; a token that reports its run has ended.</td>
-      </tr>
-      <tr>
-        <td><span class="pill mid">Medium</span> The project ref is hard-coded in <code>trigger.config.ts</code>, so it's in the first commit of every project and goes public with the repo.</td>
-        <td class="hits"><span></span><span></span><span></span><span></span><span></span><span></span><span class="on"></span> 1 of 7</td>
-        <td>Read <code>TRIGGER_PROJECT_REF</code> when <code>project</code> is missing; have <code>init</code> put it in <code>.env</code>.</td>
-      </tr>
-      <tr>
-        <td><span class="pill mid">Medium</span> <code>env set</code> takes a secret only as a command-line argument ("Missing value" otherwise), and has no dev environment.</td>
-        <td class="hits"><span></span><span></span><span></span><span></span><span></span><span></span><span class="on"></span> 1 of 7</td>
-        <td>Prompt for the value, or read it from stdin; say in <code>--help</code> that dev reads <code>.env</code>.</td>
-      </tr>
-    </tbody>
-  </table></div>
-  <p style="font-size:.85rem;color:var(--muted)">Squares, left to right: colinslist.org, buildweek.ai, colin.chat, bob.chat, AgentCamp, The Free Credit Guy, OpenInstinct.</p>
-
-  <h2>What worked</h2>
-  <ul class="plain">
-    <li><strong>Deploys just worked</strong>, Docker build included, with no config beyond a project ref and a folder.</li>
-    <li><strong>Docs an agent can read.</strong> <code>llms.txt</code> and the <code>.md</code> version of every page let the agent find the right pages in one fetch.</li>
-    <li><strong><code>python.runScript</code> ran existing scripts unchanged</strong> in the three Python projects, with each script as its own span in the run view.</li>
-    <li><strong><code>whoami</code>, <code>deploy --dry-run</code>, <code>runs list</code> and <code>runs get</code></strong> let the agent check its own work without touching my token.</li>
-    <li><strong>Schedules in code</strong>: <code>schedules.task({ cron })</code> is about ten lines and went live on deploy.</li>
-    <li><strong>Docs and skills shipped inside the SDK package</strong> let the agent read the installed version's API instead of guessing from memory.</li>
-    <li><strong>Waitpoint tokens</strong> replaced an agent framework's whole approval and question system in OpenInstinct: the run sleeps, for free, until the user texts back.</li>
-    <li><strong>The chat agent test harness</strong> ran whole Slack conversations offline, with real Slack payloads through the real connector.</li>
-  </ul>
-
-  <h2 id="try">Try it on your own project</h2>
-  <p>The prompt at the <a href="#prompt">top of this page</a> is the general one. Each post ends with the migration prompt as it stood after that project. For an agent, or anything that waits on a person, use the prompt in the <a href="openinstinct-on-trigger/#prompt">OpenInstinct post</a> (also as <a href="openinstinct-on-trigger/migration-prompt.txt">plain text</a>). The newest is in the <a href="freecreditguy-on-trigger/#prompt">freecreditguy post</a> (also as <a href="freecreditguy-on-trigger/migration-prompt.txt">plain text</a>); it adds rules for values from a public form and for the newer CLI commands. For a chat or Slack agent, use the prompt in the <a href="bob-slack-agent-on-trigger/#prompt">bob.chat post</a>.</p>
+  <h2 id="feedback">What we learned, and feedback for Trigger.dev</h2>
+  <p>The <a href="what-we-learned/">launch post</a> covers the lessons from all seven projects, how the prompt grew, what worked, and the product feedback counted across projects. In short: an agent can write, build and deploy a Trigger.dev project on its own, and it stalls wherever the next step exists only in the dashboard.</p>
+  <p><a href="what-we-learned/">Read the launch post →</a></p>
 
   <footer>By Colin Lowenberg · Unofficial personal site, not affiliated with Trigger.dev · Written with Claude Code from each session's own record · Screenshots taken December 4, 2026 · <a href="https://github.com/opencolin/trigger-blog">Source on GitHub</a></footer>
 </main>
