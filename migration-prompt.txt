@@ -28,7 +28,8 @@ Migrate this project's background and scheduled jobs to Trigger.dev (v4 SDK), wi
    - Deploy with `npx trigger.dev deploy`.
 
 5. **Test it.**
-   - The CLI can't start a run yet, so ask me to click Test on each task in the dashboard. Tell me exactly where it is: Tasks in the sidebar, or the Test page.
+   - Start each task once from the CLI: `npx trigger.dev tasks trigger <task-id> --env prod --wait` (CLI 4.9.2 and later). Check the installed CLI's `--help` first, and trust it over this prompt.
+   - Only if the installed CLI can't start a run, ask me to click Test on each task in the dashboard, and tell me exactly where it is.
    - Verify each run by reading what it wrote in the database. Don't trust the run status alone.
    - Don't read the CLI's stored login token to call the API yourself.
 
