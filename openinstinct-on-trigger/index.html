@@ -279,7 +279,7 @@ await agentTurn.trigger(
   <li><strong>Not a copy, the same shape.</strong> The openinstinct.sh source isn't in the MIT repo, so the agent didn't copy its files. It read the page's sections (hero, features, setup, sample threads, trust, FAQ) and wrote a new page in that order with its own design. The copy describes what this version actually does: AISA instead of AI Gateway, cards fill only for the approved merchant, and no web workspace. It adds a "How it works" table mapping each thing you do to its Trigger.dev piece. It says plainly that the iMessage line isn't connected yet.</li>
   <li><strong>Credit on the page.</strong> A "Credit where it's due" section and the footer name Merit Systems and link to OpenInstinct and its repo.</li>
   <li><strong>One static file on Vercel.</strong> <code>vercel deploy --prod</code>, then <code>vercel domains add</code> for both domains and their <code>www</code> names.</li>
-  <li><strong>DNS by hand.</strong> The domains use Squarespace's DNS, which has no CLI, so the agent read the exact records from <code>vercel domains verify</code> (two A records for the apex, a CNAME for <code>www</code>) and wrote me step-by-step Squarespace instructions. I added them, and <code>dig</code> showed three of the four names resolving to Vercel.</li>
+  <li><strong>DNS by hand.</strong> The domains use Squarespace's DNS, which has no CLI, so the agent read the exact records from <code>vercel domains verify</code> (two A records for the apex, a CNAME for <code>www</code>) and wrote me step-by-step Squarespace instructions. I added them, and <code>dig</code> showed three of the four names resolving to Vercel. The fourth, <code>www.wasup.dog</code>, needed its record added a second time. Even then Vercel didn't issue its HTTPS certificate on its own: the browser got wasup.dog's certificate and refused to connect, until <code>vercel certs issue www.wasup.dog</code> fixed it.</li>
   <li><strong>Redirects.</strong> wasup.dog and both <code>www</code> names should land on wassup.dog. The agent first put host-based redirects in <code>vercel.json</code> and told me they worked without checking. They didn't: every name served the page with a 200. Setting the redirect on each domain in the project (<code>vercel api</code>, PATCH on the project's domain with <code>redirect</code> and a 308) did work.</li>
 </ul>
 <h2 id="feedback">Pitfalls, confusion, errors and mistakes</h2>
@@ -339,7 +339,6 @@ await agentTurn.trigger(
   <li>Connect Linq: a webhook subscription to the server, and the two Linq keys in both environments.</li>
   <li>Text it from a real phone, including an approval and a one-time code.</li>
   <li>Port the web workspace, or decide the signed vault links are enough.</li>
-  <li>Add the <code>www</code> record for wasup.dog in Squarespace; the redirect for it is already set up.</li>
 </ul>
 
 <h2 id="prompt">A prompt you can reuse</h2>
