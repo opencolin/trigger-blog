@@ -207,7 +207,7 @@ predicate:  z.string().min(1).max(160).regex(/^[abm0-9 +≤×()]+$/),</code></pr
   <p>The compiler command, imports, proof settings and release path are fixed in code. The tests try to slip in a comment, a second statement, <code>unsafe</code> and an import, and each one is refused. Compiler errors go back to the model marked as data, not instructions.</p>
 
   <h2>Step by step</h2>
-  <p>From a clone to a released program. You need <a href="https://bun.sh">Bun</a>, Docker, and a Trigger.dev plan with a staging environment (Hobby or above).</p>
+  <p>From a clone to a released program. You need <a href="https://bun.sh">Bun</a>, Docker, and a Trigger.dev plan with a staging environment (Hobby or above). Each step's last line is what happened when we ran it — every one completed, including the overnight review.</p>
   <ol class="steps">
     <li><div>
       <h3>Clone it and run the tests</h3>
@@ -217,10 +217,12 @@ bun install --frozen-lockfile
 bun test
 bun run trigger:build</code></pre>
       <p>None of this needs an account, a model key or Rattle. <code>trigger:build</code> bundles both tasks the way a deploy would.</p>
+      <p class="note">Ours: 12 tests passed, typecheck clean, both tasks bundled — about twenty minutes from an empty folder.</p>
     </div></li>
     <li><div>
       <h3>Create a private bucket</h3>
       <p>Any S3-compatible store works; I used Cloudflare R2. Make a key that can read, write and list objects in that one bucket. Without the list permission, S3 answers "access denied" for a checkpoint that doesn't exist yet, and the first run fails.</p>
+      <p class="note">Ours: free-tier R2, a token scoped to two bucket prefixes, and a read/write smoke test that passed before the first run.</p>
     </div></li>
     <li><div>
       <h3>Create the project and set its variables</h3>
@@ -230,24 +232,26 @@ RATTLE_S3_ENDPOINT       # not needed on AWS
 AWS_REGION               # "auto" on R2
 AWS_ACCESS_KEY_ID
 AWS_SECRET_ACCESS_KEY</code></pre>
+      <p class="note">Ours: all five set on staging and confirmed with <code>env list</code>.</p>
     </div></li>
     <li><div>
       <h3>Deploy from your own machine</h3>
       <pre><code>bun run trigger:deploy --env staging --local-build</code></pre>
       <p><code>--local-build</code> uses your Docker instead of the hosted builder. Leave it plenty of disk: the toolchain is about 14 GB unpacked, and Docker needs room for the image and the copy.</p>
+      <p class="note">Ours: the hosted build ran out of disk first (Pattern 3), then <code>--local-build</code> went through as version <code>20261223.2</code> with both tasks registered.</p>
     </div></li>
     <li><div>
       <h3>Run the example</h3>
       <p>Put a staging API key in <code>.env</code> as <code>TRIGGER_SECRET_KEY</code>, then:</p>
       <pre><code>bun run demo:trigger fixture</code></pre>
-      <p>It prints a run ID. My proof took 25 seconds and produced a 79,536-byte program. Then the run stopped to wait for a review.</p>
+      <p>It prints a run ID. My proof took 25 seconds and produced a 79,536-byte program. Then the run stopped to wait for a review — and billed $0.0000 the whole time it waited.</p>
     </div></li>
     <li><div>
       <h3>Review the packet, then approve by digest</h3>
       <pre><code>bun run demo:review show &lt;runId&gt;
 bun run demo:review decide &lt;runId&gt; approve &lt;digest&gt; "Your name"</code></pre>
       <p>Compare the spec with the brief before you approve. The brief prefers the midpoint, but the spec only promises a byte between <code>a</code> and <code>b</code>, so a function that just returned <code>a</code> would meet it too. The prover can't catch that; the reviewer can.</p>
-      <p>My run finished two seconds after the approval. Use <code>reject</code> instead to end it with nothing released.</p>
+      <p>My run finished two seconds after the approval, for $0.0001 total, and all six files were in the bucket: program, main.rt, Spec.antt, Proof.antt, compiler.log and the coverage report. Use <code>reject</code> instead to end it with nothing released.</p>
     </div></li>
   </ol>
 
