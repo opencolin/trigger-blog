@@ -1,0 +1,25 @@
+README.md
+  s_c526c790776f5e::t_daef1dde20e61d 9
+disney-trip-on-trigger/index.html
+  s_c526c790776f5e::t_30211c0bd612a0 417
+index.html
+  s_c526c790776f5e::t_cd88d298af03ad 324,334
+what-i-learned/index.html
+  s_c526c790776f5e::t_14d4fe1a763551 150,227,314
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "9e71a447cae7adfba443a2d35335a3fc0924c2cd",
+  "prompts": {},
+  "sessions": {
+    "s_c526c790776f5e": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "daffodil-sherbet",
+        "model": "unknown"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    }
+  }
+}
