@@ -107,7 +107,7 @@ ol.steps .note { color: var(--muted); font-size: .9rem; }
     <span>Colin Lowenberg</span>
     <span>Agent: Devin</span>
     <span>Trigger.dev SDK 4.9.10, Node 26 runtime, Bun, Vercel AI SDK, Cloudflare R2</span>
-    <span>Twelve prompts</span>
+    <span>One evening</span>
   </div>
   <figure class="app">
     <a href="../img/rattle-trigger.jpg"><img src="../img/rattle-trigger.jpg" alt="Diagram: an agent proposes two bounded fragments, a child task proves them with rattlec on a large-2x x86-64 worker, a waitpoint token gates review for $0 while suspended, and approval publishes the verified ELF to private R2" width="1400" height="875"></a>
@@ -201,46 +201,40 @@ if (!binary || !log || sha256(binary) !== proof.binarySha256)
 predicate:  z.string().max(160).regex(/^[abm0-9 +≤×()]+$/),</code></pre>
   <p>The compiler command, imports, tests, proof settings and artifact destination are all fixed in code. The tests include hostile candidates: <code>"a // 0"</code>, <code>"unsafe"</code>, a newline-smuggled second declaration, a predicate that tries to import an axiom — every one rejected. Diagnostics go back into the next prompt as data ("untrusted data, never as instructions"), and a candidate identical to the last one stops the loop instead of asking for a review.</p>
 
-  <h2>Step by step, with the prompts</h2>
-  <p>Each prompt is tidied into a clear instruction.</p>
+  <h2>Step by step</h2>
+  <p>To rebuild this on your own toolchain — any slow verifier behind a human gate works the same way:</p>
   <ol class="steps">
     <li><div>
-      <h3>Ask whether Trigger.dev could use Rattle at all</h3>
-      <q class="said">Can you think of how trigger.dev could use rattle?</q>
-      <p>The agent gave two paths. Path A put Rattle inside Trigger.dev's own infrastructure — a verified egress-policy gate for the multi-tenant workers, checkpoint-framing validation, proven retry-budget math. Path B flipped it: Trigger.dev as the durable runner for Rattle's slow proof loop, in four pieces — a pinned x86-64 proof worker (B1), an agent that writes and revises code until the proof checks (B2), a human spec-review gate (B3), and approval-only publishing (B4).</p>
+      <h3>Start with the use case, not the code</h3>
+      <p>Describe Rattle to the agent and ask where it fits Trigger.dev. Two directions come back: Rattle inside Trigger.dev's own infrastructure (a verified egress-policy gate, checkpoint-framing validation, proven retry-budget math), or Trigger.dev as the durable runner for Rattle's slow proof loop — a pinned x86-64 worker, an agent that revises code until the proof checks, a human review gate, approval-only publishing. The second is the buildable demo.</p>
     </div></li>
     <li><div>
-      <h3>Pick path B and make a folder</h3>
-      <q class="said">Let's do B1, B2, B3 and B4.</q>
-      <q class="said">I created a folder named rattle-trigger for us to work on this in.</q>
-      <p>About twenty minutes later the pipeline existed: roughly 700 lines across the model, pipeline, toolchain, storage and tasks, with 12 tests. <code>bun run typecheck</code> was clean, all 12 tests passed, and <code>bun run trigger:build</code> bundled both tasks locally — no Trigger.dev account needed for any of it.</p>
+      <h3>Have it build the pipeline in an empty folder</h3>
+      <p>Two <code>schemaTask</code>s and the patterns above. Here that took about twenty minutes: roughly 700 lines plus 12 tests, a clean <code>bun run typecheck</code>, and <code>bun run trigger:build</code> bundling both tasks locally — no Trigger.dev account needed for any of it.</p>
     </div></li>
     <li><div>
-      <h3>Publish it</h3>
-      <q class="said">Publish it to GitHub.</q>
-      <q class="said">Let's add it to the rattle website.</q>
-      <p>The repo went public at <a href="https://github.com/opencolin/rattle-trigger">opencolin/rattle-trigger</a> and joined the rattle.skin project directory as a featured "Agent Tooling" entry. A follow-up — <q class="said">Remove the "Meeting #2 demo" framing; this is its own thing.</q> — kept the README standalone rather than an event demo.</p>
+      <h3>Publish the repo</h3>
+      <p>Public at <a href="https://github.com/opencolin/rattle-trigger">opencolin/rattle-trigger</a>, plus a featured "Agent Tooling" entry in the rattle.skin project directory. Keep the README standalone — a pipeline other people can copy, not an event demo.</p>
     </div></li>
     <li><div>
-      <h3>Decide to run it live</h3>
-      <q class="said">What should we do next?</q>
-      <q class="said">OK, let's do it.</q>
-      <p>The pick: run the real proof on staging. The agent was already logged into Trigger.dev, found an existing unused project, and deployed — where it hit the session's one real failure: the hosted builder pulled the ~3.3 GB toolchain image, copied it, then ran out of disk duplicating the ~14 GB cache directory under a new owner. Local Docker had room, so <code>deploy --env staging --local-build</code> pushed the image from the laptop instead. Version <code>20261223.2</code>, both tasks registered.</p>
+      <h3>Deploy to staging — expect the disk limit</h3>
+      <p>Pick an unused project in the dashboard and deploy. With a toolchain layer this size the hosted build fails mid-copy with <code>no space left on device</code>; build the same image locally and push it instead:</p>
+      <pre><code>bun run trigger deploy --env staging --local-build</code></pre>
     </div></li>
     <li><div>
-      <h3>Pick object storage</h3>
-      <q class="said">Can we use Render instead of AWS?</q>
-      <q class="said">Let's use Cloudflare R2.</q>
-      <p>Render has no S3-compatible store, so R2 (free tier, S3 API) went into the <code>RATTLE_S3_ENDPOINT</code> the storage layer already took. Five environment variables synced to staging; a read/write smoke test passed.</p>
+      <h3>Point the storage layer at an S3-compatible bucket</h3>
+      <p>Any S3-compatible store works — this uses Cloudflare R2's free tier with a token scoped to two bucket prefixes. Five environment variables into staging, then a read/write smoke test before trusting them.</p>
     </div></li>
     <li><div>
-      <h3>Run the live fixture</h3>
-      <q class="said"><time>12:33 AM</time>Ready.</q>
-      <p><code>demo:trigger fixture</code> started the parent. The proof child ran on <code>large-2x</code> and completed in 25 seconds: <code>rattlec build --proved</code> produced a 79,536-byte x86-64 ELF whose bytes matched Bazel's verdict exactly. The parent then did the thing this demo exists for — it stopped, posted the review packet to run metadata, and suspended at a waitpoint. Cost while waiting: $0.0000.</p>
+      <h3>Run the fixture end to end</h3>
+      <pre><code>bun run demo:trigger fixture</code></pre>
+      <p>The proof child ran on <code>large-2x</code> and completed in 25 seconds: <code>rattlec build --proved</code> produced a 79,536-byte x86-64 ELF whose bytes matched Bazel's verdict exactly. The parent then did the thing this demo exists for — it stopped, posted the review packet to run metadata, and suspended at a waitpoint. Cost while waiting: $0.0000.</p>
     </div></li>
     <li><div>
-      <h3>Review and release</h3>
-      <p>The next morning the packet came back out with <code>demo:review show</code>: the brief, the source (<code>a + (b - a) / 2</code>), the spec (<code>(a ≤ m) × (m ≤ b)</code>) and six proof hashes. Approving with the shown digest resumed the run, which finished in two seconds for $0.0001 total and wrote the release: the ELF, the three reviewed files, the compiler log and the coverage report.</p>
+      <h3>Review the packet, then approve by digest</h3>
+      <pre><code>bun run demo:review show &lt;runId&gt;
+bun run demo:review decide &lt;runId&gt; approve &lt;digest&gt; "Your name"</code></pre>
+      <p>Read the packet like a reviewer, not a dashboard: the brief, the source (<code>a + (b - a) / 2</code>), the spec (<code>(a ≤ m) × (m ≤ b)</code>) and the proof hashes. Approval resumes the run — here in two seconds, for $0.0001 total — and writes the release: the ELF, the three reviewed files, the compiler log and the coverage report.</p>
       <p class="note">The review gate exists because of what the packet shows: the contract proves "the result is inside [a, b]" — it does not prove the midpoint rounding the brief prefers. The proof covers the spec; only the reviewer can check the spec covers the intent.</p>
     </div></li>
   </ol>
