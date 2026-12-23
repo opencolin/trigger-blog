@@ -4,8 +4,9 @@ phone: put every question and its choices in your message as plain text, and giv
 should paste in its own code block.
 
 0. Find everything first. Change nothing.
-   - Say what the agent produces (code, specs, media), what "verified" means for it (a compiler, a
-     test suite, an external service), and where a published result goes.
+   - Say what the agent produces (code, specs, media), what "verified" means for it (a compiler or
+     prover like `rattlec build --proved`, a test suite, an external service), and where a
+     published result goes.
    - List the machine each step needs. Heavy toolchains (compilers, provers) want a child task on a
      bigger machine with its own queue, not the parent's.
    - Run `npx trigger.dev@latest --help` and read the docs in node_modules/@trigger.dev/sdk/docs.
@@ -23,8 +24,9 @@ should paste in its own code block.
      a retried run never verifies the same bytes twice, and never mixes different bytes under one key.
    - Checkpoint each candidate and each proof to object storage before use; a resumed parent reuses them.
    - Keep toolchains out of source: layer them from a pinned image digest in a build extension and
-     smoke-check the binary during the build. If the hosted builder runs out of disk on a huge image,
-     deploy with --local-build and say so.
+     smoke-check the binary during the build (the Rattle/AnTT toolchain here is ~14 GB unpacked and
+     rides in this way). If the hosted builder runs out of disk on a huge image, deploy with
+     --local-build and say so.
 
 3. Gate publishing on a person.
    - Create the waitpoint with wait.createToken({ idempotencyKey, timeout }); put the review packet in
@@ -49,3 +51,6 @@ Throughout:
 - Keep the report honest: say what the check covers and what it doesn't. The human gate exists for
   intent a checker can't see.
 - At each stop, say what you verified and what you didn't.
+
+The reference implementation is rattle-trigger — a Rattle + AnTT proof loop on Trigger.dev built
+with exactly these pieces: https://github.com/opencolin/rattle-trigger
