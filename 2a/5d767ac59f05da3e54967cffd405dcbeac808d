@@ -1,0 +1,51 @@
+README.md
+  s_c526c790776f5e::t_fac9dbc5d2a94d 9
+index.html
+  s_c526c790776f5e::t_4696e2c5b8f883 95,99
+  s_c526c790776f5e::t_9ee73caa1b463d 323-337
+  s_c526c790776f5e::t_67aa629178aab1 340
+rattle-on-trigger/migration-prompt.txt
+  s_c526c790776f5e::t_e34046740afd2c 1-51
+disney-trip-on-trigger/index.html
+  s_c526c790776f5e::t_661e9bf77d5034 417
+rattle-on-trigger/index.html
+  s_c526c790776f5e::t_8e127edbb2ca79 1-248,250-374
+  s_c526c790776f5e::t_91b676ec1d352a 249
+what-i-learned/index.html
+  s_c526c790776f5e::t_2310cd9891253e 150
+  s_c526c790776f5e::t_98f87086948783 341
+  s_c526c790776f5e::t_d5861794fd165d 227
+  s_c526c790776f5e::t_a0aa52d7328c74 290
+  s_c526c790776f5e::t_258658675877df 314
+  s_c526c790776f5e::t_72e3ff2820ee42 285
+  s_c526c790776f5e::t_e8d3b6e98ddf30 217
+  s_c526c790776f5e::t_f10b075f4b47c6 260
+  s_c526c790776f5e::t_5e7f895b1696ad 275
+  s_c526c790776f5e::t_acae1aef412ddf 118
+  s_c526c790776f5e::t_ee17ade1c72b2b 123-124
+  s_c526c790776f5e::t_62fc8c170ab474 6
+  s_c526c790776f5e::t_879abe92fed4da 154
+  s_c526c790776f5e::t_76b73b9b810f1f 328
+  s_c526c790776f5e::t_a275bd7848a821 255
+  s_c526c790776f5e::t_51ab6bf9e589c2 300
+  s_c526c790776f5e::t_4952bd8bc42e03 295
+  s_c526c790776f5e::t_8e8e513f37516b 270
+  s_c526c790776f5e::t_0ac88ed2d2301f 265
+  s_c526c790776f5e::t_fca793d9122d24 280
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "2a5d767ac59f05da3e54967cffd405dcbeac808d",
+  "prompts": {},
+  "sessions": {
+    "s_c526c790776f5e": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "daffodil-sherbet",
+        "model": "unknown"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    }
+  }
+}
