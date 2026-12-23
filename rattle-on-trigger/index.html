@@ -113,7 +113,6 @@ ol.steps .note { color: var(--muted); font-size: .9rem; }
     <a href="../img/rattle-trigger.jpg"><img src="../img/rattle-trigger.jpg" alt="Diagram: an agent proposes two bounded fragments, a child task proves them with rattlec on a large-2x x86-64 worker, a waitpoint token gates review for $0 while suspended, and approval publishes the verified ELF to private R2" width="1400" height="875"></a>
     <figcaption>Generate → prove → review → publish. Nothing writes a release except an approval bound to a digest of what was reviewed.</figcaption>
   </figure>
-  <div class="callout"><p><strong>Status, December 23:</strong> version <code>20261223.2</code> deployed to staging with <code>--local-build</code> after the hosted builder ran out of disk on the toolchain layer. The fixture run proved in 25 s on <code>large-2x</code>, parked at the review waitpoint for about eight hours at $0.0000, resumed in 2 s on approval, and published six files to private R2. Still to do: run <code>agent</code> mode (needs a model key), watch a failing proof feed diagnostics back to the agent, and set a failed-run alert.</p></div>
   <section class="forteam">
     <h2>For the Trigger.dev team</h2>
     <ol>
