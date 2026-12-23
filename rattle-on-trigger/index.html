@@ -192,7 +192,7 @@ if (!binary || !log || sha256(binary) !== proof.binarySha256)
     },
   }],
 }</code></pre>
-  <p>No Dockerfile to maintain, and the <code>RUN</code> fails the build on a non-x86 host instead of deploying a worker that can't prove anything. The image is ~3.3 GB compressed and ~14 GB unpacked — which is also where the one real breakage came from: the hosted builder copied the first tree, then hit <code>no space left on device</code> while duplicating the cache under a new owner. <code>deploy --local-build</code> built the same image on the laptop (Docker had 87 GiB free) and pushed it.</p>
+  <p>No Dockerfile to maintain. The <code>RUN</code> line is a smoke check: if the layer lands on a non-x86 host the build fails at that instruction — without it, the deploy would succeed and the first proof run would crash on a worker whose <code>rattlec</code> can't execute. The image is ~3.3 GB compressed and ~14 GB unpacked — which is also where the one real breakage came from: the hosted builder copied the first tree, then hit <code>no space left on device</code> while duplicating the cache under a new owner. <code>deploy --local-build</code> built the same image on the laptop (Docker had 87 GiB free) and pushed it.</p>
 
   <h2>Pattern 4: the agent writes two fragments, not files</h2>
   <p>A proof pipeline that lets the model write whole files is an arbitrary-code service. So the model's output is a schema with two bounded strings — a <code>u8</code> arithmetic expression and an AnTT predicate — whitelisted character by character:</p>
