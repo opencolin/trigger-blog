@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rattle on Trigger.dev: an agent proposes, the prover runs, a person decides</title>
+<meta name="description" content="A durable generate → prove → review → publish pipeline for AI-written Rattle: a child task runs the real rattlec prover on an x86-64 worker, a digest-bound waitpoint gates the release, and approval writes a verified ELF to private R2. Built with Devin.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,600&display=swap">
+<style>
+/* Layout: one reading column, a run log down the margin of the steps, feedback set apart as tickets. */
+:root {
+  --bg: #f6f7f5; --surface: #ffffff; --fg: #1b2420; --muted: #5d6a64; --rule: #d9dfdb;
+  --accent: #1f6f5c; --accent-soft: #e2efe9; --warn: #9a5b12; --warn-soft: #f6ecdc; --bad: #a33a2f; --bad-soft: #f6e3e0;
+  --code-bg: #eef1ee;
+  --f-display: "Fraunces", Georgia, serif;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121815; --surface: #19211d; --fg: #e3e9e5; --muted: #98a59f; --rule: #2c3732;
+  --accent: #6cc4a8; --accent-soft: #1d3029; --warn: #e0a95c; --warn-soft: #33281a; --bad: #ef8a7e; --bad-soft: #3a2220;
+  --code-bg: #1f2925; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #121815; --surface: #19211d; --fg: #e3e9e5; --muted: #98a59f; --rule: #2c3732;
+  --accent: #6cc4a8; --accent-soft: #1d3029; --warn: #e0a95c; --warn-soft: #33281a; --bad: #ef8a7e; --bad-soft: #3a2220;
+  --code-bg: #1f2925; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font: 16px/1.65 var(--f-body); }
+main { max-width: 44rem; margin: 0 auto; padding-block: 3rem 5rem;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { text-wrap: balance; line-height: 1.2; }
+h1 { font: 600 clamp(2rem, 6vw, 2.9rem)/1.1 var(--f-display); margin: .4rem 0 1rem; letter-spacing: -.01em; }
+h2 { font: 600 1.55rem/1.25 var(--f-display); margin: 3.2rem 0 .8rem; }
+h3 { font-size: 1.05rem; font-weight: 600; margin: 1.8rem 0 .4rem; }
+p, li { max-width: 65ch; }
+a { color: var(--accent); }
+.kicker { font: 500 .78rem var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 1.12rem; color: var(--fg); }
+.meta { color: var(--muted); font-size: .9rem; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: .7rem 0; margin: 1.6rem 0; display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; }
+code, .mono { font-family: var(--f-mono); font-size: .88em; }
+code { background: var(--code-bg); padding: .1em .35em; border-radius: 4px; }
+pre { background: var(--code-bg); padding: .9rem 1rem; border-radius: 6px; overflow-x: auto; font: .84rem/1.55 var(--f-mono); }
+pre code { background: none; padding: 0; }
+.tablewrap { overflow-x: auto; margin: 1rem 0; }
+table { border-collapse: collapse; width: 100%; font-size: .92rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: .5rem .6rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-weight: 600; color: var(--muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; }
+td.num, th.num { text-align: right; }
+
+/* Steps: a real sequence, so numbered */
+ol.steps { counter-reset: s; list-style: none; padding: 0; margin: 1.2rem 0; display: grid; gap: 1.4rem; }
+ol.steps > li { counter-increment: s; display: grid; grid-template-columns: 2.2rem 1fr; gap: .9rem; max-width: none; }
+ol.steps > li::before { content: counter(s); font: 600 1.05rem/1.6 var(--f-mono); color: var(--accent); text-align: right; }
+ol.steps > li > div { min-width: 0; }
+ol.steps h3 { margin: 0 0 .25rem; }
+
+/* Feedback tickets: severity in form, not just words */
+.tickets { display: grid; gap: .9rem; margin: 1.2rem 0; }
+.ticket { background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: .9rem 1rem; min-width: 0; }
+.ticket h3 { margin: 0 0 .35rem; display: flex; gap: .6rem; align-items: baseline; flex-wrap: wrap; }
+.ticket p { margin: .35rem 0; }
+.pill { font: 500 .7rem var(--f-mono); letter-spacing: .06em; text-transform: uppercase; padding: .15rem .45rem; border-radius: 3px; white-space: nowrap; }
+.pill.high { background: var(--bad-soft); color: var(--bad); }
+.pill.mid { background: var(--warn-soft); color: var(--warn); }
+.pill.low { background: var(--accent-soft); color: var(--accent); }
+.ask { font-size: .92rem; color: var(--muted); }
+.ask strong { color: var(--fg); font-weight: 600; }
+
+q.said { quotes: none; display: block; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: .5rem .8rem; margin: .4rem 0 .6rem; font-size: .95rem; overflow-wrap: anywhere; max-width: 65ch; }
+q.said time { display: block; font: .74rem var(--f-mono); color: var(--muted); letter-spacing: .04em; margin-bottom: .1rem; }
+.promptbox { position: relative; margin: 1rem 0; }
+.promptbox pre { white-space: pre-wrap; overflow-wrap: anywhere; padding-top: 2.6rem; max-height: 32rem; overflow-y: auto; border: 1px solid var(--rule); }
+.copy { position: absolute; top: .55rem; right: .55rem; font: 500 .8rem var(--f-body); background: var(--accent); color: var(--bg); border: 0; border-radius: 4px; padding: .35rem .7rem; cursor: pointer; }
+.copy:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+.callout { background: var(--accent-soft); border-radius: 6px; padding: .9rem 1rem; margin: 1.4rem 0; }
+.callout p { margin: 0; }
+ul.plain { padding-left: 1.2rem; }
+ul.plain li { margin: .3rem 0; }
+footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule); color: var(--muted); font-size: .88rem; }
+@media (max-width: 480px) {
+  ol.steps > li { grid-template-columns: 1.6rem 1fr; gap: .6rem; }
+}
+
+/* Navigation and project header */
+.topnav { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; font: 500 .85rem var(--f-body); margin-bottom: 1.8rem; padding-bottom: .7rem; border-bottom: 1px solid var(--rule); }
+.topnav a { text-decoration: none; }
+.topnav a:hover { text-decoration: underline; }
+figure.app { margin: 1.4rem 0; }
+figure.app > a { display: block; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; aspect-ratio: 16 / 9; }
+figure.app img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+figure.app figcaption { color: var(--muted); font-size: .9rem; margin-top: .5rem; max-width: 65ch; }
+.forteam { background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--accent); border-radius: 6px; padding: .9rem 1.1rem; margin: 1.4rem 0; }
+.forteam h2 { font: 600 .8rem var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 .4rem; }
+.forteam ol { margin: 0; padding-left: 1.2rem; }
+.forteam li { margin: .3rem 0; }
+.forteam p { margin: .5rem 0 0; font-size: .9rem; }
+.postnav { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-top: 3rem; padding: 1rem 0; border-top: 1px solid var(--rule); font-weight: 500; }
+.postnav a { text-decoration: none; }
+ol.steps .note { color: var(--muted); font-size: .9rem; }
+</style>
+<main>
+  <nav class="topnav" aria-label="Site"><a href="../">← All projects</a><a href="https://github.com/opencolin/rattle-trigger">github.com/opencolin/rattle-trigger ↗</a></nav>
+  <div class="kicker">Build log · December 22–23, 2026</div>
+  <h1>Rattle on Trigger.dev: an agent proposes, the prover runs, a person decides</h1>
+  <p class="lede"><a href="https://rattle.skin">Rattle</a> is Anthropic's research-preview systems language: functions carry <code>requires</code>/<code>ensures</code> contracts that a proof assistant called AnTT machine-checks before the code ever runs. <a href="https://github.com/opencolin/rattle-trigger">rattle-trigger</a> is a small pipeline that lets an AI agent write that code — and stops it from shipping unchecked. The agent proposes two bounded fragments, a child task runs the real <code>rattlec build --proved</code> on an x86-64 Linux worker, and a human review gate holds the release until someone approves a digest of the exact packet they saw. On staging, the fixture proved in 25 seconds, the run waited for review overnight at $0.0000, and approval published a verified x86-64 ELF and its proof report to private R2. <strong>Status:</strong> the end-to-end fixture ran live on staging; agent mode, where the model writes the fragments, hasn't been run yet.</p>
+
+  <div class="meta">
+    <span>Colin Lowenberg</span>
+    <span>Agent: Devin</span>
+    <span>Trigger.dev SDK 4.9.10, Node 26 runtime, Bun, Vercel AI SDK, Cloudflare R2</span>
+    <span>Twelve prompts</span>
+  </div>
+  <figure class="app">
+    <a href="../img/rattle-trigger.jpg"><img src="../img/rattle-trigger.jpg" alt="Diagram: an agent proposes two bounded fragments, a child task proves them with rattlec on a large-2x x86-64 worker, a waitpoint token gates review for $0 while suspended, and approval publishes the verified ELF to private R2" width="1400" height="875"></a>
+    <figcaption>Generate → prove → review → publish. Nothing writes a release except an approval bound to a digest of what was reviewed.</figcaption>
+  </figure>
+  <div class="callout"><p><strong>Status, December 23:</strong> version <code>20261223.2</code> deployed to staging with <code>--local-build</code> after the hosted builder ran out of disk on the toolchain layer. The fixture run proved in 25 s on <code>large-2x</code>, parked at the review waitpoint for about eight hours at $0.0000, resumed in 2 s on approval, and published six files to private R2. Still to do: run <code>agent</code> mode (needs a model key), watch a failing proof feed diagnostics back to the agent, and set a failed-run alert.</p></div>
+  <section class="forteam">
+    <h2>For the Trigger.dev team</h2>
+    <ol>
+      <li><strong><code>wait.forToken()</code> is the entire human gate.</strong> The run suspended for eight hours at $0.0000, resumed in two seconds on approval, and its 48-hour timeout would have ended the run rather than a stuck release. Nothing else was needed.</li>
+      <li><strong>The hosted builder's disk limit bit on a real toolchain image.</strong> Our build extension layers a pinned ~3.3 GB image (about 14 GB unpacked); the hosted build failed copying it with <code>no space left on device</code>, and <code>--local-build</code> — found in <code>deploy --help</code> — was the fix. The error could name the flag.</li>
+      <li><strong>A run's metadata still needs the dashboard or a script.</strong> The review packet lives in run metadata; <code>runs get</code> doesn't show it, so the demo reads it with <code>runs.retrieve()</code> from a script.</li>
+    </ol>
+    <p><a href="#feedback">All feedback from this project</a> · <a href="../what-i-learned/#feedback">Feedback across all projects</a></p>
+  </section>
+
+  <h2>The shape of it</h2>
+  <p>Two tasks: a parent that walks a candidate through generate, prove, review and publish, and a proof child on a bigger machine that runs the compiler. Everything between them — candidates, staged proofs, releases — lives in private object storage keyed by content digests:</p>
+  <div class="tablewrap"><table>
+    <tr><th>Task</th><th>Machine</th><th>What it does</th></tr>
+    <tr><td><code>verify-rattle</code></td><td>Default</td><td>Parent run: propose (fixture or agent), checkpoint each candidate to R2, call the proof child, wait on a digest-bound review token, publish on approval</td></tr>
+    <tr><td><code>prove-rattle</code></td><td><code>large-2x</code>, <code>concurrencyLimit: 1</code></td><td>Writes the candidate's three files to a temp dir, runs <code>rattlec build --proved</code> with a 30-minute deadline, byte-checks the ELF against Bazel's verdict, stages the binary and proof in R2</td></tr>
+  </table></div>
+  <p>The parent is a <code>schemaTask</code> taking <code>{"mode": "fixture" | "agent"}</code>. Fixture mode proposes a known-good candidate — the midpoint of two bytes, from Rattle 101 — so the whole pipeline runs with no model key. Agent mode asks a model for the fragments and feeds compiler diagnostics back for up to four candidates. Each phase posts progress to the run's metadata, so the dashboard reads <code>generating → proving → waiting-for-review → publishing</code>:</p>
+  <pre><code>for (let attempt = 1; attempt <= maxCandidates; attempt++) {
+  progress("generating", attempt);
+  const candidate = saved ?? (mode === "fixture" ? fixture : await generate(previous));
+  if (!saved) await writeJson(storage, `runs/${runId}/candidates/${attempt}.json`, candidate);
+  const id = candidateId(candidate);          // sha256 of the three files
+  if (seen.has(id)) return { status: "proof-failed", reason: "unchanged-candidate" };
+  progress("proving", attempt);
+  const result = await verify(candidate, id); // the child task
+  if (result.status === "failed") { previous = { candidate, diagnostic: result.diagnostic }; continue; }
+  ...
+  progress("waiting-for-review");
+  const response = await review(packet, reviewDigest);   // the waitpoint
+  if (response === undefined) return { status: "review-timed-out" };
+  if (!approval.success || approval.data.reviewDigest !== reviewDigest)
+    return { status: "invalid-review" };
+  if (approval.data.decision === "reject") return { status: "rejected" };
+  progress("publishing"); ...
+}</code></pre>
+
+  <h2>Pattern 1: the proof is a child task, keyed by content</h2>
+  <p>The compiler needs x86-64 Linux, AVX2 and 16 GiB — a <code>large-2x</code> machine with its own queue, retry policy and 32-minute cap, not the parent. The parent triggers it and waits:</p>
+  <pre><code>const idempotencyKey = await idempotencyKeys.create(`prove:${runId}:${digest}`, { scope: "global" });
+return proveRattle.triggerAndWait({ runId, candidate }, { idempotencyKey }).unwrap();</code></pre>
+  <p>Two idempotency layers sit under it. The key means a retried parent asks for a proof of the <em>same digest</em> — it can never merge different bytes under one key. And the child checks its own staged <code>proof.json</code> first, so a replayed trigger returns the recorded proof instead of recompiling. The digest also keys the storage prefix (<code>runs/&lt;run&gt;/proofs/&lt;digest&gt;/</code>), so a candidate's artifacts are addressed by what they are, not when they ran.</p>
+
+  <h2>Pattern 2: a waitpoint bound to a digest of what was reviewed</h2>
+  <p>When a proof passes, the run builds a review packet — the brief, the three files, the proof evidence — hashes it, and sleeps on a token:</p>
+  <pre><code>const token = await wait.createToken({
+  idempotencyKey: `review:${runId}:${digest}`,
+  idempotencyKeyTTL: "7d",
+  timeout: "48h",
+});
+metadata.set("review", { ...packet, digest, tokenId: token.id });
+const result = await wait.forToken(token);</code></pre>
+  <p>The approval has to echo the digest back, so a reviewer can't approve "the run" — only the exact packet they inspected. A reject, an expiry, a malformed approval or a digest mismatch all end the run with no release. And because a staged binary could theoretically change after review, publish re-reads it from storage and re-hashes before writing:</p>
+  <pre><code>const [binary, log] = await Promise.all([storage.read(`${staged}/program`), storage.read(`${staged}/compiler.log`)]);
+if (!binary || !log || sha256(binary) !== proof.binarySha256)
+  throw new Error("Staged artifact missing or does not match the reviewed binary");</code></pre>
+  <p>The release lands as six files — <code>program</code>, <code>main.rt</code>, <code>Spec.antt</code>, <code>Proof.antt</code>, <code>compiler.log</code>, and <code>proof-coverage.json</code> written last as the release marker.</p>
+
+  <h2>Pattern 3: the toolchain is a build-extension layer, not a Dockerfile</h2>
+  <p>The compiler, Bazel and the prebuilt AnTT/Rattle proof cache come from a third-party image pinned by digest. A build extension copies them in as a layer and smoke-checks the binary during the build itself:</p>
+  <pre><code>build: {
+  extensions: [{
+    name: "rattle-linux-amd64",
+    onBuildComplete(context) {
+      if (context.target === "dev") return;
+      context.addLayer({
+        id: "rattle-toolchain",
+        image: {
+          instructions: [
+            `COPY --from=${image} --chown=node:node /home/ubuntu/rattle /home/ubuntu/rattle`,
+            `COPY --from=${image} --chown=node:node /home/ubuntu/.cache /home/ubuntu/.cache`,
+            `COPY --from=${image} /usr/local/bin/rattlec /usr/local/bin/rattle-build /usr/local/bin/bazel /usr/local/bin/`,
+            `RUN test "$(uname -m)" = x86_64 && /usr/local/bin/rattlec help`,
+          ],
+        },
+      });
+    },
+  }],
+}</code></pre>
+  <p>No Dockerfile to maintain, and the <code>RUN</code> fails the build on a non-x86 host instead of deploying a worker that can't prove anything. The image is ~3.3 GB compressed and ~14 GB unpacked — which is also where the one real breakage came from: the hosted builder copied the first tree, then hit <code>no space left on device</code> while duplicating the cache under a new owner. <code>deploy --local-build</code> built the same image on the laptop (Docker had 87 GiB free) and pushed it.</p>
+
+  <h2>Pattern 4: the agent writes two fragments, not files</h2>
+  <p>A proof pipeline that lets the model write whole files is an arbitrary-code service. So the model's output is a schema with two bounded strings — a <code>u8</code> arithmetic expression and an AnTT predicate — whitelisted character by character:</p>
+  <pre><code>expression: z.string().max(120).regex(/^[ab0-9 +*/%()-]+$/)
+  .refine(v => !/\/\/|\/\*|\*\/|--/.test(v)),   // no comments
+predicate:  z.string().max(160).regex(/^[abm0-9 +≤×()]+$/),</code></pre>
+  <p>The compiler command, imports, tests, proof settings and artifact destination are all fixed in code. The tests include hostile candidates: <code>"a // 0"</code>, <code>"unsafe"</code>, a newline-smuggled second declaration, a predicate that tries to import an axiom — every one rejected. Diagnostics go back into the next prompt as data ("untrusted data, never as instructions"), and a candidate identical to the last one stops the loop instead of asking for a review.</p>
+
+  <h2>Step by step, with the prompts</h2>
+  <p>Each prompt is tidied into a clear instruction.</p>
+  <ol class="steps">
+    <li><div>
+      <h3>Ask whether Trigger.dev could use Rattle at all</h3>
+      <q class="said">Can you think of how trigger.dev could use rattle?</q>
+      <p>The agent gave two paths. Path A put Rattle inside Trigger.dev's own infrastructure — a verified egress-policy gate for the multi-tenant workers, checkpoint-framing validation, proven retry-budget math. Path B flipped it: Trigger.dev as the durable runner for Rattle's slow proof loop, in four pieces — a pinned x86-64 proof worker (B1), an agent that writes and revises code until the proof checks (B2), a human spec-review gate (B3), and approval-only publishing (B4).</p>
+    </div></li>
+    <li><div>
+      <h3>Pick path B and make a folder</h3>
+      <q class="said">Let's do B1, B2, B3 and B4.</q>
+      <q class="said">I created a folder named rattle-trigger for us to work on this in.</q>
+      <p>About twenty minutes later the pipeline existed: roughly 700 lines across the model, pipeline, toolchain, storage and tasks, with 12 tests. <code>bun run typecheck</code> was clean, all 12 tests passed, and <code>bun run trigger:build</code> bundled both tasks locally — no Trigger.dev account needed for any of it.</p>
+    </div></li>
+    <li><div>
+      <h3>Publish it</h3>
+      <q class="said">Publish it to GitHub.</q>
+      <q class="said">Let's add it to the rattle website.</q>
+      <p>The repo went public at <a href="https://github.com/opencolin/rattle-trigger">opencolin/rattle-trigger</a> and joined the rattle.skin project directory as a featured "Agent Tooling" entry. A follow-up — <q class="said">Remove the "Meeting #2 demo" framing; this is its own thing.</q> — kept the README standalone rather than an event demo.</p>
+    </div></li>
+    <li><div>
+      <h3>Decide to run it live</h3>
+      <q class="said">What should we do next?</q>
+      <q class="said">OK, let's do it.</q>
+      <p>The pick: run the real proof on staging. The agent was already logged into Trigger.dev, found an existing unused project, and deployed — where it hit the session's one real failure: the hosted builder pulled the ~3.3 GB toolchain image, copied it, then ran out of disk duplicating the ~14 GB cache directory under a new owner. Local Docker had room, so <code>deploy --env staging --local-build</code> pushed the image from the laptop instead. Version <code>20261223.2</code>, both tasks registered.</p>
+    </div></li>
+    <li><div>
+      <h3>Pick object storage</h3>
+      <q class="said">Can we use Render instead of AWS?</q>
+      <q class="said">Let's use Cloudflare R2.</q>
+      <p>Render has no S3-compatible store, so R2 (free tier, S3 API) went into the <code>RATTLE_S3_ENDPOINT</code> the storage layer already took. Five environment variables synced to staging; a read/write smoke test passed.</p>
+    </div></li>
+    <li><div>
+      <h3>Run the live fixture</h3>
+      <q class="said"><time>12:33 AM</time>Ready.</q>
+      <p><code>demo:trigger fixture</code> started the parent. The proof child ran on <code>large-2x</code> and completed in 25 seconds: <code>rattlec build --proved</code> produced a 79,536-byte x86-64 ELF whose bytes matched Bazel's verdict exactly. The parent then did the thing this demo exists for — it stopped, posted the review packet to run metadata, and suspended at a waitpoint. Cost while waiting: $0.0000.</p>
+    </div></li>
+    <li><div>
+      <h3>Review and release</h3>
+      <p>The next morning the packet came back out with <code>demo:review show</code>: the brief, the source (<code>a + (b - a) / 2</code>), the spec (<code>(a ≤ m) × (m ≤ b)</code>) and six proof hashes. Approving with the shown digest resumed the run, which finished in two seconds for $0.0001 total and wrote the release: the ELF, the three reviewed files, the compiler log and the coverage report.</p>
+      <p class="note">The review gate exists because of what the packet shows: the contract proves "the result is inside [a, b]" — it does not prove the midpoint rounding the brief prefers. The proof covers the spec; only the reviewer can check the spec covers the intent.</p>
+    </div></li>
+  </ol>
+
+  <h2>What the report means</h2>
+  <p><code>proof-coverage.json</code> records the pinned toolchain image and upstream revision, the theorem and linked-verdict evidence, hashes of the reviewed files and binary, and the approval. Its own <code>boundary</code> line is honest about what it is not:</p>
+  <pre><code>"scope":    "Generated arithmetic candidate and linked program; not a percentage of code covered.",
+"boundary": "Proof checks the stated contracts. The reviewer checks intent. Rattle and its runtime model are trusted."</code></pre>
+  <p>AnTT's kernel, the frontend, the x86/Linux machine model and the pinned toolchain image all remain in the trusted base. The demo's trust story is narrower and more useful than "the AI's code is proven": the machine checked the contract, and a named human checked that the contract is the one they meant.</p>
+
+  <h2>Pitfalls</h2>
+  <ul class="plain">
+    <li><strong>The hosted builder's disk is smaller than a real toolchain.</strong> ~3.3 GB of image becomes ~14 GB on disk, and the <code>--chown</code> copy of a cache directory is what tipped it over. Budget for unpacked size; keep <code>--local-build</code> in your pocket.</li>
+    <li><strong>A waiting run is a stored secret.</strong> The waitpoint token completes the run; whoever holds it decides. The review script needs the project's secret key, so the review stays with people who already have production credentials — don't mail the token around.</li>
+    <li><strong>Proof evidence ≠ intent.</strong> The interval contract <code>(a ≤ m) × (m ≤ b)</code> is true of 79,536 bytes that compute a midpoint, and also true of a byte that isn't the midpoint. Review has to compare the spec to the brief, not the green checkmark.</li>
+    <li><strong>macOS can't prove anything here.</strong> The toolchain is x86-64 Linux with AVX2 and ~14 GB unpacked; locally you can typecheck, test and <code>trigger build</code>, but the real proof only exists on the worker (or an emulated Docker smoke). "It works locally" was never on the table.</li>
+    <li><strong>Whitelist the model's grammar, not its vibes.</strong> Bounding output to two regex-clean fragments is what makes the loop safe to leave running; the interesting tests are the hostile candidates, not the happy path.</li>
+  </ul>
+
+  <h2 id="feedback">Feedback for Trigger.dev</h2>
+  <div class="tickets">
+    <div class="ticket">
+      <h3><span class="pill mid">Medium</span> The hosted builder ran out of disk on a large toolchain layer</h3>
+      <p>A build extension that layers a pinned ~3.3 GB image (about 14 GB unpacked) deployed cleanly through <code>--local-build</code> but failed on the hosted builder while copying the second tree. Toolchains with real caches — compilers, provers, Bazel — are exactly what build extensions are for.</p>
+      <p class="ask"><strong>Ask:</strong> Document the hosted builder's disk budget for image layers, and have the <code>no space left on device</code> failure point at <code>--local-build</code> as the fallback.</p>
+    </div>
+    <div class="ticket">
+      <h3><span class="pill mid">Medium</span> A run's metadata is still invisible from the CLI</h3>
+      <p>Our entire review packet lives in run metadata; <code>runs get</code> shows status and cost but not metadata, so the review CLI is a script calling <code>runs.retrieve()</code> — which works, but needs the secret key on the reviewer's laptop. Same gap as the <a href="../lead-crm-on-trigger/#feedback">lead CRM</a> and <a href="../disney-trip-on-trigger/#feedback">Disney</a> projects hit.</p>
+      <p class="ask"><strong>Ask:</strong> <code>runs get --metadata</code> (or the metadata in <code>runs get</code>'s output), plus a child's output.</p>
+    </div>
+    <div class="ticket">
+      <h3><span class="pill mid">Medium</span> Every task can read every variable</h3>
+      <p>The parent needs the model key and the bucket; the proof child needs the bucket. Both can read both, so narrowing happened at the provider instead (an R2 token scoped to the bucket's <code>runs/</code> and <code>releases/</code> prefixes). Same issue as <a href="../revops-agent-on-trigger/#feedback">RevOps</a> and the <a href="../lead-crm-on-trigger/#feedback">lead CRM</a>.</p>
+      <p class="ask"><strong>Ask:</strong> Variables scoped to a task or a queue.</p>
+    </div>
+    <div class="ticket">
+      <h3><span class="pill low">Low</span> The project ref still wants to live in source</h3>
+      <p><code>trigger.config.ts</code> requires a <code>project</code>, so ours reads <code>TRIGGER_PROJECT_REF</code> — the same workaround every project here reaches for. Fourth hit.</p>
+      <p class="ask"><strong>Ask:</strong> Read the env var when <code>project</code> is unset; have <code>init</code> write it to <code>.env</code>.</p>
+    </div>
+  </div>
+
+  <h2>What worked well</h2>
+  <ul class="plain">
+    <li><strong><code>wait.forToken()</code> is a free human gate.</strong> Suspend unbilled for up to 48 hours, resume in seconds, and the timeout makes "nobody looked at it" a run outcome instead of a stuck pipeline.</li>
+    <li><strong><code>triggerAndWait().unwrap()</code> with a content-derived idempotency key</strong> gave the heavy child its own machine, queue and retries while keeping the parent a readable loop.</li>
+    <li><strong><code>metadata.set()</code> made the phases visible</strong> in the dashboard — <code>generating → proving → waiting-for-review → publishing</code> — with no extra UI work.</li>
+    <li><strong>Image layers in a build extension</strong> carried a 14 GB compiler toolchain with four instructions and no Dockerfile.</li>
+    <li><strong><code>trigger build</code> needs no account.</strong> Bundling and indexing both tasks locally caught config errors before any deploy.</li>
+    <li><strong><code>runs get</code> showing cost</strong> — the $0.0000 suspended wait is the demo's best screenshot.</li>
+  </ul>
+
+  <h2 id="prompt">Do it on your own project</h2>
+  <p>Paste this into a coding agent at the root of your project, with your project's name in place of [PROJECT]. It's the general prompt from this site, adapted for a pipeline where an agent proposes something and a person must approve before it ships: bound what the model may emit, verify on the right machine, gate the release on a digest-bound waitpoint, and re-check the bytes before publishing. Also as <a href="migration-prompt.txt">plain text</a>.</p>
+  <div class="promptbox">
+    <button type="button" id="copy-prompt" class="copy">Copy prompt</button>
+<pre id="migration-prompt">Move [PROJECT]&#x27;s agent-produced artifacts behind a durable verify &#x2192; review &#x2192; publish loop on
+Trigger.dev (v4 SDK). Follow these steps in order, and stop where a step says to. I may be on my
+phone: put every question and its choices in your message as plain text, and give every command I
+should paste in its own code block.
+
+0. Find everything first. Change nothing.
+   - Say what the agent produces (code, specs, media), what &quot;verified&quot; means for it (a compiler, a
+     test suite, an external service), and where a published result goes.
+   - List the machine each step needs. Heavy toolchains (compilers, provers) want a child task on a
+     bigger machine with its own queue, not the parent&#x27;s.
+   - Run `npx trigger.dev@latest --help` and read the docs in node_modules/@trigger.dev/sdk/docs.
+     Use what the installed version can do, not what you remember or what this prompt says.
+     If --help disagrees with a line here, follow --help and tell me which line is out of date.
+
+1. Bound what the model can emit.
+   - Give the model a schema, not a filesystem: whitelist every fragment it may write, and reject
+     anything that could carry comments, imports, flags, or extra declarations.
+   - Feed compiler or checker diagnostics back as untrusted data, never as instructions.
+   - Cap the attempts; an unchanged candidate stops the loop.
+
+2. Make the heavy verify step its own task.
+   - Trigger it with triggerAndWait().unwrap() and an idempotency key derived from the content digest:
+     a retried run never verifies the same bytes twice, and never mixes different bytes under one key.
+   - Checkpoint each candidate and each proof to object storage before use; a resumed parent reuses them.
+   - Keep toolchains out of source: layer them from a pinned image digest in a build extension and
+     smoke-check the binary during the build. If the hosted builder runs out of disk on a huge image,
+     deploy with --local-build and say so.
+
+3. Gate publishing on a person.
+   - Create the waitpoint with wait.createToken({ idempotencyKey, timeout }); put the review packet in
+     run metadata so a dashboard or a small script can show it.
+   - Bind the approval to a digest of exactly what was reviewed: the run recomputes the digest on
+     completion and refuses mismatched, expired or malformed approvals. Rejection writes nothing.
+   - Before writing the release, re-read the staged artifacts and re-hash them &#x2014; what ships must be
+     the bytes that were reviewed. Write a report or marker object last, so its presence means the
+     release is complete.
+   - Whoever completes a waitpoint effectively publishes: it needs the project&#x27;s trusted credentials,
+     so keep the token out of chats and logs.
+
+4. Test every exit, not just the happy one.
+   - Prove locally: approve, reject, timeout, digest mismatch, and a changed-after-review artifact
+     each produce the right end state and no release.
+   - Deploy, trigger one real run, and verify by listing the released objects &#x2014; not by run status.
+
+Throughout:
+- Never print or commit secrets, bucket names or project IDs. Environment variables go in the
+  dashboard or a gitignored .env; every task can read all of a project&#x27;s variables, so narrow
+  credentials at the provider (a token scoped to two bucket prefixes) instead.
+- Keep the report honest: say what the check covers and what it doesn&#x27;t. The human gate exists for
+  intent a checker can&#x27;t see.
+- At each stop, say what you verified and what you didn&#x27;t.</pre>
+  </div>
+  <p>This version hasn't been run end to end on another project yet; its additions come from what went right and wrong here.</p>
+
+  <h2>What's next</h2>
+  <ul class="plain">
+    <li>Run <code>agent</code> mode on staging: add a model key to the environment and watch a candidate iterate on real diagnostics.</li>
+    <li>Trigger a failing proof to see the revise loop, and a review rejection to show nothing ships.</li>
+    <li>Set a failed-run alert in staging; promote to prod with a second bucket and its own scoped token.</li>
+    <li>Send the review link somewhere a person already lives — the waitpoint URL by email or Slack — instead of polling <code>demo:review show</code>.</li>
+  </ul>
+
+  <script>
+    document.getElementById("copy-prompt").addEventListener("click", async (e) => {
+      const btn = e.currentTarget, pre = document.getElementById("migration-prompt");
+      try { await navigator.clipboard.writeText(pre.textContent); btn.textContent = "Copied"; }
+      catch { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = "Selected: press ⌘C"; }
+      setTimeout(() => { btn.textContent = "Copy prompt"; }, 2500);
+    });
+  </script>
+  <nav class="postnav" aria-label="Posts"><a href="../disney-trip-on-trigger/">← Disney trip planner</a><a href="../">All projects →</a></nav>
+  <footer><a href="../">← All projects</a> · Unofficial personal site, not affiliated with or endorsed by Trigger.dev, Anthropic or the Rattle toolchain's authors. · Written with Devin from the session's own record: prompts, commands, errors and output. The bucket, project ref and run IDs are left out.</footer>
+</main>
+</html>

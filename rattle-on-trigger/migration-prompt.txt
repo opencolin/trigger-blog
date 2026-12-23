@@ -1,0 +1,51 @@
+Move [PROJECT]'s agent-produced artifacts behind a durable verify → review → publish loop on
+Trigger.dev (v4 SDK). Follow these steps in order, and stop where a step says to. I may be on my
+phone: put every question and its choices in your message as plain text, and give every command I
+should paste in its own code block.
+
+0. Find everything first. Change nothing.
+   - Say what the agent produces (code, specs, media), what "verified" means for it (a compiler, a
+     test suite, an external service), and where a published result goes.
+   - List the machine each step needs. Heavy toolchains (compilers, provers) want a child task on a
+     bigger machine with its own queue, not the parent's.
+   - Run `npx trigger.dev@latest --help` and read the docs in node_modules/@trigger.dev/sdk/docs.
+     Use what the installed version can do, not what you remember or what this prompt says.
+     If --help disagrees with a line here, follow --help and tell me which line is out of date.
+
+1. Bound what the model can emit.
+   - Give the model a schema, not a filesystem: whitelist every fragment it may write, and reject
+     anything that could carry comments, imports, flags, or extra declarations.
+   - Feed compiler or checker diagnostics back as untrusted data, never as instructions.
+   - Cap the attempts; an unchanged candidate stops the loop.
+
+2. Make the heavy verify step its own task.
+   - Trigger it with triggerAndWait().unwrap() and an idempotency key derived from the content digest:
+     a retried run never verifies the same bytes twice, and never mixes different bytes under one key.
+   - Checkpoint each candidate and each proof to object storage before use; a resumed parent reuses them.
+   - Keep toolchains out of source: layer them from a pinned image digest in a build extension and
+     smoke-check the binary during the build. If the hosted builder runs out of disk on a huge image,
+     deploy with --local-build and say so.
+
+3. Gate publishing on a person.
+   - Create the waitpoint with wait.createToken({ idempotencyKey, timeout }); put the review packet in
+     run metadata so a dashboard or a small script can show it.
+   - Bind the approval to a digest of exactly what was reviewed: the run recomputes the digest on
+     completion and refuses mismatched, expired or malformed approvals. Rejection writes nothing.
+   - Before writing the release, re-read the staged artifacts and re-hash them — what ships must be
+     the bytes that were reviewed. Write a report or marker object last, so its presence means the
+     release is complete.
+   - Whoever completes a waitpoint effectively publishes: it needs the project's trusted credentials,
+     so keep the token out of chats and logs.
+
+4. Test every exit, not just the happy one.
+   - Prove locally: approve, reject, timeout, digest mismatch, and a changed-after-review artifact
+     each produce the right end state and no release.
+   - Deploy, trigger one real run, and verify by listing the released objects — not by run status.
+
+Throughout:
+- Never print or commit secrets, bucket names or project IDs. Environment variables go in the
+  dashboard or a gitignored .env; every task can read all of a project's variables, so narrow
+  credentials at the provider (a token scoped to two bucket prefixes) instead.
+- Keep the report honest: say what the check covers and what it doesn't. The human gate exists for
+  intent a checker can't see.
+- At each stop, say what you verified and what you didn't.

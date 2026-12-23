@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>What I learned building on Trigger.dev</title>
-<meta name="description" content="What I learned building ten apps on Trigger.dev with Claude Code: a line on each project, the migration prompt and how it grew, lessons, and product feedback for the Trigger.dev team. Unofficial.">
+<meta name="description" content="What I learned building eleven apps on Trigger.dev with coding agents: a line on each project, the migration prompt and how it grew, lessons, and product feedback for the Trigger.dev team. Unofficial.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,600&display=swap">
 <style>
 :root {
@@ -115,13 +115,13 @@ h3 { font: 600 1.15rem/1.3 var(--f-display); margin: 2rem 0 .4rem; }
   <nav class="topnav" aria-label="Site"><a href="../">← All projects</a><span><a href="../migration-prompt.txt">The prompt as plain text</a></span></nav>
   <div class="kicker">Post · December 4, 2026</div>
   <h1>What I learned building on Trigger.dev</h1>
-  <p class="lede">Over two days, Claude Code and I moved or built ten of my apps on Trigger.dev. I used one migration prompt and added to it after each project.</p>
+  <p class="lede">Over two days, Claude Code and I moved or built ten of my apps on Trigger.dev — plus a Rattle proof loop built later with Devin. I used one migration prompt and added to it after each project.</p>
   <div class="meta">
     <span>Colin Lowenberg</span>
     <span>Unofficial; not affiliated with Trigger.dev</span>
     <span>Agent: Claude Code (Opus 5.5)</span>
-    <span>Trigger.dev SDK 4.9.1–4.9.3</span>
-    <span>10 projects, 20 minutes to 3 hours each</span>
+    <span>Trigger.dev SDK 4.9.1–4.9.10</span>
+    <span>11 projects, 20 minutes to 3 hours each</span>
   </div>
 
   <section class="forteam">
@@ -147,10 +147,11 @@ h3 { font: 600 1.15rem/1.3 var(--f-display); margin: 2rem 0 .4rem; }
     <li><a href="../revops-agent-on-trigger/"><strong>RevOps Agent Factory</strong></a><span class="t">about 20 min · deployed, tested</span><br>Nine sales and marketing agents that only ran by hand. The prompt found nothing to move; I said to build anyway, and five went on schedules with <code>python.runScript</code>. All five passed a test run from the CLI; they still read sample data.<br><span class="links"><a href="https://revops-agent.vercel.app">revops-agent.vercel.app ↗</a> · <a href="../revops-agent-on-trigger/">Build log →</a></span></li>
     <li><a href="../lead-crm-on-trigger/"><strong>Lead CRM</strong></a><span class="t">an afternoon · built</span><br>A private CRM's nightly Python pipeline, now tasks that score only new rows ($0.58 for six weeks of leads), build beside the live database and swap behind checks. Run against the real database; deploy next.<br><span class="links">Private app, no public link · <a href="../lead-crm-on-trigger/">Build log →</a></span></li>
     <li><a href="../disney-trip-on-trigger/"><strong>Disney trip planner</strong></a><span class="t">about 50 min · tested</span><br>A family trip site becoming a planner for anyone. Park hours, rides and what's on, once typed by hand, now come from three schedules; the AI key moved from Anthropic to AISA midway. The agent skipped the migration prompt and repeated three of its lessons.<br><span class="links"><a href="https://disneydisney.com">disneydisney.com ↗</a> · <a href="../disney-trip-on-trigger/">Build log →</a></span></li>
+    <li><a href="../rattle-on-trigger/"><strong>rattle-trigger</strong></a><span class="t">about 90 min · live on staging</span><br>A durable generate → prove → review → publish pipeline for AI-written Rattle code, built with Devin. The proof child ran in 25 s on <code>large-2x</code>; the run parked at a digest-bound review waitpoint overnight for $0.0000; approval released a verified ELF to private R2.<br><span class="links"><a href="https://github.com/opencolin/rattle-trigger">github.com/opencolin/rattle-trigger ↗</a> · <a href="../rattle-on-trigger/">Build log →</a></span></li>
   </ul>
 
   <h2 id="prompt">The prompt</h2>
-  <p>Nine of the ten projects started from this prompt, pasted at the root of the project. On the tenth, the Disney trip planner, the agent skipped it and made three mistakes the prompt already guards against. It plans before it changes anything, builds the new pipeline beside the live one, and compares the two before anything switches over. Paste it into Claude Code or another coding agent; it stops and shows you its plan first.</p>
+  <p>Nine of the eleven projects started from this prompt, pasted at the root of the project. On the tenth, the Disney trip planner, the agent skipped it and made three mistakes the prompt already guards against. It plans before it changes anything, builds the new pipeline beside the live one, and compares the two before anything switches over. Paste it into Claude Code or another coding agent; it stops and shows you its plan first.</p>
   <p><button type="button" id="copy-prompt" class="copy">Copy prompt</button> &nbsp;<a href="../migration-prompt.txt">View as text</a></p>
 <pre id="migration-prompt" hidden>Migrate this project's background and scheduled jobs to Trigger.dev (v4 SDK), without risking the live site. Follow these steps in order, and stop where a step says to.
 
@@ -213,6 +214,7 @@ h3 { font: 600 1.15rem/1.3 var(--f-display); margin: 2rem 0 .4rem; }
     <li><strong>RevOps Agent Factory:</strong> trust the installed CLI's <code>--help</code> over the prompt.</li>
     <li><strong>Lead CRM:</strong> compare the new build with live, and ask about anything live has that the build doesn't.</li>
     <li><strong>Disney trip planner:</strong> look for data someone types in by hand.</li>
+    <li><strong>rattle-trigger:</strong> bind a human approval to a digest of what was reviewed, and re-check the staged bytes before publishing.</li>
   </ul>
   <p>Each build log has its full list. The prompt above is the general version; some posts have one adapted to a kind of project:</p>
   <ul class="plain">
@@ -222,6 +224,7 @@ h3 { font: 600 1.15rem/1.3 var(--f-display); margin: 2rem 0 .4rem; }
     <li>Python scripts that only ever ran by hand: <a href="../revops-agent-on-trigger/#prompt">RevOps Agent Factory</a></li>
     <li>A job that rebuilds a database other people read: <a href="../lead-crm-on-trigger/#prompt">Lead CRM</a></li>
     <li>Jobs that keep data fresh from outside APIs or a model: <a href="../disney-trip-on-trigger/#prompt">Disney trip planner</a></li>
+    <li>An agent that proposes and a person who approves: <a href="../rattle-on-trigger/#prompt">rattle-trigger</a></li>
   </ul>
 
   <h2 id="lessons">What I learned</h2>
@@ -249,52 +252,52 @@ h3 { font: 600 1.15rem/1.3 var(--f-display); margin: 2rem 0 .4rem; }
     <tbody>
       <tr>
         <td><span class="pill high">High</span> An agent still can't see everything a run did from the CLI. <code>tasks trigger --wait</code> (CLI 4.9.2) starts a run and prints its output, but a child run's output and any run's metadata still need the dashboard.</td>
-        <td class="hits"><span class="on"></span><span class="on"></span><span class="on"></span><span></span><span class="on"></span><span></span><span class="on"></span><span class="on"></span><span></span><span class="on"></span> 7 of 10</td>
+        <td class="hits"><span class="on"></span><span class="on"></span><span class="on"></span><span></span><span class="on"></span><span></span><span class="on"></span><span class="on"></span><span></span><span class="on"></span><span class="on"></span> 8 of 11</td>
         <td><code>runs get --output</code>, with child runs and metadata.</td>
       </tr>
       <tr>
         <td><span class="pill low">Low</span> Every deploy ends with <code>UndefinedVar</code> Docker warnings for <code>$SSL_CERT_FILE</code>, <code>$REQUESTS_CA_BUNDLE</code> and <code>$PIP_CERT</code>, from the generated Containerfile. An agent has to decide whether to chase them.</td>
-        <td class="hits"><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span></span><span></span><span class="on"></span><span class="on"></span><span></span><span class="on"></span> 7 of 10</td>
+        <td class="hits"><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span></span><span></span><span class="on"></span><span class="on"></span><span></span><span class="on"></span><span></span> 7 of 11</td>
         <td>Silence warnings from the platform's own Dockerfile.</td>
       </tr>
       <tr>
         <td><span class="pill mid">Medium</span> The deploy doesn't say what to do next: no summary of tasks, schedules and synced variables, and no link to Alerts, Environment Variables or webhook endpoints. The agent had to guess where things are in the dashboard. On a 5-minute schedule, "60-minute default cron window" read as if it would run hourly.</td>
-        <td class="hits"><span class="on"></span><span></span><span class="on"></span><span class="on"></span><span class="on"></span><span></span><span></span><span class="on"></span><span></span><span class="on"></span> 6 of 10</td>
+        <td class="hits"><span class="on"></span><span></span><span class="on"></span><span class="on"></span><span class="on"></span><span></span><span></span><span class="on"></span><span></span><span class="on"></span><span class="on"></span> 7 of 11</td>
         <td>End <code>deploy</code> with a summary and direct links, the way it already links to Test.</td>
       </tr>
       <tr>
         <td><span class="pill mid">Medium</span> Declarative schedules go live on deploy, with no way to deploy first and turn them on later. It's unclear whether they, or schedules users create, count against the plan limit.</td>
-        <td class="hits"><span></span><span class="on"></span><span class="on"></span><span class="on"></span><span></span><span class="on"></span><span></span><span class="on"></span><span class="on"></span><span></span> 6 of 10</td>
+        <td class="hits"><span></span><span class="on"></span><span class="on"></span><span class="on"></span><span></span><span class="on"></span><span></span><span class="on"></span><span class="on"></span><span></span><span></span> 6 of 11</td>
         <td><code>active: false</code> on <code>schedules.task</code>; say on the pricing page what counts.</td>
       </tr>
       <tr>
         <td><span class="pill high">High</span> Alerts don't cover the basics. New projects can't alert on a failed deploy, and an alert drafted by Ask Trigger defaulted to "&gt; 50 failed runs in 10 minutes", which never fires for a few jobs a day.</td>
-        <td class="hits"><span></span><span class="on"></span><span class="on"></span><span></span><span></span><span></span><span></span><span class="on"></span><span></span><span></span> 3 of 10</td>
+        <td class="hits"><span></span><span class="on"></span><span class="on"></span><span></span><span></span><span></span><span></span><span class="on"></span><span></span><span></span><span></span> 3 of 11</td>
         <td>A failed-deploy alert in the new system, and "any run failing" (&gt; 0) as the default.</td>
       </tr>
       <tr>
         <td><span class="pill mid">Medium</span> <code>syncEnvVars</code> uploads whatever token is in the deploying shell, overwrites dashboard values, and its record form is never secret.</td>
-        <td class="hits"><span class="on"></span><span class="on"></span><span class="on"></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span> 3 of 10</td>
+        <td class="hits"><span class="on"></span><span class="on"></span><span class="on"></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span> 3 of 11</td>
         <td>Show what a deploy will sync and overwrite; make secret the default.</td>
       </tr>
       <tr>
         <td><span class="pill mid">Medium</span> The project ref is hard-coded in <code>trigger.config.ts</code>, so it's in the first commit of every project and goes public with the repo.</td>
-        <td class="hits"><span></span><span></span><span></span><span></span><span></span><span></span><span class="on"></span><span class="on"></span><span></span><span class="on"></span> 3 of 10</td>
+        <td class="hits"><span></span><span></span><span></span><span></span><span></span><span></span><span class="on"></span><span class="on"></span><span></span><span class="on"></span><span class="on"></span> 4 of 11</td>
         <td>Read <code>TRIGGER_PROJECT_REF</code> when <code>project</code> is missing; have <code>init</code> put it in <code>.env</code>.</td>
       </tr>
       <tr>
         <td><span class="pill mid">Medium</span> The Python extension's behaviour is only in the source: the image's Python version, that <code>runScript</code> passes the whole task environment, that a non-zero exit throws with the output, that <code>scripts</code> globs copy any file. <code>/docs/python</code> is a 404.</td>
-        <td class="hits"><span></span><span class="on"></span><span class="on"></span><span></span><span></span><span></span><span></span><span class="on"></span><span></span><span></span> 3 of the 5 using Python</td>
+        <td class="hits"><span></span><span class="on"></span><span class="on"></span><span></span><span></span><span></span><span></span><span class="on"></span><span></span><span></span><span></span> 3 of the 5 using Python</td>
         <td>One docs page covering these, and an option to pass only named variables to Python.</td>
       </tr>
       <tr>
         <td><span class="pill mid">Medium</span> Every task in an environment can read all of its variables, so a task that only reads can read the credentials of one that writes. Keeping them apart takes a second project.</td>
-        <td class="hits"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span class="on"></span><span class="on"></span><span></span> 2 of 10</td>
+        <td class="hits"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span class="on"></span><span class="on"></span><span></span><span class="on"></span> 3 of 11</td>
         <td>Variables scoped to a task or a queue.</td>
       </tr>
     </tbody>
   </table></div>
-  <p style="font-size:.85rem;color:var(--muted)">Squares, left to right: colinslist.org, buildweek.ai, colin.chat, bob.chat, AgentCamp, The Free Credit Guy, wassup.dog, RevOps Agent Factory, Lead CRM, Disney trip planner.</p>
+  <p style="font-size:.85rem;color:var(--muted)">Squares, left to right: colinslist.org, buildweek.ai, colin.chat, bob.chat, AgentCamp, The Free Credit Guy, wassup.dog, RevOps Agent Factory, Lead CRM, Disney trip planner, rattle-trigger.</p>
 
   <h3>Seen once</h3>
   <p>Each links to the post with the details and the ask.</p>
@@ -308,6 +311,7 @@ h3 { font: 600 1.15rem/1.3 var(--f-display); margin: 2rem 0 .4rem; }
     <li><span class="pill mid">Medium</span> <code>env set</code> takes a secret only as a command-line argument, and has no dev environment. <a href="../openinstinct-on-trigger/#feedback">wassup.dog</a></li>
     <li><span class="pill mid">Medium</span> A schedule needs a static key where local runs used a 12-hour Vercel OIDC token. Runs have an OIDC token of their own, but no page on using it with other providers. <a href="../lead-crm-on-trigger/#feedback">Lead CRM</a></li>
     <li><span class="pill mid">Medium</span> A deploy went through into a production environment with no variables, and three schedules went live whose tasks read a token that wasn't there. <a href="../disney-trip-on-trigger/#feedback">Disney trip planner</a></li>
+    <li><span class="pill mid">Medium</span> The hosted builder ran out of disk copying a ~14 GB toolchain image layer; <code>--local-build</code>, found via <code>deploy --help</code>, was the fix. <a href="../rattle-on-trigger/#feedback">rattle-trigger</a></li>
     <li><span class="pill low">Low</span> The OIDC token names the environment, not the run, so a task calling back to its own app can't prove which run it is. <a href="../agentcamp-on-trigger/#feedback">AgentCamp</a></li>
     <li><span class="pill low">Low</span> Scheduled tasks show a placeholder-looking Test payload, Reveal is on while pasting a Secret, and production-only variables are flagged "Needs attention". <a href="../colinslist-on-trigger/#feedback">colinslist.org</a></li>
     <li><span class="pill low">Low</span> No example of a scheduled pipeline that waits for a person's approval before its last step; the agent reached for an environment flag instead of a waitpoint. <a href="../lead-crm-on-trigger/#feedback">Lead CRM</a></li>
@@ -321,6 +325,7 @@ h3 { font: 600 1.15rem/1.3 var(--f-display); margin: 2rem 0 .4rem; }
     <li>wassup.dog needs its iMessage line.</li>
     <li>The RevOps Agent Factory needs a real CRM to read.</li>
     <li>The lead CRM needs a long-lived AI Gateway key, then its first deploy.</li>
+    <li>rattle-trigger needs its agent mode run and a failed-proof loop on staging.</li>
     <li>The Disney trip planner needs its alert, and an app that reads its data.</li>
   </ul>
 
@@ -333,6 +338,6 @@ h3 { font: 600 1.15rem/1.3 var(--f-display); margin: 2rem 0 .4rem; }
     });
   </script>
   <nav class="postnav" aria-label="Posts"><a href="../">← All projects</a><a href="../colinslist-on-trigger/">The first project: colinslist.org →</a></nav>
-  <footer><a href="../">← All projects</a> · Unofficial personal site, not affiliated with or endorsed by Trigger.dev. · Written with Claude Code from each project's build log. · <a href="https://github.com/opencolin/trigger-blog">Source on GitHub</a></footer>
+  <footer><a href="../">← All projects</a> · Unofficial personal site, not affiliated with or endorsed by Trigger.dev. · Written with coding agents from each project's build log. · <a href="https://github.com/opencolin/trigger-blog">Source on GitHub</a></footer>
 </main>
 </html>

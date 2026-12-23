@@ -92,11 +92,11 @@ footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule
   <p class="byline">by Colin Lowenberg · unofficial, not affiliated with Trigger.dev</p>
   <p class="lede">Apps I run, mostly for my AI events in San Francisco, moved onto Trigger.dev or built on it with Claude Code, in 20 minutes to 3 hours.</p>
   <div class="stats">
-    <span><b>10</b>projects</span>
+    <span><b>11</b>projects</span>
     <span><b>4</b>running live on Trigger.dev</span>
     <span><b>20 min–3 h</b>per project</span>
     <span><b>1</b>Slack agent</span>
-    <span>Trigger.dev SDK <b>4.9.1–4.9.3</b></span>
+    <span>Trigger.dev SDK <b>4.9.1–4.9.10</b></span>
   </div>
 
   <div class="migrate">
@@ -320,8 +320,23 @@ footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule
       </div>
     </article>
 
+    <article class="project">
+      <a class="shot" href="rattle-on-trigger/" aria-label="Read the rattle-trigger build log"><img src="img/rattle-trigger.jpg" alt="Diagram: an agent proposes two bounded fragments, a child task proves them with rattlec on a large-2x x86-64 worker, a waitpoint token gates review, and approval publishes the verified ELF to private R2" width="1400" height="875" loading="lazy"></a>
+      <div class="body">
+        <h3><a href="https://github.com/opencolin/rattle-trigger">rattle-trigger</a> <a class="site" href="https://github.com/opencolin/rattle-trigger">github.com/opencolin/rattle-trigger ↗</a></h3>
+        <p>A durable generate → prove → review → publish pipeline for AI-written <a href="https://rattle.skin">Rattle</a> code: an agent proposes a tiny program and its proof contract, a child task runs the real prover on an x86-64 worker, and nothing ships until a person approves a digest of exactly what they reviewed.</p>
+        <dl>
+          <dt>On Trigger.dev</dt><dd>Two tasks: a parent that generates candidates, checkpoints them to private R2, and waits on a digest-bound review token; and a proof child on <code>large-2x</code> that runs <code>rattlec --proved</code> and byte-checks the ELF against the verdict.</dd>
+          <dt>Replaced</dt><dd>Nothing: a new build for the Rattle community, and a demo of Trigger.dev running real compilers behind a human gate.</dd>
+          <dt>Time</dt><dd>About 90 minutes from an empty folder to a live fixture run; the review wait was overnight at $0.0000.</dd>
+          <dt>Status</dt><dd><span class="status part">Tested</span> Live on staging: the fixture proved in 25 s, was approved, and released to private R2. Agent mode untested.</dd>
+        </dl>
+        <div class="actions"><a class="visit" href="https://github.com/opencolin/rattle-trigger">Visit the repo ↗</a><a class="read" href="rattle-on-trigger/">Read the build log →</a></div>
+      </div>
+    </article>
+
   </div>
 
-  <footer>By Colin Lowenberg · Unofficial personal site, not affiliated with Trigger.dev · Written with Claude Code from each session's own record · Screenshots taken December 4, 2026 · <a href="https://github.com/opencolin/trigger-blog">Source on GitHub</a></footer>
+  <footer>By Colin Lowenberg · Unofficial personal site, not affiliated with Trigger.dev · Written with coding agents from each session's own record · Screenshots taken December 4, 2026 · <a href="https://github.com/opencolin/trigger-blog">Source on GitHub</a></footer>
 </main>
 </html>
