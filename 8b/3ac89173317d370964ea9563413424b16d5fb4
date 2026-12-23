@@ -1,0 +1,25 @@
+rattle-on-trigger/index.html
+  s_c526c790776f5e::t_9d7e9f0a5b0e92 347-350
+  s_c526c790776f5e::t_f83e6046ef4df2 321-323
+  s_c526c790776f5e::t_045515d253d1ea 301-303
+rattle-on-trigger/migration-prompt.txt
+  s_c526c790776f5e::t_c6eb49735aa3aa 27-29
+  s_c526c790776f5e::t_ed3f6cec9cf79c 54-56
+  s_c526c790776f5e::t_d7e4431ab5e708 7-9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "8b3ac89173317d370964ea9563413424b16d5fb4",
+  "prompts": {},
+  "sessions": {
+    "s_c526c790776f5e": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "daffodil-sherbet",
+        "model": "unknown"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    }
+  }
+}
