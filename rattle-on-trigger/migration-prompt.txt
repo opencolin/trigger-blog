@@ -1,60 +1,60 @@
-Build a Rattle proof pipeline on Trigger.dev (v4 SDK), like rattle-trigger: an agent proposes
-Rattle code, a child task proves it with rattlec on an x86-64 worker, and nothing publishes until
-a person approves a digest of what they reviewed. The reference implementation is
-https://github.com/opencolin/rattle-trigger — clone it, or build the same pieces here. Follow the
-steps in order and stop where a step says to. I may be on my phone: put every question and its
-choices in your message as plain text, and give every command I should paste in its own code block.
+Build a Rattle proof pipeline on Trigger.dev (v4 SDK): an agent proposes Rattle code, a task proves
+it with rattlec, and nothing is released until a person approves a hash of what they reviewed.
+Use https://github.com/opencolin/rattle-trigger as the reference: clone it, or build the same
+pieces here. Follow the steps in order, and stop where a step says to. I may be on my phone: put
+every question and its choices in your message as plain text, and give every command I should
+paste in its own code block.
 
-0. Read everything first. Change nothing.
-   - Read Rattle's docs: what main.rt, Spec.antt and Proof.antt look like, what
-     `rattlec build --proved` checks, and what it needs (x86-64 Linux, AVX2, the prebuilt proof
-     cache).
-   - Run `npx trigger.dev@latest --help` and read the docs in node_modules/@trigger.dev/sdk/docs.
-     Use what the installed version can do, not what you remember or what this prompt says.
-     If --help disagrees with a line here, follow --help and tell me which line is out of date.
+0. Read first; change nothing.
+   - Read the reference repo, then Rattle's guide and threat model (rattle/docs/GUIDE.md and
+     rattle/docs/THREAT_MODEL.md in https://github.com/anthropics/rattle).
+   - Run the installed Trigger.dev CLI's --help and read node_modules/@trigger.dev/sdk/docs. If they
+     disagree with a line here, follow them and tell me which line is out of date.
+   - Tell me which program we'll prove, what its spec promises in plain English, and which parts
+     the model may write.
+   - Stop and show me the plan before building anything.
 
-1. Bound what the model writes.
-   - The model proposes fragments with a schema, not files: whitelist every field it may emit and
-     reject comments, imports, flags or extra declarations.
-   - Feed rattlec's diagnostics back as untrusted data, never as instructions; cap the candidates
-     and stop when one comes back unchanged.
-   - Ship a fixture mode: one known-good candidate hard-coded, so the whole loop runs with no
-     model key.
+1. Limit what the model writes.
+   - The model fills in named fragments, never whole files. Check each one against a schema with a
+     length limit and a list of allowed characters. Refuse comments, imports, new declarations
+     and compiler flags.
+   - Send rattlec's errors back to the model as untrusted data, never as instructions. Stop after
+     four candidates, or when it repeats one it already tried.
+   - Add a fixture mode: one known-good candidate, so the whole pipeline runs without a model key.
 
-2. Run the proof as its own task, on the right machine.
-   - The prover is heavy and platform-bound: give it a separate task on a bigger machine
-     (large-2x), its own queue (concurrencyLimit 1) and a deadline.
-   - Trigger it with triggerAndWait().unwrap() and an idempotency key derived from the candidate
-     digest: a retried run never proves the same bytes twice and never mixes different bytes under
-     one key. Have the child return its staged proof if it's already there.
-   - Checkpoint every candidate and every proof to object storage keyed by digest; a resumed
-     parent reuses them instead of regenerating.
-   - Layer the toolchain from a pinned image digest in a build extension, and smoke-check it
-     during the build (`uname -m` is x86_64, `rattlec help` exits 0). A ~14 GB toolchain will
-     exceed the hosted builder's disk — deploy with --local-build and say so when it does.
+2. Make the proof its own task.
+   - Run it on large-2x, one at a time, with a time limit: rattlec needs x86-64 Linux with AVX2 and
+     16 GiB of memory. Start the compiler with a clean environment, so it can't read our secrets.
+   - Call it with triggerAndWait().unwrap() and an idempotency key made from the run ID and the
+     candidate's hash. If a saved proof exists, return it instead of proving again.
+   - Save every candidate and proof to private object storage, so a retry continues where it stopped.
+   - Copy the toolchain from the image pinned in the reference repo's src/toolchain.ts. If the
+     installed SDK has named machines, give the image to the proof task alone; if not, use a build
+     extension. Run `rattlec help` during the build, so a broken toolchain fails the deploy.
 
-3. Gate publishing on a person.
-   - Create the waitpoint with wait.createToken({ idempotencyKey, timeout }); put the review
-     packet — the brief, the source, the spec, the proof hashes, the digest — in run metadata so
-     a dashboard or a small script can show it.
-   - Bind the approval to the digest: recompute it on completion and refuse mismatched, expired
-     or malformed approvals. Rejection writes nothing.
-   - Before writing the release, re-read the staged artifacts and re-hash them — what ships must
-     be the bytes that were reviewed. Write a proof-coverage report last, so its presence means
-     the release is complete.
-   - Whoever completes a waitpoint effectively publishes: it needs the project's trusted
-     credentials, so keep the token out of chats and logs.
+3. Put a person before the release.
+   - Put the review packet in run metadata: the brief, the source, the spec, the proof's hashes, and
+     a hash of the packet itself. Flush the metadata, then wait on a token that has a timeout.
+   - The approval must send the same hash back. A rejection, a timeout, a malformed answer or a
+     different hash releases nothing.
+   - Before releasing, read the saved program again and check its hash. Write the proof report last,
+     so its presence means the release is complete.
+   - Keep the token's URL out of chats and logs. Anyone who has it can approve.
 
-4. Test every exit, not just the happy one.
-   - Prove locally: approve, reject, timeout, digest mismatch and a changed-after-review artifact
-     each produce the right end state and no release.
-   - Deploy to staging, trigger one real run, and verify by listing the released objects — not
-     by run status.
+4. Test it locally, with stand-ins for the model and the prover.
+   - Cover approve, reject, timeout, wrong hash, and a program changed after the review. Only an
+     approval may release anything.
+   - Stop and show me the results. Then ask me for what only I can create: the Trigger.dev project,
+     a private bucket, and a key that can read, write and list that one bucket.
+
+5. Deploy to staging and run it.
+   - Deploy with --local-build. The toolchain is about 14 GB unpacked, and the hosted builder ran
+     out of disk on it.
+   - Run fixture mode. When it waits for review, stop and show me the packet. I decide.
+   - After I approve, check the release by listing the files in the bucket, not by the run's status.
 
 Throughout:
-- Never print or commit secrets, bucket names or project IDs. Environment variables go in the
-  dashboard or a gitignored .env; every task can read all of a project's variables, so narrow
-  credentials at the provider (a token scoped to two bucket prefixes) instead.
-- Keep the report honest: a proof checks the stated contracts; the reviewer checks intent.
-  Rattle and its runtime model stay in the trusted base — say so.
+- Never print or commit secrets, bucket names or project refs.
+- Say what the proof covers: it checks the contract, and a person checks that the contract is the
+  right one. Rattle is a research preview, so don't use this to ship production code.
 - At each stop, say what you verified and what you didn't.
