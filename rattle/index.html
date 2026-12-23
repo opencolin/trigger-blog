@@ -102,7 +102,7 @@ ol.steps .note { color: var(--muted); font-size: .9rem; }
   <div class="kicker">Build log · December 22–23, 2026</div>
   <h1>Rattle on Trigger.dev: an agent proposes, the prover runs, a person decides</h1>
   <p class="lede"><a href="https://github.com/anthropics/rattle">Rattle</a> is Anthropic's research-preview language. It looks like Rust, but each function states what it needs and what it promises, and a proved build fails unless the proof checks. <a href="https://github.com/opencolin/rattle-trigger">rattle-trigger</a> runs those proofs on Trigger.dev for code an AI agent writes, then waits for a person to approve the result before releasing it.</p>
-  <p>I've run it end to end on staging in both modes. The built-in example proved in 25 seconds, waited overnight for a review, and released on approval. In agent mode the model writes the fragments itself: its first candidate proved in 27 seconds, and the whole run — prove, review, release — finished in about three minutes for $0.0002. Both programs are in private storage with their proof reports.</p>
+  <p>I've run it end to end on staging in both modes. The built-in example proved in 25 seconds, waited overnight for a review, and released on approval. In agent mode the model writes the fragments itself: its first candidate proved in 27 seconds, and the whole run — prove, review, release — finished in about three minutes for $0.0002. Both programs are in private storage with their proof reports. If Rattle is new to you, <a href="https://rattle.skin">rattle.skin</a> has the language's course and project directory — this demo is listed there.</p>
 
   <div class="meta">
     <span>Colin Lowenberg</span>
