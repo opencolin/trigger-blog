@@ -156,7 +156,7 @@ ol.steps .note { color: var(--muted); font-size: .9rem; }
 return proveRattle.triggerAndWait({ runId, candidate }, { idempotencyKey }).unwrap();</code></pre>
   <p>Two idempotency layers sit under it. The key means a retried parent asks for a proof of the <em>same digest</em> — it can never merge different bytes under one key. And the child checks its own staged <code>proof.json</code> first, so a replayed trigger returns the recorded proof instead of recompiling. The digest also keys the storage prefix (<code>runs/&lt;run&gt;/proofs/&lt;digest&gt;/</code>), so a candidate's artifacts are addressed by what they are, not when they ran.</p>
 
-  <h2>Pattern 2: a waitpoint bound to a digest of what was reviewed</h2>
+  <h2>Pattern 2: approve the bytes, not the run</h2>
   <p>When a proof passes, the run builds a review packet — the brief, the three files, the proof evidence — hashes it, and sleeps on a token:</p>
   <pre><code>const token = await wait.createToken({
   idempotencyKey: `review:${runId}:${digest}`,
