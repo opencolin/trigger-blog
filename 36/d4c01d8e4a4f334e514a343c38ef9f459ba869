@@ -1,0 +1,26 @@
+index.html
+  s_c526c790776f5e::t_68da2d741bcf0e 332
+what-i-learned/index.html
+  s_c526c790776f5e::t_0daf4f6d36240c 328
+rattle/index.html
+  s_c526c790776f5e::t_e98d04b3cadcc5 149
+  s_c526c790776f5e::t_349068df6aa4a5 248
+  s_c526c790776f5e::t_effac446a31a76 105
+  s_c526c790776f5e::t_f40cac4fd0fc88 373
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "36d4c01d8e4a4f334e514a343c38ef9f459ba869",
+  "prompts": {},
+  "sessions": {
+    "s_c526c790776f5e": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "daffodil-sherbet",
+        "model": "unknown"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    }
+  }
+}
