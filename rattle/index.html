@@ -102,7 +102,7 @@ ol.steps .note { color: var(--muted); font-size: .9rem; }
   <div class="kicker">Build log · December 22–23, 2026</div>
   <h1>Rattle on Trigger.dev: an agent proposes, the prover runs, a person decides</h1>
   <p class="lede"><a href="https://github.com/anthropics/rattle">Rattle</a> is Anthropic's research-preview language. It looks like Rust, but each function states what it needs and what it promises, and a proved build fails unless the proof checks. <a href="https://github.com/opencolin/rattle-trigger">rattle-trigger</a> runs those proofs on Trigger.dev for code an AI agent writes, then waits for a person to approve the result before releasing it.</p>
-  <p>So far I've run it on staging with a built-in example. The proof took 25 seconds, the run waited overnight for a review, and the approval released the program and its proof report to private storage. The agent hasn't written any code yet: that mode is built and tested with a stand-in for the model, and running it for real is next.</p>
+  <p>I've run it end to end on staging in both modes. The built-in example proved in 25 seconds, waited overnight for a review, and released on approval. In agent mode the model writes the fragments itself: its first candidate proved in 27 seconds, and the whole run — prove, review, release — finished in about three minutes for $0.0002. Both programs are in private storage with their proof reports.</p>
 
   <div class="meta">
     <span>Colin Lowenberg</span>
@@ -146,7 +146,7 @@ Accept a b m = (a ≤ m) × (m ≤ b)</code></pre>
     <tr><td><code>verify-rattle</code></td><td><code>small-1x</code>, the default</td><td>Gets a candidate, calls the proof task, waits for a review, and releases on approval</td></tr>
     <tr><td><code>prove-rattle</code></td><td><code>large-2x</code>, one at a time</td><td>Runs <code>rattlec build --proved</code> with a 30-minute limit, checks that the program is byte for byte the one Rattle verified, and saves it with its proof</td></tr>
   </table></div>
-  <p>Fixture mode uses the example above, so the whole pipeline runs without a model key. Agent mode asks a model for the two fragments and sends the compiler's errors back, for up to four candidates. It stops early if the model repeats one.</p>
+  <p>Fixture mode uses the example above, so the whole pipeline runs without a model key. Agent mode asks a model for the two fragments and sends the compiler's errors back, for up to four candidates. It stops early if the model repeats one. When I ran agent mode for real, the model's first candidate was the same midpoint expression the fixture carries.</p>
 
   <h2>Pattern 1: the proof is a child task, keyed by content</h2>
   <p>The prover needs x86-64 Linux with AVX2 and 16 GiB of memory, which means <code>large-2x</code>. The parent mostly waits, so it stays on the default machine and calls the proof as a child task:</p>
@@ -245,6 +245,7 @@ AWS_SECRET_ACCESS_KEY</code></pre>
       <p>Put a staging API key in <code>.env</code> as <code>TRIGGER_SECRET_KEY</code>, then:</p>
       <pre><code>bun run demo:trigger fixture</code></pre>
       <p>It prints a run ID. My proof took 25 seconds and produced a 79,536-byte program. Then the run stopped to wait for a review — and billed $0.0000 the whole time it waited.</p>
+      <p class="note">With a model key (<code>AI_GATEWAY_API_KEY</code>) in <code>.env</code>, <code>bun run demo:trigger agent</code> runs the model's own fragments through the same steps. Ours proposed the same candidate on its first try and proved in 27 seconds.</p>
     </div></li>
     <li><div>
       <h3>Review the packet, then approve by digest</h3>
@@ -369,7 +370,7 @@ Throughout:
 
   <h2>What's next</h2>
   <ul class="plain">
-    <li>Run agent mode on staging, and watch it fix a candidate the prover refused.</li>
+    <li>Give agent mode a candidate the prover refuses, and watch it fix it on the next try.</li>
     <li>Reject a review on staging, to see that nothing is released.</li>
     <li>Move the toolchain to a named machine, so only the proof task carries it.</li>
     <li>Set an alert for failed runs.</li>
