@@ -1,0 +1,20 @@
+rattle-on-trigger/index.html
+  s_c526c790776f5e::t_4f1c2c67b68a96 204-205,208-209,212-213,216-217,220-222,225-226,229-231,234-237
+  s_c526c790776f5e::t_f2836c392b6682 110
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "5e3dee2801cc069d6499b489de645b57d8a9ddaf",
+  "prompts": {},
+  "sessions": {
+    "s_c526c790776f5e": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "daffodil-sherbet",
+        "model": "unknown"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    }
+  }
+}
