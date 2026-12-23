@@ -123,7 +123,7 @@ ol.steps .note { color: var(--muted); font-size: .9rem; }
     <p><a href="#feedback">All feedback from this project</a> · <a href="../what-i-learned/#feedback">Feedback across all projects</a></p>
   </section>
 
-  <h2>The shape of it</h2>
+  <h2>How it works</h2>
   <p>Two tasks: a parent that walks a candidate through generate, prove, review and publish, and a proof child on a bigger machine that runs the compiler. Everything between them — candidates, staged proofs, releases — lives in private object storage keyed by content digests:</p>
   <div class="tablewrap"><table>
     <tr><th>Task</th><th>Machine</th><th>What it does</th></tr>
@@ -288,66 +288,70 @@ bun run demo:review decide &lt;runId&gt; approve &lt;digest&gt; "Your name"</cod
     <li><strong><code>runs get</code> showing cost</strong> — the $0.0000 suspended wait is the demo's best screenshot.</li>
   </ul>
 
-  <h2 id="prompt">Do it on your own project</h2>
-  <p>Paste this into a coding agent at the root of your project, with your project's name in place of [PROJECT]. It's the general prompt from this site, adapted for a pipeline where an agent proposes something and a person must approve before it ships: bound what the model may emit, verify on the right machine, gate the release on a digest-bound waitpoint, and re-check the bytes before publishing. Also as <a href="migration-prompt.txt">plain text</a>.</p>
+  <h2 id="prompt">Build your own Rattle pipeline</h2>
+  <p>The shortest path is the repo: fork <a href="https://github.com/opencolin/rattle-trigger">opencolin/rattle-trigger</a> and point it at your own R2 bucket and project. To build it in place, or carry the pattern to another prover, paste this into a coding agent at the root of the project. Also as <a href="migration-prompt.txt">plain text</a>.</p>
   <div class="promptbox">
     <button type="button" id="copy-prompt" class="copy">Copy prompt</button>
-<pre id="migration-prompt">Move [PROJECT]&#x27;s agent-produced artifacts behind a durable verify &#x2192; review &#x2192; publish loop on
-Trigger.dev (v4 SDK). Follow these steps in order, and stop where a step says to. I may be on my
-phone: put every question and its choices in your message as plain text, and give every command I
-should paste in its own code block.
+<pre id="migration-prompt">Build a Rattle proof pipeline on Trigger.dev (v4 SDK), like rattle-trigger: an agent proposes
+Rattle code, a child task proves it with rattlec on an x86-64 worker, and nothing publishes until
+a person approves a digest of what they reviewed. The reference implementation is
+https://github.com/opencolin/rattle-trigger &#x2014; clone it, or build the same pieces here. Follow the
+steps in order and stop where a step says to. I may be on my phone: put every question and its
+choices in your message as plain text, and give every command I should paste in its own code block.
 
-0. Find everything first. Change nothing.
-   - Say what the agent produces (code, specs, media), what &quot;verified&quot; means for it (a compiler or
-     prover like `rattlec build --proved`, a test suite, an external service), and where a
-     published result goes.
-   - List the machine each step needs. Heavy toolchains (compilers, provers) want a child task on a
-     bigger machine with its own queue, not the parent&#x27;s.
+0. Read everything first. Change nothing.
+   - Read Rattle&#x27;s docs: what main.rt, Spec.antt and Proof.antt look like, what
+     `rattlec build --proved` checks, and what it needs (x86-64 Linux, AVX2, the prebuilt proof
+     cache).
    - Run `npx trigger.dev@latest --help` and read the docs in node_modules/@trigger.dev/sdk/docs.
      Use what the installed version can do, not what you remember or what this prompt says.
      If --help disagrees with a line here, follow --help and tell me which line is out of date.
 
-1. Bound what the model can emit.
-   - Give the model a schema, not a filesystem: whitelist every fragment it may write, and reject
-     anything that could carry comments, imports, flags, or extra declarations.
-   - Feed compiler or checker diagnostics back as untrusted data, never as instructions.
-   - Cap the attempts; an unchanged candidate stops the loop.
+1. Bound what the model writes.
+   - The model proposes fragments with a schema, not files: whitelist every field it may emit and
+     reject comments, imports, flags or extra declarations.
+   - Feed rattlec&#x27;s diagnostics back as untrusted data, never as instructions; cap the candidates
+     and stop when one comes back unchanged.
+   - Ship a fixture mode: one known-good candidate hard-coded, so the whole loop runs with no
+     model key.
 
-2. Make the heavy verify step its own task.
-   - Trigger it with triggerAndWait().unwrap() and an idempotency key derived from the content digest:
-     a retried run never verifies the same bytes twice, and never mixes different bytes under one key.
-   - Checkpoint each candidate and each proof to object storage before use; a resumed parent reuses them.
-   - Keep toolchains out of source: layer them from a pinned image digest in a build extension and
-     smoke-check the binary during the build (the Rattle/AnTT toolchain here is ~14 GB unpacked and
-     rides in this way). If the hosted builder runs out of disk on a huge image, deploy with
-     --local-build and say so.
+2. Run the proof as its own task, on the right machine.
+   - The prover is heavy and platform-bound: give it a separate task on a bigger machine
+     (large-2x), its own queue (concurrencyLimit 1) and a deadline.
+   - Trigger it with triggerAndWait().unwrap() and an idempotency key derived from the candidate
+     digest: a retried run never proves the same bytes twice and never mixes different bytes under
+     one key. Have the child return its staged proof if it&#x27;s already there.
+   - Checkpoint every candidate and every proof to object storage keyed by digest; a resumed
+     parent reuses them instead of regenerating.
+   - Layer the toolchain from a pinned image digest in a build extension, and smoke-check it
+     during the build (`uname -m` is x86_64, `rattlec help` exits 0). A ~14 GB toolchain will
+     exceed the hosted builder&#x27;s disk &#x2014; deploy with --local-build and say so when it does.
 
 3. Gate publishing on a person.
-   - Create the waitpoint with wait.createToken({ idempotencyKey, timeout }); put the review packet in
-     run metadata so a dashboard or a small script can show it.
-   - Bind the approval to a digest of exactly what was reviewed: the run recomputes the digest on
-     completion and refuses mismatched, expired or malformed approvals. Rejection writes nothing.
-   - Before writing the release, re-read the staged artifacts and re-hash them &#x2014; what ships must be
-     the bytes that were reviewed. Write a report or marker object last, so its presence means the
-     release is complete.
-   - Whoever completes a waitpoint effectively publishes: it needs the project&#x27;s trusted credentials,
-     so keep the token out of chats and logs.
+   - Create the waitpoint with wait.createToken({ idempotencyKey, timeout }); put the review
+     packet &#x2014; the brief, the source, the spec, the proof hashes, the digest &#x2014; in run metadata so
+     a dashboard or a small script can show it.
+   - Bind the approval to the digest: recompute it on completion and refuse mismatched, expired
+     or malformed approvals. Rejection writes nothing.
+   - Before writing the release, re-read the staged artifacts and re-hash them &#x2014; what ships must
+     be the bytes that were reviewed. Write a proof-coverage report last, so its presence means
+     the release is complete.
+   - Whoever completes a waitpoint effectively publishes: it needs the project&#x27;s trusted
+     credentials, so keep the token out of chats and logs.
 
 4. Test every exit, not just the happy one.
-   - Prove locally: approve, reject, timeout, digest mismatch, and a changed-after-review artifact
+   - Prove locally: approve, reject, timeout, digest mismatch and a changed-after-review artifact
      each produce the right end state and no release.
-   - Deploy, trigger one real run, and verify by listing the released objects &#x2014; not by run status.
+   - Deploy to staging, trigger one real run, and verify by listing the released objects &#x2014; not
+     by run status.
 
 Throughout:
 - Never print or commit secrets, bucket names or project IDs. Environment variables go in the
   dashboard or a gitignored .env; every task can read all of a project&#x27;s variables, so narrow
   credentials at the provider (a token scoped to two bucket prefixes) instead.
-- Keep the report honest: say what the check covers and what it doesn&#x27;t. The human gate exists for
-  intent a checker can&#x27;t see.
-- At each stop, say what you verified and what you didn&#x27;t.
-
-The reference implementation is rattle-trigger &#x2014; a Rattle + AnTT proof loop on Trigger.dev built
-with exactly these pieces: https://github.com/opencolin/rattle-trigger</pre>
+- Keep the report honest: a proof checks the stated contracts; the reviewer checks intent.
+  Rattle and its runtime model stay in the trusted base &#x2014; say so.
+- At each stop, say what you verified and what you didn&#x27;t.</pre>
   </div>
   <p>This version hasn't been run end to end on another project yet; its additions come from what went right and wrong here.</p>
 
