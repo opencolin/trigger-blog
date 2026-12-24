@@ -1,0 +1,35 @@
+rattle/index.html
+  s_75b3f378e71be3::t_5eb10f5ae9b78d 281
+  s_75b3f378e71be3::t_e61e8b78d808a2 286
+  s_6c847927c1b274::t_9ec66c948ea9af 106,270-271,290-291,295-296,318,322,324,339,439
+  s_75b3f378e71be3::t_026cc4786e1139 323
+  s_75b3f378e71be3::t_1dc8265920e29c 276
+what-i-learned/index.html
+  s_6c847927c1b274::t_9ec66c948ea9af 150,328
+index.html
+  s_6c847927c1b274::t_9ec66c948ea9af 332
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "369efc59c03e27c7ee407fee8b6770d32dbe237f",
+  "prompts": {},
+  "sessions": {
+    "s_6c847927c1b274": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "53c4486a-1a55-4845-b6fa-1af94dc43731",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    },
+    "s_75b3f378e71be3": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "plaid-shawl",
+        "model": "unknown"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    }
+  }
+}
