@@ -1,0 +1,24 @@
+index.html
+  s_6c847927c1b274::t_a780517e500c67 329,332
+README.md
+  s_6c847927c1b274::t_a780517e500c67 9
+rattle/index.html
+  s_6c847927c1b274::t_d8763543f4c689 106,325-329
+  s_6c847927c1b274::t_873b246b08d953 105,144,177,223,271-272,277,282-283,288-289,293-294,300,305-306,322-324,330-339,344-346,354-355,462-463
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "185c24ae5f4f640da6ef66ca7334165e713db3fb",
+  "prompts": {},
+  "sessions": {
+    "s_6c847927c1b274": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "53c4486a-1a55-4845-b6fa-1af94dc43731",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    }
+  }
+}
