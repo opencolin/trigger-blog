@@ -147,7 +147,7 @@ h3 { font: 600 1.15rem/1.3 var(--f-display); margin: 2rem 0 .4rem; }
     <li><a href="../revops-agent-on-trigger/"><strong>RevOps Agent Factory</strong></a><span class="t">about 20 min · deployed, tested</span><br>Nine sales and marketing agents that only ran by hand. The prompt found nothing to move; I said to build anyway, and five went on schedules with <code>python.runScript</code>. All five passed a test run from the CLI; they still read sample data.<br><span class="links"><a href="https://revops-agent.vercel.app">revops-agent.vercel.app ↗</a> · <a href="../revops-agent-on-trigger/">Build log →</a></span></li>
     <li><a href="../lead-crm-on-trigger/"><strong>Lead CRM</strong></a><span class="t">an afternoon · built</span><br>A private CRM's nightly Python pipeline, now tasks that score only new rows ($0.58 for six weeks of leads), build beside the live database and swap behind checks. Run against the real database; deploy next.<br><span class="links">Private app, no public link · <a href="../lead-crm-on-trigger/">Build log →</a></span></li>
     <li><a href="../disney-trip-on-trigger/"><strong>Disney trip planner</strong></a><span class="t">about 50 min · tested</span><br>A family trip site becoming a planner for anyone. Park hours, rides and what's on, once typed by hand, now come from three schedules; the AI key moved from Anthropic to AISA midway. The agent skipped the migration prompt and repeated three of its lessons.<br><span class="links"><a href="https://disneydisney.com">disneydisney.com ↗</a> · <a href="../disney-trip-on-trigger/">Build log →</a></span></li>
-    <li><a href="../rattle/"><strong>rattle-trigger</strong></a><span class="t">about 90 min · live on staging</span><br>A durable generate → prove → review → publish pipeline for AI-written Rattle code, built with Devin. The proof child ran in 25 s on <code>large-2x</code>; the run parked at a digest-bound review waitpoint overnight for $0.0000; approval released a verified ELF to private R2.<br><span class="links"><a href="https://github.com/opencolin/rattle-trigger">github.com/opencolin/rattle-trigger ↗</a> · <a href="../rattle/">Build log →</a></span></li>
+    <li><a href="../rattle/"><strong>rattle-trigger</strong></a><span class="t">about 90 min · tested</span><br>Runs the Rattle prover on code an AI agent writes, then waits for a person to approve the result, built with Devin. A proof takes about 25 seconds and 2 cents on <code>large-2x</code>, and the overnight review wait cost nothing. It has grown to eleven tasks, nine of them not run on staging yet.<br><span class="links"><a href="https://github.com/opencolin/rattle-trigger">github.com/opencolin/rattle-trigger ↗</a> · <a href="../rattle/">Build log →</a></span></li>
   </ul>
 
   <h2 id="prompt">The prompt</h2>
@@ -325,7 +325,7 @@ h3 { font: 600 1.15rem/1.3 var(--f-display); margin: 2rem 0 .4rem; }
     <li>wassup.dog needs its iMessage line.</li>
     <li>The RevOps Agent Factory needs a real CRM to read.</li>
     <li>The lead CRM needs a long-lived AI Gateway key, then its first deploy.</li>
-    <li>rattle-trigger has fixture and agent mode proven on staging; a failed-proof loop and a rejected review are next.</li>
+    <li>rattle-trigger's nine newer tasks need their first run on staging, and the two that build other people's code need a project of their own.</li>
     <li>The Disney trip planner needs its alert, and an app that reads its data.</li>
   </ul>
 
