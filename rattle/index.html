@@ -102,8 +102,8 @@ ol.steps .note { color: var(--muted); font-size: .9rem; }
   <div class="kicker">Build log · December 22–24, 2026</div>
   <h1>Rattle on Trigger.dev: an agent proposes, the prover runs, a person decides</h1>
   <p class="lede"><a href="https://github.com/anthropics/rattle">Rattle</a> is Anthropic's research-preview language. It looks like Rust, but each function states what it needs and what it promises, and a proved build fails unless the proof checks. <a href="https://github.com/opencolin/rattle-trigger">rattle-trigger</a> runs those proofs on Trigger.dev for code an AI agent writes, then waits for a person to approve the result before releasing it.</p>
-  <p>Both modes have run end to end on staging. The built-in example proved in 25 seconds and waited overnight for its review. With a model writing the code, the proof took 27 seconds and the whole run about three minutes, review included. Each proof costs about 2 cents.</p>
-  <p>The repo has since grown from two tasks to eleven, adding a proof search, proofs for pushed code, a nightly fuzzer, badge checks and a model benchmark. <a href="#more">All nine</a> ran on staging on December 24. New to Rattle? Start with the course on <a href="https://rattle.skin">rattle.skin</a>, my unofficial community site.</p>
+  <p>It has run end to end on staging, with a built-in example and with a model writing the code. Each proof took under 30 seconds and cost about 2 cents.</p>
+  <p>It has since grown from two tasks to eleven. <a href="#more">The nine new ones</a> search for proofs, check pushed code, fuzz the compiler, benchmark models, and test the claims of projects listed on <a href="https://rattle.skin">rattle.skin</a>, my unofficial community site for Rattle. Of the first 13 checked, <a href="#badges">seven had a proof that passed</a>. New to Rattle? Start with <a href="https://rattle.skin/learn">the course there</a>.</p>
 
   <div class="meta">
     <span>Colin Lowenberg</span>
@@ -141,7 +141,7 @@ Accept a b m = (a ≤ m) × (m ≤ b)</code></pre>
   <p>The agent may write two things: the expression in the body, and the right-hand side of <code>Accept</code>, where <code>×</code> means "and". Everything else is fixed. The example is the first exercise in <a href="https://rattle.skin/learn">Rattle 101</a>.</p>
 
   <h2>How it works</h2>
-  <p>The core is two tasks. Each candidate and proof is saved to private object storage, so a retry continues where it stopped. The patterns below show the version that ran on staging.</p>
+  <p>The core is two tasks. Each candidate and proof is saved to private object storage, so a retry continues where it stopped. The code in the patterns below is from the first version, before the other nine tasks.</p>
   <div class="tablewrap"><table>
     <tr><th>Task</th><th>Machine</th><th>What it does</th></tr>
     <tr><td><code>verify-rattle</code></td><td><code>small-1x</code>, the default</td><td>Gets a candidate, calls the proof task, waits for a review, and releases on approval</td></tr>
@@ -174,6 +174,7 @@ const result = await wait.forToken(token);</code></pre>
 if (!binary || !log || sha256(binary) !== proof.binarySha256)
   throw new Error("Staged artifact missing or does not match the reviewed binary");</code></pre>
   <p>The release is six files, and <code>proof-coverage.json</code> is written last. If it's there, the release is complete.</p>
+  <p>The current version also shows the reviewer how the candidate differs from the example. It adds a receipt to the release, with the decision, the program's hash and the toolchain, signed if you set <code>RATTLE_RECEIPT_SIGNING_KEY</code>. A rejection or a timeout leaves a receipt too, and fails the run.</p>
 
   <h2>Pattern 3: the toolchain is a build-extension layer, not a Dockerfile</h2>
   <p>Building Rattle's compiler from source takes four to six hours. <a href="https://github.com/burkestar/rattle-docker">rattle-docker</a>, an unofficial image by burkestar, has it ready, with the standard library already proved. A build extension copies it in, pinned by digest:</p>
@@ -219,7 +220,7 @@ git checkout ed5d2cb     # the two-task version that ran on staging
 bun install --frozen-lockfile
 bun test
 bun run trigger:build</code></pre>
-      <p>None of this needs an account, a model key or Rattle. <code>trigger:build</code> bundles both tasks the way a deploy would. Skip the checkout to get all eleven, but read <a href="#before">what to fix first</a> before you deploy them.</p>
+      <p>None of this needs an account, a model key or Rattle. <code>trigger:build</code> bundles both tasks the way a deploy would. Skip the checkout to get all eleven, but read <a href="#before">what to change first</a> before you deploy them.</p>
       <p class="note">12 tests passed and both tasks bundled.</p>
     </div></li>
     <li><div>
@@ -267,40 +268,42 @@ bun run demo:review decide &lt;runId&gt; approve &lt;digest&gt; "Your name"</cod
 "boundary": "Proof checks the stated contracts. The reviewer checks intent. Rattle and its runtime model are trusted."</code></pre>
   <p>Rattle's threat model draws the same line: you can trust a program without reading its proofs, but you still have to review its contracts. Using a prebuilt image also means trusting whoever built it. And Anthropic says not to use Rattle for deployment or to verify untrusted code, so treat this as a demo.</p>
 
-  <h2 id="more">Nine more tasks, all proved on staging</h2>
-  <p>Six coding sessions built these in parallel, a branch each. The repo's tests check the logic, like how a winner is picked and what a receipt says, with stand-ins for the compiler and storage. Then every task ran for real on staging, against the live compiler and a public repo, <a href="https://github.com/opencolin/rattle-101">opencolin/rattle-101</a>. What each one did, and what broke on the way:</p>
+  <h2 id="more">Nine more tasks</h2>
+  <p>Six coding sessions built these in parallel, a branch each. The repo's tests use stand-ins for the compiler and storage, so each task then ran for real on staging.</p>
   <div class="tickets">
     <div class="ticket">
       <h3>Proof search <code>proof-search</code> <code>prove-branch</code></h3>
       <p>Tries several proofs of the same program, four at a time, and keeps the fastest one that passes. You start it yourself when the automatic proof fails.</p>
-      <p class="ask"><strong>Ran:</strong> Fanned out four <code>prove-branch</code> children; all four proved the fixture in about 16 seconds each, truly in parallel, and the parent kept the fastest.</p>
+      <p class="ask"><strong>Ran:</strong> Four proofs of the example at once. All four passed, in about 16 seconds each.</p>
     </div>
     <div class="ticket">
       <h3>Proofs for pushed code <code>cloud-verify</code></h3>
       <p>Clones a GitHub branch, proves it, and posts the result as a check on the commit. It's for people who write Rattle on a Mac and want the full x86-64 proof.</p>
-      <p class="ask"><strong>Ran:</strong> Proved rattle-101's <code>midpoint_proved</code> crate in 20 seconds and wrote the receipt to storage. The check itself returned 403, because creating one needs a GitHub App token, not a personal token.</p>
+      <p class="ask"><strong>Ran:</strong> Proved a crate from <a href="https://github.com/opencolin/rattle-101">rattle-101</a>, a small repository of mine, in 20 seconds.</p>
+      <p class="ask"><strong>Still needs:</strong> A GitHub App. Posting the check returned a 403, because that takes an App's token, not a personal one. It also needs something to start it on each push, like a GitHub Actions step.</p>
     </div>
     <div class="ticket">
       <h3>Nightly fuzzer <code>conformance-nightly</code> <code>fuzz-seed</code></h3>
       <p>Generates 50 small programs a night, builds each with two Rattle compilers, and opens a GitHub issue with a shortened copy of any program they disagree on.</p>
-      <p class="ask"><strong>Ran:</strong> Three seeds on staging. With no second compiler on the image, it marks that target unavailable instead of crashing. AnTT also rejected one generated program whose <code>ensures</code> was false, as it should. <a href="https://github.com/punnerud/rattle">The second compiler</a> still only runs on Apple Silicon, so there's nothing to compare yet.</p>
+      <p class="ask"><strong>Ran:</strong> Three programs. The prover rejected one whose promise was false, as it should.</p>
+      <p class="ask"><strong>Still needs:</strong> A second compiler. <a href="https://github.com/punnerud/rattle">The other one</a> only runs on Apple Silicon so far, so there's nothing to compare, and a quiet night means nothing yet.</p>
     </div>
     <div class="ticket">
       <h3>Badge checks <code>proof-boundary-bot</code> <code>proof-boundary-recheck</code></h3>
-      <p>Projects on rattle.skin report their own proof level. This clones a listed project, runs the prover, and sends back the level it earned. A weekly job re-checks old results.</p>
-      <p class="ask"><strong>Ran:</strong> Attested <a href="https://github.com/opencolin/rattle-101">rattle-101</a> as <strong>Verified to x86</strong>, with a proved build in 34 seconds, a saved receipt, and a badge on <a href="https://rattle.skin">rattle.skin</a> that updated itself. The first run flagged that as a mismatch because it beat the claim, which is now fixed. Real runs also found two bugs the tests missed: git over HTTP rejects a <code>Bearer</code> header (it needs basic auth), and the compiler needs <code>RATTLE_IN_CONTAINER</code> and <code>HOME</code> set.</p>
+      <p>Every project on rattle.skin is listed with how far it's proved. This clones one, runs the prover, and sends back the level it earned. A weekly job checks new projects and re-checks old ones.</p>
+      <p class="ask"><strong>Ran:</strong> 13 projects. <a href="#badges">What it found</a> is below.</p>
       <p class="ask"><strong>Still needs:</strong> Its own Trigger.dev project. Anyone can list a project on rattle.skin, so for now it only builds repositories from owners I've allowed.</p>
     </div>
     <div class="ticket">
       <h3>Model benchmark <code>rattlebench</code> <code>bench-spec</code></h3>
       <p>Gives each model five small specs to implement, and counts how many the prover accepts with no added axioms.</p>
-      <p class="ask"><strong>Ran:</strong> Claude Sonnet 5.6 implemented <code>midpoint-interval-u8</code> on the first try, in 22 seconds with 528 output tokens and no axioms, and the results posted themselves to <a href="https://rattle.skin/api/bench">rattle.skin/api/bench</a>.</p>
+      <p class="ask"><strong>Ran:</strong> One model on one spec. Claude Sonnet 5.6 solved <code>midpoint-interval-u8</code> on its first try, in 22 seconds, and the result posted itself to <a href="https://rattle.skin/api/bench">rattle.skin</a>.</p>
       <p class="ask"><strong>Still needs:</strong> A check that each model kept the contract it was given. Without that, a model could pass by weakening it.</p>
     </div>
   </div>
 
-  <h3>The pattern: many attempts, and the prover picks</h3>
-  <p>The search, the fuzzer and the benchmark share a shape: start many child runs, wait for all of them, and let a compiler judge the results. From <code>proof-search</code>, shortened:</p>
+  <h3>Many attempts, and the prover picks</h3>
+  <p>The search, the fuzzer and the benchmark work the same way: start many child runs, wait for them, and let the compiler judge the results. From <code>proof-search</code>, shortened:</p>
   <pre><code>for (const wave of chunk(strategies, max_parallel)) {   // 4 by default
   const items = await Promise.all(wave.map(async strategy =&gt; ({
     payload: { runId, crate, src, specs, fn_name, strategy },
@@ -316,19 +319,31 @@ bun run demo:review decide &lt;runId&gt; approve &lt;digest&gt; "Your name"</cod
 }</code></pre>
   <p>No model decides which attempt worked. The prover does.</p>
 
-  <h3>A receipt for every review</h3>
-  <p>The review step has changed since the runs described above, and the new version has run too. The reviewer now sees how the candidate differs from the example. On approval the release gains a seventh file, a receipt with the decision, the program's hash and the toolchain. A rejection leaves one too. Set <code>RATTLE_RECEIPT_SIGNING_KEY</code> to have them signed. A review that times out is recorded as a rejection, and both now fail the run.</p>
-
-  <h3>Then it audited the whole directory</h3>
-  <p>rattle.skin lists every Rattle project it knows, each with a claimed boundary. We pointed the badge bot at all thirteen that have repositories. Eight are now attested with real builds: two browsers' worth of crates, libraries, demos — including a browser engine whose proof took twenty-five minutes of cold Bazel. Five are flagged, and the flags are honest: two upstream demos whose crates import sibling packages that only resolve inside their own monorepo's Bazel (which the worker can't start — it pins a different Bazel), one whose proved build the prover rejects outright, and two whose listings point at directories with no buildable crate at all. "Claim not confirmed" turns out to be the interesting half of a directory like this.</p>
-  <p>Real repositories also bent the bot into shape. It now prefers a crate's own <code>rattle_*</code> Bazel rule — multi-package repos only resolve that way — falls back to <code>rattlec</code> for self-contained ones, finds the workspace root by walking up for <code>MODULE.bazel</code> instead of assuming the clone root, and attests <code>rattle_library</code> targets on their theorem alone, since a library produces no binary. Every one of those came from a run that did the wrong thing first.</p>
+  <h3 id="badges">What the badge bot found</h3>
+  <p>I ran the bot on 13 of the 33 projects listed on rattle.skin, one crate from each. Seven had a proof that passed, and five of those did better than their listing says.</p>
+  <div class="tablewrap"><table>
+    <tr><th>Result</th><th>Projects</th></tr>
+    <tr><td><strong>Verified to x86.</strong> The program is byte for byte the one the proof covers.</td><td><a href="https://github.com/gersh/hognose">hognose</a>, <a href="https://github.com/bufoverflow/rattestations">rattestations</a>, <a href="https://github.com/opencolin/rattle-101">rattle-101</a>, <a href="https://github.com/ChinmayBhattt/rattle-guide">rattle-guide</a>, <a href="https://github.com/schwentker/unproven-change">Unproven Change</a></td></tr>
+    <tr><td><strong>Kernel checked.</strong> The proof passed, for a library with no program to compare.</td><td><a href="https://github.com/hvckfy/Rattle-Fang">Rattle-Fang</a>, <a href="https://github.com/rattle-stack/core">RattleStack Core</a></td></tr>
+    <tr><td><strong>Unproved.</strong> There was no proof to check, and none claimed.</td><td><a href="https://github.com/burkestar/rattle-docker">rattle-docker</a></td></tr>
+    <tr><td><strong>Couldn't confirm.</strong> The bot didn't get a passing proof.</td><td><a href="https://github.com/bordumb/rattle-kit">rattle-kit</a>, <a href="https://github.com/rattle-stack/rattlebench">RattleBench</a>, <a href="https://github.com/opencolin/rattle-trigger">rattle-trigger</a>, and Rattle's own <a href="https://github.com/anthropics/rattle/tree/main/rattle/examples/zlib">zlib</a> and <a href="https://github.com/anthropics/rattle/tree/main/rattle/examples/ray_tracer">ray tracer</a> demos</td></tr>
+  </table></div>
+  <p>"Couldn't confirm" doesn't mean a proof is wrong. The two demos are each spread over about 20 packages, which the bot can't build yet. rattle-kit's build failed, and RattleBench's folder is a template with nothing to build, but neither is listed as proved. The last one is on me: rattle-trigger is listed as proved, and it has no Rattle crate to check.</p>
+  <p>A badge covers one crate, not the whole project. For hognose, a web browser, that was the tool that prints a page's layout. The 12 checks after rattle-101 took about an hour, one at a time, so about $2.50 at most.</p>
+  <p>Real repositories also changed how the bot builds. Each of these came from a check that went wrong:</p>
+  <ul class="plain">
+    <li>Use the repository's own Bazel target if it has one. A crate that imports its neighbours only builds that way.</li>
+    <li>Fall back to <code>rattlec</code> for a crate that stands on its own.</li>
+    <li>Look for <code>MODULE.bazel</code> from the crate upwards, because it isn't always at the top of the repository.</li>
+    <li>Accept a proof with no program, because a library doesn't produce one.</li>
+  </ul>
 
   <h3 id="before">Before you deploy them</h3>
   <ul class="plain">
     <li><strong>Keep other people's code away from your keys.</strong> <code>cloud-verify</code> and the badge bot build code from repositories you don't control, and Rattle doesn't defend against hostile source or build files. Both start the compiler with no keys in its environment, but the worker process beside it still holds them. Give those two their own Trigger.dev project. Until then, <code>RATTLE_BOUNDARY_OWNERS</code> limits whose code the badge bot will build.</li>
-    <li><strong>Deploying starts two schedules.</strong> The fuzzer runs nightly and the badge check weekly, from the first deploy. Both have now passed a manual run; keep the <code>cron</code> lines in only if you want them firing tonight.</li>
-    <li><strong>Connecting the repo deploys every push.</strong> With Trigger.dev's GitHub integration on, each push to <code>main</code> starts a production deploy on the hosted builder. Ours all failed while building the image, so deploy by hand with <code>--local-build</code>.</li>
-    <li><strong>A quiet night from the fuzzer proves nothing yet.</strong> With one compiler it has nothing to compare, so it finishes as completed and opens no issues.</li>
+    <li><strong>Don't treat a pass as proof against cheating.</strong> Both build with the repository's own Bazel files when it has them, so a repository that writes its own rules could fake a pass.</li>
+    <li><strong>Deploying starts two schedules.</strong> The fuzzer runs nightly and the badge check weekly, from the first deploy. Take out their <code>cron</code> lines if you don't want that yet.</li>
+    <li><strong>Connecting the repo deploys every push.</strong> With Trigger.dev's GitHub integration on, each push to <code>main</code> starts a production deploy on the hosted builder. Mine all failed while building the image, so I deploy by hand with <code>--local-build</code>.</li>
   </ul>
 
   <h2>Pitfalls</h2>
@@ -336,6 +351,8 @@ bun run demo:review decide &lt;runId&gt; approve &lt;digest&gt; "Your name"</cod
     <li><strong>Don't send the token's URL to anyone.</strong> Whoever has it can approve. The review script needs an API key, and a <a href="https://trigger.dev/docs/apikeys/custom-access">custom one</a> that can read runs and write waitpoints should be enough, so a reviewer doesn't need your full key.</li>
     <li><strong><code>bun run</code> doesn't pass <code>.env</code> to the Trigger.dev CLI.</strong> <code>deploy</code> reads the file itself, but <code>runs</code>, <code>tasks</code> and <code>env</code> don't. Give those <code>-p &lt;project ref&gt;</code>.</li>
     <li><strong>A Mac can only prove programs inside Docker.</strong> Rattle targets x86-64 Linux. On Apple Silicon, rattle-docker runs it through Rosetta, with Docker's memory set to 16 GB.</li>
+    <li><strong>A clean environment can be too clean.</strong> If you start <code>rattlec</code> without your own variables, it still needs <code>HOME</code> and <code>RATTLE_IN_CONTAINER=1</code>.</li>
+    <li><strong>Cloning with a GitHub token takes basic auth.</strong> Git over HTTPS rejects the same token in a <code>Bearer</code> header.</li>
   </ul>
 
   <h2 id="feedback">Feedback for Trigger.dev</h2>
@@ -442,8 +459,8 @@ Throughout:
     <li>Give agent mode a program it hasn't seen, and watch it recover from a failed proof.</li>
     <li>Reject a review on staging, to see that nothing is released.</li>
     <li>Move the two tasks that build other people's code to a project of their own.</li>
-    <li>Wire a GitHub App so <code>cloud-verify</code> can post its check, and put the second compiler on the image so the fuzzer has something to compare.</li>
-    <li>Run the full RattleBench matrix across models, and grow the leaderboard on rattle.skin.</li>
+    <li>Set up a GitHub App so <code>cloud-verify</code> can post its checks, and find the fuzzer a second compiler that runs on Linux.</li>
+    <li>Run the whole benchmark on more models, and fill in the leaderboard on rattle.skin.</li>
     <li>Set an alert for failed runs, and message the reviewer when one is waiting.</li>
   </ul>
 
