@@ -268,7 +268,7 @@ bun run demo:review decide &lt;runId&gt; approve &lt;digest&gt; "Your name"</cod
   <p>Rattle's threat model draws the same line: you can trust a program without reading its proofs, but you still have to review its contracts. Using a prebuilt image also means trusting whoever built it. And Anthropic says not to use Rattle for deployment or to verify untrusted code, so treat this as a demo.</p>
 
   <h2 id="more">Nine more tasks, all proved on staging</h2>
-  <p>Six coding sessions built these in parallel, a branch each. The repo's 83 tests check the logic, like how a winner is picked and what a receipt says, with stand-ins for the compiler and storage. Then every task ran for real on staging, against the live compiler and a public repo, <a href="https://github.com/opencolin/rattle-101">opencolin/rattle-101</a>. What each one did, and what broke on the way:</p>
+  <p>Six coding sessions built these in parallel, a branch each. The repo's tests check the logic, like how a winner is picked and what a receipt says, with stand-ins for the compiler and storage. Then every task ran for real on staging, against the live compiler and a public repo, <a href="https://github.com/opencolin/rattle-101">opencolin/rattle-101</a>. What each one did, and what broke on the way:</p>
   <div class="tickets">
     <div class="ticket">
       <h3>Proof search <code>proof-search</code> <code>prove-branch</code></h3>
