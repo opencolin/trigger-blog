@@ -1,0 +1,24 @@
+rattle/index.html
+  s_75b3f378e71be3::t_060416ba83ca76 441-442
+  s_75b3f378e71be3::t_6445e6bcf7a48f 106
+  s_75b3f378e71be3::t_9b170713ceca68 296-297
+  s_75b3f378e71be3::t_436d406fcc8cb9 290-291
+  s_75b3f378e71be3::t_43a18ce864b914 320
+  s_75b3f378e71be3::t_69faed9f371433 270-271
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "71f4215e624a3ae30046e38092d0f0c43483fa07",
+  "prompts": {},
+  "sessions": {
+    "s_75b3f378e71be3": {
+      "agent_id": {
+        "tool": "windsurf",
+        "id": "plaid-shawl",
+        "model": "unknown"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    }
+  }
+}
