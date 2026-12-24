@@ -103,7 +103,7 @@ ol.steps .note { color: var(--muted); font-size: .9rem; }
   <h1>Rattle on Trigger.dev: an agent proposes, the prover runs, a person decides</h1>
   <p class="lede"><a href="https://github.com/anthropics/rattle">Rattle</a> is Anthropic's research-preview language. It looks like Rust, but each function states what it needs and what it promises, and a proved build fails unless the proof checks. <a href="https://github.com/opencolin/rattle-trigger">rattle-trigger</a> runs those proofs on Trigger.dev for code an AI agent writes, then waits for a person to approve the result before releasing it.</p>
   <p>Both modes have run end to end on staging. The built-in example proved in 25 seconds and waited overnight for its review. With a model writing the code, the proof took 27 seconds and the whole run about three minutes, review included. Each proof costs about 2 cents.</p>
-  <p>The repo has since grown from two tasks to eleven, adding a proof search, proofs for pushed code, a nightly fuzzer and a model benchmark. <a href="#more">Those nine</a> are built and tested, but haven't run on staging yet. New to Rattle? Start with the course on <a href="https://rattle.skin">rattle.skin</a>, my unofficial community site.</p>
+  <p>The repo has since grown from two tasks to eleven, adding a proof search, proofs for pushed code, a nightly fuzzer, badge checks and a model benchmark. <a href="#more">Those nine</a> are still being tested. New to Rattle? Start with the course on <a href="https://rattle.skin">rattle.skin</a>, my unofficial community site.</p>
 
   <div class="meta">
     <span>Colin Lowenberg</span>
@@ -267,33 +267,33 @@ bun run demo:review decide &lt;runId&gt; approve &lt;digest&gt; "Your name"</cod
 "boundary": "Proof checks the stated contracts. The reviewer checks intent. Rattle and its runtime model are trusted."</code></pre>
   <p>Rattle's threat model draws the same line: you can trust a program without reading its proofs, but you still have to review its contracts. Using a prebuilt image also means trusting whoever built it. And Anthropic says not to use Rattle for deployment or to verify untrusted code, so treat this as a demo.</p>
 
-  <h2 id="more">Nine more tasks, not run on staging yet</h2>
-  <p>Six coding sessions built these in parallel, a branch each. The repo's 75 tests pass, with stand-ins for the compiler and storage. They check the logic, like how a winner is picked and what a receipt says. None of these tasks has proved anything on a real worker yet.</p>
+  <h2 id="more">Nine more tasks, still being tested</h2>
+  <p>Six coding sessions built these in parallel, a branch each. The repo's 83 tests check the logic, like how a winner is picked and what a receipt says, with stand-ins for the compiler and storage. The badge bot and the benchmark have also had their first real runs.</p>
   <div class="tickets">
     <div class="ticket">
       <h3>Proof search <code>proof-search</code> <code>prove-branch</code></h3>
       <p>Tries several proofs of the same program, four at a time, and keeps the fastest one that passes. You start it yourself when the automatic proof fails.</p>
-      <p class="ask"><strong>Still needs:</strong> Real tactics. Of the five built in, one is the automatic proof again, one uses a different solver, and three are placeholders. You can pass your own.</p>
+      <p class="ask"><strong>Ran:</strong> Fanned out four <code>prove-branch</code> children; all four proved the fixture in about 16 seconds each, truly in parallel, and the parent kept the fastest.</p>
     </div>
     <div class="ticket">
       <h3>Proofs for pushed code <code>cloud-verify</code></h3>
       <p>Clones a GitHub branch, proves it, and posts the result as a check on the commit. It's for people who write Rattle on a Mac and want the full x86-64 proof.</p>
-      <p class="ask"><strong>Still needs:</strong> Something to call it on each push, such as a GitHub Actions step, and a GitHub App to post the check. App tokens last an hour, so each run needs a fresh one.</p>
+      <p class="ask"><strong>Ran:</strong> Proved rattle-101's <code>midpoint_proved</code> crate in 20 seconds and wrote the receipt to storage. The check itself returned 403 — creating one needs a GitHub App token, not a personal token.</p>
     </div>
     <div class="ticket">
       <h3>Nightly fuzzer <code>conformance-nightly</code> <code>fuzz-seed</code></h3>
       <p>Generates 50 small programs a night, builds each with two Rattle compilers, and opens a GitHub issue with a shortened copy of any program they disagree on.</p>
-      <p class="ask"><strong>Still needs:</strong> A second compiler that runs on Linux. <a href="https://github.com/punnerud/rattle">The one it's written for</a> only runs on Apple Silicon Macs so far, so there's nothing to compare yet.</p>
+      <p class="ask"><strong>Ran:</strong> Three seeds on staging. With no second compiler on the image it marks that target unavailable rather than crashing — and AnTT rejected one generated program whose <code>ensures</code> was genuinely false, which is the prover doing its job. <a href="https://github.com/punnerud/rattle">The second compiler</a> still only runs on Apple Silicon, so there's nothing to compare yet.</p>
     </div>
     <div class="ticket">
       <h3>Badge checks <code>proof-boundary-bot</code> <code>proof-boundary-recheck</code></h3>
-      <p>Projects on rattle.skin report their own proof level. This clones a listed project, runs the prover, and sends back the level it earned. A weekly job re-checks old results.</p>
-      <p class="ask"><strong>Still needs:</strong> Two fixes, in this order. Stop passing every key to the compiler it runs on other people's code, then accept the numeric ids rattle.skin sends. Until the second, it skips every project.</p>
+      <p>Projects on rattle.skin report their own proof level. This clones a listed project, runs the prover, and sends back the level it earned. Its first real check found <a href="https://github.com/opencolin/rattle-101">rattle-101</a> verified down to x86, a level better than it claimed. A weekly job re-checks old results.</p>
+      <p class="ask"><strong>Still needs:</strong> Its own Trigger.dev project. Anyone can list a project on rattle.skin, so for now it only builds repositories from owners I've allowed.</p>
     </div>
     <div class="ticket">
       <h3>Model benchmark <code>rattlebench</code> <code>bench-spec</code></h3>
-      <p>Gives each model five small specs to implement, and counts how many the prover accepts with no added axioms.</p>
-      <p class="ask"><strong>Still needs:</strong> A list of models, and a check that each one kept the contract it was given. Without that check, a model could pass by weakening it.</p>
+      <p>Gives each model five small specs to implement, and counts how many the prover accepts with no added axioms. In its first real run, on one spec, Claude Sonnet 5.6 passed on the first try in 22 seconds.</p>
+      <p class="ask"><strong>Still needs:</strong> A check that each model kept the contract it was given. Without that, a model could pass by weakening it.</p>
     </div>
   </div>
 
@@ -315,12 +315,13 @@ bun run demo:review decide &lt;runId&gt; approve &lt;digest&gt; "Your name"</cod
   <p>No model decides which attempt worked. The prover does.</p>
 
   <h3>A receipt for every review</h3>
-  <p>The review step changed too, and this version hasn't run on staging either. The reviewer now sees how the candidate differs from the example. Each release gets a seventh file, a receipt with the decision, the program's hash and the toolchain, and a rejection leaves one too. Set <code>RATTLE_RECEIPT_SIGNING_KEY</code> to have them signed. A review that times out is recorded as a rejection, and both now fail the run.</p>
+  <p>The review step has changed since the runs described above. The reviewer now sees how the candidate differs from the example. Each release gets a seventh file, a receipt with the decision, the program's hash and the toolchain, and a rejection leaves one too. Set <code>RATTLE_RECEIPT_SIGNING_KEY</code> to have them signed. A review that times out is recorded as a rejection, and both now fail the run.</p>
 
   <h3 id="before">Before you deploy them</h3>
   <ul class="plain">
-    <li><strong>Keep other people's code away from your keys.</strong> <code>cloud-verify</code> and the badge bot build code from repositories you don't control, and anyone can list a project on rattle.skin. Rattle doesn't defend against hostile source or build files. Give those two their own Trigger.dev project. The badge bot still needs its storage and rattle.skin keys there, so start its compiler with a clean environment too.</li>
-    <li><strong>Deploying starts two schedules.</strong> The fuzzer runs nightly and the badge check weekly, from the first deploy. Take out their <code>cron</code> lines until each task has passed a run by hand.</li>
+    <li><strong>Keep other people's code away from your keys.</strong> <code>cloud-verify</code> and the badge bot build code from repositories you don't control, and Rattle doesn't defend against hostile source or build files. Both start the compiler with no keys in its environment, but the worker process beside it still holds them. Give those two their own Trigger.dev project. Until then, <code>RATTLE_BOUNDARY_OWNERS</code> limits whose code the badge bot will build.</li>
+    <li><strong>Deploying starts two schedules.</strong> The fuzzer runs nightly and the badge check weekly, from the first deploy. Both have now passed a manual run; keep the <code>cron</code> lines in only if you want them firing tonight.</li>
+    <li><strong>Connecting the repo deploys every push.</strong> With Trigger.dev's GitHub integration on, each push to <code>main</code> starts a production deploy on the hosted builder. Ours all failed while building the image, so deploy by hand with <code>--local-build</code>.</li>
     <li><strong>A quiet night from the fuzzer proves nothing yet.</strong> With one compiler it has nothing to compare, so it finishes as completed and opens no issues.</li>
   </ul>
 
@@ -335,7 +336,7 @@ bun run demo:review decide &lt;runId&gt; approve &lt;digest&gt; "Your name"</cod
   <div class="tickets">
     <div class="ticket">
       <h3><span class="pill high">High</span> Every task can read every variable</h3>
-      <p>The proof task runs a third-party toolchain, and two of the new tasks build code from repositories I don't control. All of them can read the storage, GitHub, model and signing keys. Most of them start the compiler with a clean environment, which helps, but the keys are still on the same machine.</p>
+      <p>The proof task runs a third-party toolchain, and two of the new tasks build code from repositories I don't control. All of them can read the storage, GitHub, model and signing keys. They start the compiler with a clean environment, which helps, but the keys are still on the same machine.</p>
       <p>The CLI has a partial answer in <code>env set --secret-proxy</code>: tasks get a placeholder, and the real value only goes to domains you allow. It suits keys sent in a header. It can't hold a storage or signing key, which the task has to use itself, and it isn't in the docs that ship with the SDK. Same issue as <a href="../revops-agent-on-trigger/#feedback">RevOps</a> and the <a href="../lead-crm-on-trigger/#feedback">lead CRM</a>.</p>
       <p class="ask"><strong>Ask:</strong> Variables scoped to a task or a queue, and a docs page for Secret Proxy.</p>
     </div>
@@ -435,7 +436,7 @@ Throughout:
     <li>Give agent mode a program it hasn't seen, and watch it recover from a failed proof.</li>
     <li>Reject a review on staging, to see that nothing is released.</li>
     <li>Move the two tasks that build other people's code to a project of their own.</li>
-    <li>Run each new task once on staging.</li>
+    <li>Give the rest of the new tasks a first real run.</li>
     <li>Set an alert for failed runs, and message the reviewer when one is waiting.</li>
   </ul>
 
