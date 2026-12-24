@@ -1,0 +1,19 @@
+rattle/index.html
+  s_6c847927c1b274::t_920647d98d34d0 106,141,160,202,271,275-276,281,288,292-294,304-317,337,454
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "e8f2faaa0b258b2bdc2d643983caccaaa27d22c1",
+  "prompts": {},
+  "sessions": {
+    "s_6c847927c1b274": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "53c4486a-1a55-4845-b6fa-1af94dc43731",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    }
+  }
+}
