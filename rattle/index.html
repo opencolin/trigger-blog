@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Rattle on Trigger.dev: an agent proposes, the prover runs, a person decides</title>
-<meta name="description" content="Run Rattle proofs for AI-written code on Trigger.dev: a child task runs the real rattlec prover on an x86-64 worker, and nothing is released until a person approves a hash of what they reviewed. Built with Devin.">
+<meta name="description" content="Run Rattle proofs for AI-written code on Trigger.dev: a child task runs the real rattlec prover on an x86-64 worker, and nothing is released until a person approves a hash of what they reviewed. Now eleven tasks: parallel proof search, cloud check-run CI, nightly fuzzing, badge attestation and a model benchmark. Built with Devin.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,600&display=swap">
 <style>
 /* Layout: one reading column, a run log down the margin of the steps, feedback set apart as tickets. */
@@ -99,10 +99,11 @@ ol.steps .note { color: var(--muted); font-size: .9rem; }
 </style>
 <main>
   <nav class="topnav" aria-label="Site"><a href="../">← All projects</a><a href="https://github.com/opencolin/rattle-trigger">github.com/opencolin/rattle-trigger ↗</a></nav>
-  <div class="kicker">Build log · December 22–23, 2026</div>
+  <div class="kicker">Build log · December 22–24, 2026</div>
   <h1>Rattle on Trigger.dev: an agent proposes, the prover runs, a person decides</h1>
   <p class="lede"><a href="https://github.com/anthropics/rattle">Rattle</a> is Anthropic's research-preview language. It looks like Rust, but each function states what it needs and what it promises, and a proved build fails unless the proof checks. <a href="https://github.com/opencolin/rattle-trigger">rattle-trigger</a> runs those proofs on Trigger.dev for code an AI agent writes, then waits for a person to approve the result before releasing it.</p>
   <p>I've run it end to end on staging in both modes. The built-in example proved in 25 seconds, waited overnight for a review, and released on approval. In agent mode the model writes the fragments itself: its first candidate proved in 27 seconds, and the whole run — prove, review, release — finished in about three minutes for $0.0002. Both programs are in private storage with their proof reports. If Rattle is new to you, <a href="https://rattle.skin">rattle.skin</a> has the language's course and project directory — this demo is listed there.</p>
+  <p><strong>Update, December 24:</strong> the two-task pipeline grew into eleven tasks — parallel proof search, cloud check-run CI for <code>rattle-mac</code> users, nightly differential fuzzing, badge attestation for rattle.skin and a model benchmark. <a href="#update">Jump to the update.</a></p>
 
   <div class="meta">
     <span>Colin Lowenberg</span>
@@ -367,11 +368,34 @@ Throughout:
 - At each stop, say what you verified and what you didn't.</pre>
   </div>
 
+  <h2 id="update">Update, December 24: one pipeline became eleven tasks</h2>
+  <p>The post above ends with two tasks. The repo now ships six task files — eleven tasks — built on the same four patterns: the pinned toolchain layer, checkpoints in private storage, an idempotency key on every fan-out, and an objective check or a person wherever there's a judgment call. Six parallel coding sessions produced them; everything merged to <code>main</code> with 75 tests passing and a clean <code>trigger build</code>.</p>
+  <p>Scope, said plainly: <strong>none of the new jobs have run on staging yet.</strong> The tests use stand-ins for the compiler and storage, so what's verified is the orchestration — payloads, fan-out, winner selection, receipt writes — not a proof on a real worker.</p>
+
+  <div class="tablewrap"><table>
+    <tr><th>Task</th><th>What it does</th></tr>
+    <tr><td><code>prove-rattle</code><br><code>verify-rattle</code></td><td>The original pair, upgraded. The review packet now carries the spec diff, the contract source, the axiom list, the open goal holes and the ELF hash — a reviewer sees exactly what they're signing off on. Approving writes an HMAC-SHA256-signed proof receipt to <code>releases/</code>; rejecting, timing out or answering wrong writes one to <code>runs/</code> and aborts. The generate → verify → revise loop is now a reusable <code>runAgentLoop</code> with per-attempt checkpoints.</td></tr>
+    <tr><td><code>proof-search</code><br><code>prove-branch</code></td><td>When AnTT gets stuck on a hard lemma, the parent fans out five proof strategies — <code>default_tactic</code>, <code>grind_qf</code>-first, manual decomposition, alternative invariants, hole-driven — through <code>batchTriggerAndWait</code> in waves of four. The first branch the proof kernel accepts wins on elapsed time. No model picks the winner; AnTT does.</td></tr>
+    <tr><td><code>cloud-verify</code></td><td>A webhook-triggered clone → prove → GitHub Check Run. This is the missing piece for <code>rattle-mac</code> users: they iterate on Apple Silicon in about a second, push, and get a real x86-64 AnTT verdict back as a check run with the axiom table and ELF hash — no local Linux, no six-hour bootstrap.</td></tr>
+    <tr><td><code>conformance-nightly</code><br><code>fuzz-seed</code></td><td>A scheduled task (06:00 UTC) that generates about 50 deterministic rattle-smith-style programs a night and runs each under both Rattle implementations. On a crash or divergence it delta-minimizes the program and files a deduped GitHub issue: <code>rattle-smith: divergence at seed &lt;n&gt;</code>.</td></tr>
+    <tr><td><code>proof-boundary-bot</code><br><code>proof-boundary-recheck</code></td><td>rattle.skin's project badges are self-reported today. This clones a listed repo, runs the prover, classifies the real boundary — <em>Verified to x86</em>, <em>AnTT Kernel Checked</em> or <em>Unproved</em> — and PATCHes the hub with the attested badge and a receipt. A weekly schedule re-verifies anything stale. A failed attestation flags "claim not confirmed," never "disproved."</td></tr>
+    <tr><td><code>rattlebench</code><br><code>bench-spec</code></td><td>Answers "which model writes the best verified Rattle?" Five spec-only challenges ship in <code>benchmarks/</code>; the parent fans out a model × challenge matrix, and a run only counts as a pass with zero unexpected axioms. The leaderboard JSON lands in storage and POSTs to rattle.skin.</td></tr>
+  </table></div>
+
+  <h3>Two things worth noticing</h3>
+  <ul class="plain">
+    <li><strong><code>batchTriggerAndWait</code> is the whole trick in three of them.</strong> Proof search, nightly fuzzing and the benchmark are all "N attempts, objective judge." The SDK feature doing the lifting is fan-out plus idempotent child runs — and in proof search the judge is a proof kernel, not a model.</li>
+    <li><strong>The review gate got a receipt.</strong> The original design asked a person to approve a digest. Now the answer is signed and stored either way — approve or reject, there's a durable record of what a human decided about those exact bytes.</li>
+  </ul>
+  <p>Known gaps: the hub side doesn't exist yet (<code>PATCH /api/projects</code> and <code>POST /api/bench</code> are documented in the repo's <code>docs/</code>, not implemented on rattle.skin), the second compiler's path is a placeholder until another Rattle implementation ships on the worker image, and the artifact-layout assumptions for arbitrary crates need one run on a real worker to confirm.</p>
+
   <h2>What's next</h2>
   <ul class="plain">
+    <li>Deploy the five new task files and run each once on staging.</li>
+    <li>Implement <code>PATCH /api/projects</code> and <code>/api/bench</code> on rattle.skin so the boundary bot and the leaderboard have somewhere to land.</li>
     <li>Give agent mode a candidate the prover refuses, and watch it fix it on the next try.</li>
     <li>Reject a review on staging, to see that nothing is released.</li>
-    <li>Move the toolchain to a named machine, so only the proof task carries it.</li>
+    <li>Move the toolchain to a named machine, so only the proof tasks carry it.</li>
     <li>Set an alert for failed runs.</li>
     <li>Message the reviewer when a run is waiting, with the run ID and never the token.</li>
   </ul>
